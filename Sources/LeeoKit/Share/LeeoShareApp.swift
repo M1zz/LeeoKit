@@ -15,7 +15,7 @@ import SwiftUI
 
 // MARK: - 앱이 쓰는 문구
 
-public enum LeeoShareText {
+enum LeeoShareText {
     /// 설정 행 이름.
     public static var entry: String { L("친구에게 소개하기", comment: "Share app: settings entry") }
 
