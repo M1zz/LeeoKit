@@ -36,7 +36,7 @@ import UIKit
 
 // MARK: - 자세
 
-enum FoldPosture: Equatable, Sendable {
+public enum FoldPosture: Equatable, Sendable {
     /// 접힌 바깥 화면, 또는 접히지 않는 보통 아이폰 · 아이패드. 지금 화면 그대로.
     case single
     /// 세로로 편 안쪽 화면. 높이 가운데에 가로로 접힌 선.
