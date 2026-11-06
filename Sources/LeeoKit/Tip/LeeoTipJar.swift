@@ -30,9 +30,9 @@ public struct LeeoTipJarConfig: Sendable, Equatable {
     public let thanksPage: URL?
     /// 단골(간식 한 번)부터 쓸 수 있는 후원자 전용 앱 아이콘 이름(Asset Catalog 의 대체 아이콘). 없으면 그 보상을 그리지 않는다.
     /// ⚠️ 앱 타깃의 'Include all app icon assets' 를 켜거나 CFBundleAlternateIcons 에 넣어야 바뀐다.
-    public let supporterIcon: String?
+    let supporterIcon: String?
     /// 후견인(든든한 한 끼)의 베타 초대: 공개 TestFlight 링크. 없으면 개발자에게 베타 신청 메일을 쓴다.
-    public let betaURL: URL?
+    let betaURL: URL?
 
     public init(productIDs: [String], thanksPage: URL? = nil, supporterIcon: String? = nil, betaURL: URL? = nil) {
         self.productIDs = productIDs

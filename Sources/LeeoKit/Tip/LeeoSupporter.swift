@@ -64,7 +64,7 @@ public enum LeeoSupporterLevel: Int, CaseIterable, Comparable, Sendable {
     }
 
     /// 이 단계에서 받는 것 한 줄.
-    public var perks: String {
+    var perks: String {
         switch self {
         case .supporter:
             return L("후원자 배지 · 고마운 사람들에 이름", comment: "Supporter level 1 perks")

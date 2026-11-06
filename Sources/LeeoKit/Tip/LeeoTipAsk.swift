@@ -38,9 +38,9 @@ public struct LeeoTipMoment: Equatable, Sendable, Identifiable {
 // MARK: - 규칙 (순수 함수)
 
 public enum LeeoTipAskPolicy {
-    public static let quietDaysAfterAsk = 60
-    public static let quietDaysAfterTip = 180
-    public static let maxLaters = 3
+    static let quietDaysAfterAsk = 60
+    static let quietDaysAfterTip = 180
+    static let maxLaters = 3
 
     /// 지금 물어도 되면 물을 순간을, 아니면 nil.
     /// - Parameter reached: 넘어선 순간, **인상적인 것부터**.
