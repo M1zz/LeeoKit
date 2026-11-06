@@ -36,7 +36,7 @@ import UIKit
 
 // MARK: - 자세
 
-public enum FoldPosture: Equatable, Sendable {
+enum FoldPosture: Equatable, Sendable {
     /// 접힌 바깥 화면, 또는 접히지 않는 보통 아이폰 · 아이패드. 지금 화면 그대로.
     case single
     /// 세로로 편 안쪽 화면. 높이 가운데에 가로로 접힌 선.
@@ -54,16 +54,16 @@ public struct FoldLayout: Equatable, Sendable {
     /// 창의 왼쪽 위가 화면 좌표(.global)로 어디인가. 보통은 0, 미리보기 틀이면 틀의 자리.
     public var windowOrigin: CGPoint = .zero
     /// 시스템이 알려 준 접힌 선 가운데(창 좌표). 없으면 긴 변의 가운데로 본다.
-    public var reportedCenter: CGFloat?
+    var reportedCenter: CGFloat?
     /// 비우는 띠의 두께(pt). 시스템이 알려 준 띠가 더 두꺼우면 그쪽을 따른다.
     public var band: CGFloat = FoldLayout.hingeGap
 
     /// 접힌 선이 비우는 **가장 얇은** 폭(pt). 선 앞뒤로 반씩.
     public static let hingeGap: CGFloat = 24
     /// 이보다 짧은 변이 길면 펼친 안쪽 화면으로 본다. 바깥 화면은 466pt, 안쪽은 669pt.
-    public static let minInnerSide: CGFloat = 600
+    static let minInnerSide: CGFloat = 600
     /// 실측 안쪽 화면 크기(iPhone Duo 시뮬레이터, 27.1). 미리보기 틀에만 쓴다.
-    public static let innerScreenSize = CGSize(width: 669, height: 951)
+    static let innerScreenSize = CGSize(width: 669, height: 951)
     public static let single = FoldLayout(posture: .single, windowSize: .zero)
 
     public init(posture: FoldPosture, windowSize: CGSize, windowOrigin: CGPoint = .zero,
@@ -406,12 +406,12 @@ private struct DivisionProbe: UIViewRepresentable {
 ///
 /// `-FoldPreview` 를 붙여 실행하면 앱을 안쪽 화면 크기(669 x 951) 틀에 담고 접힌 선을 그린다.
 /// `-FoldPreviewLandscape` 로 가로 틀을 강제한다. `-FoldPretend` 는 폰 시뮬레이터 창을 그대로 펼친 화면으로 본다.
-public enum FoldPreview {
+enum FoldPreview {
     public static var isOn: Bool { ProcessInfo.processInfo.arguments.contains("-FoldPreview") }
-    public static var forcesLandscape: Bool { ProcessInfo.processInfo.arguments.contains("-FoldPreviewLandscape") }
-    public static var pretends: Bool { ProcessInfo.processInfo.arguments.contains("-FoldPretend") }
+    static var forcesLandscape: Bool { ProcessInfo.processInfo.arguments.contains("-FoldPreviewLandscape") }
+    static var pretends: Bool { ProcessInfo.processInfo.arguments.contains("-FoldPretend") }
     /// `-FoldTestAlert`: 뜨자마자 알림창 하나를 띄운다. 알림창이 접힌 선을 비켜 서는지 보려고 둔다.
-    public static var showsTestAlert: Bool { ProcessInfo.processInfo.arguments.contains("-FoldTestAlert") }
+    static var showsTestAlert: Bool { ProcessInfo.processInfo.arguments.contains("-FoldTestAlert") }
 }
 
 /// 개발용 시험 알림창 · 시트. 문구는 사용자에게 나가지 않는다.
