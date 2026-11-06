@@ -32,7 +32,7 @@ import UIKit
 
 // MARK: - 백업 한 벌
 
-public struct LeeoVaultSnapshot: Codable, Identifiable, Hashable, Sendable {
+struct LeeoVaultSnapshot: Codable, Identifiable, Hashable, Sendable {
     public enum Reason: String, Codable, Sendable {
         case daily, update, manual, beforeRestore, imported, cloud
     }
@@ -51,7 +51,7 @@ public struct LeeoVaultSnapshot: Codable, Identifiable, Hashable, Sendable {
     public let groups: [String]
 }
 
-public enum LeeoVaultError: LocalizedError {
+enum LeeoVaultError: LocalizedError {
     case notStarted, unreadableArchive, tooLarge(Int64), cloudUnavailable, notFound
 
     public var errorDescription: String? {
@@ -389,7 +389,7 @@ public enum LeeoVault {
     nonisolated(unsafe) static var uploading = false
 
     /// iCloud 에 한 벌로 올리는 상한. CloudKit 에셋 한도(250MB) 안쪽으로 둔다.
-    public static let cloudLimit: Int64 = 200 * 1024 * 1024
+    static let cloudLimit: Int64 = 200 * 1024 * 1024
 
     /// 앱 시작 맨 처음에 한 번. `LeeoKit.bootstrap` 이 부른다.
     ///   1. 예약된 복원이 있으면 한다 (저장소가 열리기 전이라 안전하다)
@@ -464,34 +464,34 @@ public enum LeeoVault {
 
     // MARK: 화면에서 쓰는 것
 
-    public static var isStarted: Bool { store != nil }
-    public static var snapshots: [LeeoVaultSnapshot] { store?.snapshots() ?? [] }
-    public static var pendingRestoreID: String? { store?.pendingRestoreID }
-    public static var lastRestoredAt: Date? { store?.state().lastRestoredAt }
-    public static var supportsICloud: Bool { cloudContainer != nil }
-    public static var lastUpload: Date? { store?.state().lastUpload }
-    public static var cloudNote: String? { store?.state().cloudNote }
+    static var isStarted: Bool { store != nil }
+    static var snapshots: [LeeoVaultSnapshot] { store?.snapshots() ?? [] }
+    static var pendingRestoreID: String? { store?.pendingRestoreID }
+    static var lastRestoredAt: Date? { store?.state().lastRestoredAt }
+    static var supportsICloud: Bool { cloudContainer != nil }
+    static var lastUpload: Date? { store?.state().lastUpload }
+    static var cloudNote: String? { store?.state().cloudNote }
 
-    public static var iCloudEnabled: Bool {
+    static var iCloudEnabled: Bool {
         get { store?.state().cloudEnabled ?? false }
         set { store?.updateState { $0.cloudEnabled = newValue } }
     }
 
     @discardableResult
-    public static func backupNow() throws -> LeeoVaultSnapshot {
+    static func backupNow() throws -> LeeoVaultSnapshot {
         guard let s = store else { throw LeeoVaultError.notStarted }
         return try s.take(.manual)
     }
 
-    public static func stageRestore(_ snap: LeeoVaultSnapshot) throws {
+    static func stageRestore(_ snap: LeeoVaultSnapshot) throws {
         guard let s = store else { throw LeeoVaultError.notStarted }
         try s.stageRestore(snap)
     }
 
-    public static func cancelPendingRestore() { store?.cancelPendingRestore() }
+    static func cancelPendingRestore() { store?.cancelPendingRestore() }
 
     /// 내보낼 파일을 임시 폴더에 만든다. 이름: "<앱> 백업 2026-11-03.leeobackup"
-    public static func exportFile(_ snap: LeeoVaultSnapshot, appName: String) throws -> URL {
+    static func exportFile(_ snap: LeeoVaultSnapshot, appName: String) throws -> URL {
         guard let s = store else { throw LeeoVaultError.notStarted }
         let f = DateFormatter()
         f.dateFormat = "yyyy-MM-dd HHmm"
@@ -501,7 +501,7 @@ public enum LeeoVault {
         return url
     }
 
-    public static func importFile(_ url: URL) throws -> LeeoVaultSnapshot {
+    static func importFile(_ url: URL) throws -> LeeoVaultSnapshot {
         guard let s = store else { throw LeeoVaultError.notStarted }
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
@@ -520,7 +520,7 @@ public enum LeeoVault {
 
 // MARK: - iCloud
 
-public struct LeeoVaultCloudBackup: Identifiable, Hashable, Sendable {
+struct LeeoVaultCloudBackup: Identifiable, Hashable, Sendable {
     public let id: String          // 레코드 이름
     public let createdAt: Date
     public let appVersion: String
@@ -555,7 +555,7 @@ extension LeeoVault {
     }
 
     /// 가장 최근 한 벌을 iCloud 에 올린다. 칸 세 개 중 비었거나 가장 오래된 칸에 덮어쓴다.
-    public static func uploadLatest() async throws {
+    static func uploadLatest() async throws {
         guard let s = store else { throw LeeoVaultError.notStarted }
         guard !uploading else { return }
         uploading = true
@@ -593,7 +593,7 @@ extension LeeoVault {
     }
 
     /// iCloud 에 있는 이 앱의 백업 (새 것부터). 다른 기기에서 올린 것도 나온다.
-    public static func cloudBackups() async throws -> [LeeoVaultCloudBackup] {
+    static func cloudBackups() async throws -> [LeeoVaultCloudBackup] {
         let db = try await database()
         return try await fetchSlots(db, withAsset: false).map {
             LeeoVaultCloudBackup(id: $0.recordID.recordName,
@@ -605,7 +605,7 @@ extension LeeoVault {
     }
 
     /// iCloud 백업을 받아 이 기기 금고에 한 벌로 넣는다. 그다음 `stageRestore` 로 되돌린다.
-    public static func download(_ backup: LeeoVaultCloudBackup) async throws -> LeeoVaultSnapshot {
+    static func download(_ backup: LeeoVaultCloudBackup) async throws -> LeeoVaultSnapshot {
         guard let s = store else { throw LeeoVaultError.notStarted }
         let db = try await database()
         let record = try await db.record(for: CKRecord.ID(recordName: backup.id))
