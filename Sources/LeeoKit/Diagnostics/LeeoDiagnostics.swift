@@ -48,9 +48,9 @@ public struct LeeoCrashReport: Identifiable, Sendable {
     /// 크래시가 **난** 시각 (createdAt 은 MetricKit 이 배달한 때라 하루까지 늦다)
     public var occurredAt: Date? = nil
     /// 죽은 빌드 (`MXMetaData.applicationBuildVersion`). appVersion 은 **전송 시점에 깔린** 버전이다.
-    public var buildNumber: String? = nil
-    public var exceptionType: String? = nil
-    public var exceptionCode: String? = nil
+    var buildNumber: String? = nil
+    var exceptionType: String? = nil
+    var exceptionCode: String? = nil
     public var signal: String? = nil
 }
 

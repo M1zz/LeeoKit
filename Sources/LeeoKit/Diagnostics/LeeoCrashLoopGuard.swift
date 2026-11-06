@@ -70,14 +70,14 @@ import UIKit
 // MARK: - 순수 판정
 
 /// 크래시 루프 판정에 필요한 값 전부. 저장소와 떨어져 있어 테스트에서 그대로 굴릴 수 있다.
-public struct LeeoCrashLoopState: Equatable, Sendable {
+struct LeeoCrashLoopState: Equatable, Sendable {
     /// 지금 켜는 중인 실행의 세션 표식. 성공하면 nil 로 돌아간다.
     /// 다음 시작에 **다른 세션**의 표식이 남아 있으면 그 실행은 끝나지 못한 것이다.
-    public var inFlightSession: String?
+    var inFlightSession: String?
     /// 연속으로 끝나지 못한 실행 수. 한 번이라도 끝까지 가면 0.
-    public var consecutiveIncomplete: Int
+    var consecutiveIncomplete: Int
     /// 아직 허브로 보내지 않은 "끝나지 못한 실행" 수. 성공해도 줄지 않는다(보낼 때만 준다).
-    public var unreportedIncomplete: Int
+    var unreportedIncomplete: Int
 
     public init(inFlightSession: String? = nil, consecutiveIncomplete: Int = 0, unreportedIncomplete: Int = 0) {
         self.inFlightSession = inFlightSession
@@ -87,7 +87,7 @@ public struct LeeoCrashLoopState: Equatable, Sendable {
 }
 
 /// 상태 전이 규칙. 부수효과 없는 함수만 둔다.
-public enum LeeoCrashLoopPolicy {
+enum LeeoCrashLoopPolicy {
 
     /// 실행 시작. 새 상태와 이번 실행이 세이프 모드인지를 돌려준다.
     ///
@@ -108,7 +108,7 @@ public enum LeeoCrashLoopPolicy {
     ///
     /// 다른 세션의 표식이면 표식은 건드리지 않는다: 그 사이 새 프로세스가 켜는 중일 수 있다.
     /// 연속 횟수는 어느 쪽이든 지운다. 이 프로세스가 끝까지 왔다는 사실은 변하지 않는다.
-    public static func succeed(_ state: LeeoCrashLoopState, session: String) -> LeeoCrashLoopState {
+    static func succeed(_ state: LeeoCrashLoopState, session: String) -> LeeoCrashLoopState {
         var next = state
         if state.inFlightSession == nil || state.inFlightSession == session {
             next.inFlightSession = nil
@@ -137,7 +137,7 @@ public final class LeeoCrashLoopGuard: @unchecked Sendable {
     /// 한 번은 사고일 수 있지만, 두 번 연속이면 그 실행 경로 자체가 이 기기에서 못 도는 것이다.
     public let threshold: Int
     /// 이만큼 살아 있으면 "무사히 떴다"로 친다. 기본 3초.
-    public let survivalDelay: TimeInterval
+    let survivalDelay: TimeInterval
 
     private let defaults: UserDefaults
     private let session: String

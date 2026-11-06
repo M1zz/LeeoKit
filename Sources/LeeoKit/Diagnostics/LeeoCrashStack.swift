@@ -26,10 +26,10 @@
 
 import Foundation
 
-public enum LeeoCrashStack {
+enum LeeoCrashStack {
 
     /// 한 줄이 30자 안팎이라 8000자면 200프레임쯤 들어간다.
-    public static let defaultMaxLength = 8000
+    static let defaultMaxLength = 8000
 
     public static func text(fromJSON data: Data, maxLength: Int = defaultMaxLength) -> String {
         let raw = String(data: data, encoding: .utf8) ?? "-"
@@ -110,7 +110,7 @@ public enum LeeoCrashStack {
     /// 뿌리는 어느 스레드든 알아볼 수 있다. 메인 스레드는 dyld 의 `start`, 나머지는
     /// libsystem_pthread 의 `thread_start` · `start_wqthread` 다. 그 뿌리가 앞에 있고 뒤에는
     /// 없으면 거꾸로 온 것이니 뒤집는다. 어느 쪽도 아니면 받은 순서를 믿는다.
-    public static func leafFirst(_ frames: [String]) -> [String] {
+    static func leafFirst(_ frames: [String]) -> [String] {
         func isRoot(_ frame: String) -> Bool {
             frame.hasPrefix("dyld ") || frame.hasPrefix("libsystem_pthread.dylib ")
         }
