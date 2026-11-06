@@ -19,23 +19,23 @@
 
 import Foundation
 
-public struct LeeoForeverPassApp: Identifiable, Equatable, Sendable {
+struct LeeoForeverPassApp: Identifiable, Equatable, Sendable {
     public let id: String
     public let bundleID: String
     public let appStoreID: String
     public let name: String
     public let tagline: String
     /// 이 앱을 알리는 소개 페이지. App Store 페이지와 다르다.
-    public let introURL: URL
-    public let platforms: [LeeoFamilyPlatform]
+    let introURL: URL
+    let platforms: [LeeoFamilyPlatform]
     /// 앱 아이콘 PNG. 비어 있는 채로 만들어지지 않는다.
-    public let iconPNGData: Data
+    let iconPNGData: Data
 
     public var storeURL: URL? { URL(string: "https://apps.apple.com/app/id\(appStoreID)") }
-    public var runsOnThisDevice: Bool { platforms.contains(where: \.isCurrentDevice) }
+    var runsOnThisDevice: Bool { platforms.contains(where: \.isCurrentDevice) }
 }
 
-public enum LeeoForeverPassApps {
+enum LeeoForeverPassApps {
 
     static let remoteURL = URL(string: "https://raw.githubusercontent.com/M1zz/LeeoKit/main/pass-apps.json")!
     private static let cacheKey = "leeo.foreverPass.apps"
@@ -92,7 +92,7 @@ public enum LeeoForeverPassApps {
     }
 
     /// 패스로 열리는 앱 수. 지금 쓰는 앱을 한 번만 넣어 센다.
-    public static func unlockedCount(bundleID: String = Bundle.main.bundleIdentifier ?? "",
+    static func unlockedCount(bundleID: String = Bundle.main.bundleIdentifier ?? "",
                                      defaults: UserDefaults = .standard) -> Int {
         others(than: bundleID, defaults: defaults).count + 1
     }

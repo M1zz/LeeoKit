@@ -48,9 +48,9 @@ public enum LeeoGraduation {
     }
 
     /// 6개월째에 한 번.
-    public static let firstOfferAfterMonths = 6
+    static let firstOfferAfterMonths = 6
     /// 갱신 며칠 전에 한 번.
-    public static let daysBeforeRenewal = 7
+    static let daysBeforeRenewal = 7
 
     /// 지금 졸업가를 보일 때인가. 창(6개월째 · 갱신 7일 전)마다 한 번만 보인다.
     /// - Parameter lastOffered: 마지막으로 보인 때(`markOffered`).

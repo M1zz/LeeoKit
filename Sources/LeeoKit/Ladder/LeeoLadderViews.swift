@@ -241,7 +241,7 @@ public struct LeeoForeverPassLine: View {
 }
 
 /// 언제나 평생 패스 화면.
-public struct LeeoForeverPassView: View {
+struct LeeoForeverPassView: View {
     @ObservedObject private var pass: LeeoForeverPass
     private let ownsLifetimePro: Bool
     @Environment(\.leeoStyle) private var theme
@@ -392,18 +392,18 @@ public enum LeeoLadderText {
     }
 
     public static var graduateTitle: String { L("구독을 평생으로 바꿀까요?", comment: "Graduation offer: title for subscribers") }
-    public static var graduateBody: String {
+    static var graduateBody: String {
         L("지금까지 구독해 주셔서 고마워요. 구독하신 분께만 평생을 낮은 값에 드려요. 한 번만 내면 더는 갱신되지 않아요.",
           comment: "Graduation offer: body")
     }
     /// %@ = 졸업가
-    public static var switchToLifetimeFormat: String { L("평생으로 바꾸기 %@", comment: "Graduation offer: buy button. %@ = price") }
-    public static var graduateFootnote: String {
+    static var switchToLifetimeFormat: String { L("평생으로 바꾸기 %@", comment: "Graduation offer: buy button. %@ = price") }
+    static var graduateFootnote: String {
         L("평생을 사도 구독은 저절로 멈추지 않아요. 산 뒤 구독 관리에서 해지해 주세요. 남은 기간은 그대로 써요.",
           comment: "Graduation offer: the subscription must be cancelled by the user")
     }
-    public static var graduatedTitle: String { L("이제 평생 쓰세요", comment: "Graduation offer: title after buying") }
-    public static var graduatedBody: String {
+    static var graduatedTitle: String { L("이제 평생 쓰세요", comment: "Graduation offer: title after buying") }
+    static var graduatedBody: String {
         L("구독은 아직 켜져 있어요. 구독 관리에서 해지하면 다음 갱신부터 더 내지 않아요.",
           comment: "Graduation offer: body after buying, asks to cancel the subscription")
     }
@@ -413,24 +413,24 @@ public enum LeeoLadderText {
     public static var later: String { L("다음에", comment: "Pricing ladder: dismiss for now") }
     public static var done: String { L("닫기", comment: "Pricing ladder: close") }
 
-    public static var passLine: String {
+    static var passLine: String {
         String(format: L("앱 %d개 평생으로 열기", comment: "Forever pass: one line under the plans. %d = number of apps"),
                LeeoForeverPassApps.unlockedCount())
     }
-    public static var passTitle: String { L("언제나 평생 패스", comment: "Forever pass: name") }
-    public static var passBody: String {
+    static var passTitle: String { L("언제나 평생 패스", comment: "Forever pass: name") }
+    static var passBody: String {
         L("한 번 사면 이 앱과 아래 앱들이 Plus · Pro 평생으로 열려요. 앞으로 더해지는 앱과 기능도 따로 사지 않아요.",
           comment: "Forever pass: what it unlocks")
     }
-    public static var passActiveBody: String {
+    static var passActiveBody: String {
         L("패스가 열려 있어요. 이 앱의 모든 기능을 평생 쓰세요.", comment: "Forever pass: already active")
     }
     /// %@ = 가격
-    public static var passLifetimeFormat: String { L("평생 %@", comment: "Forever pass: lifetime buy button. %@ = price") }
+    static var passLifetimeFormat: String { L("평생 %@", comment: "Forever pass: lifetime buy button. %@ = price") }
     /// %@ = 가격
-    public static var passYearlyFormat: String { L("연 %@", comment: "Forever pass: yearly buy button. %@ = price") }
-    public static var passFind: String { L("다른 앱에서 산 패스 찾기", comment: "Forever pass: re-check a pass bought in another app") }
-    public static var passFootnote: String {
+    static var passYearlyFormat: String { L("연 %@", comment: "Forever pass: yearly buy button. %@ = price") }
+    static var passFind: String { L("다른 앱에서 산 패스 찾기", comment: "Forever pass: re-check a pass bought in another app") }
+    static var passFootnote: String {
         L("같은 Apple 계정의 iCloud 로 다른 앱에서도 열려요. 산 앱을 한 번 열어 두면 다른 앱이 찾아요.",
           comment: "Forever pass: how other apps find the pass")
     }
@@ -449,7 +449,7 @@ public enum LeeoLadderText {
     /// %d = 앱 수
     static var passListShowAllFormat: String { L("%d개 모두 보기", comment: "Forever pass list: expand. %d = number of apps") }
     /// %@ = 날짜
-    public static var priceNoticeFormat: String {
+    static var priceNoticeFormat: String {
         L("평생 가격이 %@부터 올라요. 이미 산 분은 그대로 써요.", comment: "Pricing ladder: lifetime price increase notice. %@ = date")
     }
 }
