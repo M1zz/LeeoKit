@@ -42,7 +42,7 @@ public final class LeeoUsageReporter: @unchecked Sendable {
     private let defaults: UserDefaults
 
     /// CloudKit 레코드 타입 이름.
-    public static let snapshotType = "UsageSnapshot"
+    static let snapshotType = "UsageSnapshot"
     public static let eventType = "UsageEvent"
 
     /// 허브가 "그날 앱을 열었다"로 읽는 이벤트 이름. 모든 앱이 같은 말을 써야 허브가 알아본다.
@@ -264,7 +264,7 @@ public final class LeeoUsageReporter: @unchecked Sendable {
     /// 새벽 2시와 오후 2시는 한 번이면 된다.
     /// 마지막 도장이 미래 날짜(시계를 되돌린 기기)여도 "다른 날"이므로 보낸다. 하루
     /// 한 건 더 나가는 쪽이, 시계가 따라잡을 때까지 며칠을 통째로 잃는 쪽보다 낫다.
-    public static func shouldSendDailyAppOpen(lastSent: Date?, now: Date,
+    static func shouldSendDailyAppOpen(lastSent: Date?, now: Date,
                                               calendar: Calendar = .current) -> Bool {
         guard let lastSent else { return true }
         return !calendar.isDate(lastSent, inSameDayAs: now)
@@ -304,12 +304,12 @@ public final class LeeoUsageReporter: @unchecked Sendable {
     /// 더 적게 나갈 수는 있어도 더 많이 나가지는 않는다.
     /// - Returns: 오늘 몫이 허브에 있는지(이번에 보냈거나 이미 보냈으면 true).
     @discardableResult
-    public func logDailyAppOpenIfNeeded() async -> Bool {
+    func logDailyAppOpenIfNeeded() async -> Bool {
         guard sendsDailyAppOpen else { return false }
         return await logDailyAppOpen(occurredAt: nil, now: Date())
     }
 
-    public func logDailyAppOpenIfNeededInBackground() {
+    func logDailyAppOpenIfNeededInBackground() {
         Task { await logDailyAppOpenIfNeeded() }
     }
 
@@ -359,7 +359,7 @@ public final class LeeoUsageReporter: @unchecked Sendable {
     ///
     /// 익스텐션에서 불러도 컴파일·실행에 문제는 없다(`UIApplication.shared` 를 쓰지 않는다).
     /// 다만 익스텐션에는 이 알림이 오지 않으므로 아무 일도 일어나지 않는다.
-    public func observeAppActivation() {
+    func observeAppActivation() {
         guard sendsDailyAppOpen else { return }
         #if canImport(UIKit)
         let name = UIApplication.didBecomeActiveNotification
