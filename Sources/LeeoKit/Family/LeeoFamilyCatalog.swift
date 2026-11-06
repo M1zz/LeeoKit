@@ -162,7 +162,7 @@ public enum LeeoFamilyCatalog {
 
     // MARK: - 함께 쓰는 이야기
 
-    public static var synergies: [LeeoFamilySynergy] {
+    static var synergies: [LeeoFamilySynergy] {
         [
             LeeoFamilySynergy(
                 id: "apply-day",
@@ -259,7 +259,7 @@ public enum LeeoFamilyCatalog {
     }
 
     /// 이 앱이 카탈로그에서 누구인지. `familyID` 가 우선, 없으면 스토어 ID 로 찾는다.
-    public static func currentAppID<Spec: LeeoAppSpec>(_ spec: Spec.Type) -> String? {
+    static func currentAppID<Spec: LeeoAppSpec>(_ spec: Spec.Type) -> String? {
         if let declared = Spec.familyID { return declared }
         guard let storeID = Spec.appStoreID else { return nil }
         return apps.first { $0.appStoreID == storeID }?.id
@@ -275,7 +275,7 @@ public enum LeeoFamilyCatalog {
     }
 
     /// 이 앱이 가장 먼저 권하는 앱들. 카탈로그에 없는 id와 자기 자신은 조용히 빠진다.
-    public static func featured<Spec: LeeoAppSpec>(for spec: Spec.Type) -> [LeeoFamilyApp] {
+    static func featured<Spec: LeeoAppSpec>(for spec: Spec.Type) -> [LeeoFamilyApp] {
         let me = currentAppID(spec)
         var seen = Set<String>()
         return Spec.familyFeatured.compactMap { id in
@@ -285,19 +285,19 @@ public enum LeeoFamilyCatalog {
     }
 
     /// 이 앱이 등장하는 이야기. 화면 맨 위에 서는 것들이다.
-    public static func synergies<Spec: LeeoAppSpec>(involving spec: Spec.Type) -> [LeeoFamilySynergy] {
+    static func synergies<Spec: LeeoAppSpec>(involving spec: Spec.Type) -> [LeeoFamilySynergy] {
         let me = currentAppID(spec)
         return synergies.filter { $0.involves(me) }
     }
 
     /// 이 앱이 안 나오는 나머지 이야기.
-    public static func synergies<Spec: LeeoAppSpec>(excluding spec: Spec.Type) -> [LeeoFamilySynergy] {
+    static func synergies<Spec: LeeoAppSpec>(excluding spec: Spec.Type) -> [LeeoFamilySynergy] {
         let me = currentAppID(spec)
         return synergies.filter { !$0.involves(me) }
     }
 
     /// 특정 앱이 등장하는 이야기 (상세 화면용).
-    public static func synergies(for appID: String) -> [LeeoFamilySynergy] {
+    static func synergies(for appID: String) -> [LeeoFamilySynergy] {
         synergies.filter { $0.involves(appID) }
     }
 }

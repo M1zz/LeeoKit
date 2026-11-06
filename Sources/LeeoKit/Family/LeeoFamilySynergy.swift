@@ -13,7 +13,7 @@
 
 import Foundation
 
-public struct LeeoFamilySynergy: Identifiable, Sendable, Equatable {
+struct LeeoFamilySynergy: Identifiable, Sendable, Equatable {
     public let id: String
 
     /// 이야기에 나오는 앱들 (`LeeoFamilyApp.id`). 나오는 순서가 곧 이야기의 순서다.
@@ -44,7 +44,7 @@ public struct LeeoFamilySynergy: Identifiable, Sendable, Equatable {
         self.payoff = payoff
     }
 
-    public func involves(_ appID: String?) -> Bool {
+    func involves(_ appID: String?) -> Bool {
         guard let appID else { return false }
         return appIDs.contains(appID)
     }

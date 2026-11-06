@@ -24,7 +24,7 @@ import AppKit
 
 // MARK: - 본 화면
 
-public struct LeeoFamilyView<Spec: LeeoAppSpec>: View {
+struct LeeoFamilyView<Spec: LeeoAppSpec>: View {
     @Environment(\.leeoStyle) private var style
 
     private let apps: [LeeoFamilyApp]
@@ -188,7 +188,7 @@ public struct LeeoFamilyView<Spec: LeeoAppSpec>: View {
 
 // MARK: - 앱 카드
 
-public struct LeeoFamilyAppCard: View {
+struct LeeoFamilyAppCard: View {
     @Environment(\.leeoStyle) private var style
     let app: LeeoFamilyApp
 
@@ -231,7 +231,7 @@ public struct LeeoFamilyAppCard: View {
 ///
 /// 앱 카드(`LeeoFamilyAppCard`)와 같은 모양을 쓴다. 한 화면에 두 가지가 섞여 있는데
 /// 생김새가 다르면 "이건 눌리고 저건 안 눌리나" 를 매번 다시 판단하게 된다.
-public struct LeeoFamilySynergyRow: View {
+struct LeeoFamilySynergyRow: View {
     @Environment(\.leeoStyle) private var style
     let synergy: LeeoFamilySynergy
 
@@ -290,7 +290,7 @@ public struct LeeoFamilySynergyRow: View {
 ///
 /// 끝에 **나오는 앱들로 건너가는 문**을 둔다. 이야기를 읽고 마음이 움직인 자리가
 /// 바로 여기라, 다시 목록으로 돌아가 그 앱을 찾게 하지 않는다.
-public struct LeeoFamilySynergyDetailView: View {
+struct LeeoFamilySynergyDetailView: View {
     @Environment(\.leeoStyle) private var style
     let synergy: LeeoFamilySynergy
 
@@ -335,7 +335,7 @@ public struct LeeoFamilySynergyDetailView: View {
 
 // MARK: - 이야기 카드
 
-public struct LeeoFamilySynergyCard: View {
+struct LeeoFamilySynergyCard: View {
     @Environment(\.leeoStyle) private var style
     let synergy: LeeoFamilySynergy
 
@@ -413,7 +413,7 @@ public struct LeeoFamilySynergyCard: View {
 
 // MARK: - 앱 상세
 
-public struct LeeoFamilyAppDetailView: View {
+struct LeeoFamilyAppDetailView: View {
     @Environment(\.leeoStyle) private var style
     /// `UIApplication.shared` 대신 쓴다. 앱 익스텐션에서도 컴파일되게 (APPLICATION_EXTENSION_API_ONLY).
     @Environment(\.openURL) private var openURL
