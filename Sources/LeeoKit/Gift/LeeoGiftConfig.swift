@@ -48,11 +48,11 @@ public struct LeeoGiftConfig: Sendable {
     public let containerIdentifier: String
 
     /// 공개 DB 의 선물 기록 타입. 레코드 이름 = `gift-<코드>`.
-    public let giftRecordType: String
+    let giftRecordType: String
     /// 공개 DB 의 사용 기록 타입. 레코드 이름 = `giftredeem-<번들 ID>-<결제 번호>`.
-    public let redemptionRecordType: String
+    let redemptionRecordType: String
     /// 받은 사람 비공개 DB 의 "받은 선물 목록" 타입. 다른 기기에서 다시 찾는 데 쓴다.
-    public let claimsRecordType: String
+    let claimsRecordType: String
 
     /// 사람이 돈을 내고 Pro 를 선물하는 길을 열지.
     ///

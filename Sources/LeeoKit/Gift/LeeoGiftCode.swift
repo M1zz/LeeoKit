@@ -8,7 +8,7 @@
 
 import Foundation
 
-public enum LeeoGiftCode {
+enum LeeoGiftCode {
     /// I · L · O · U 가 없는 32글자.
     static let alphabet = Array("0123456789ABCDEFGHJKMNPQRSTVWXYZ")
     static let length = 8
@@ -31,7 +31,7 @@ public enum LeeoGiftCode {
     /// - 글 전체가 코드 하나면(대시 · 공백 · 소문자 상관없이) 그것
     /// - 아니면 글 속의 `XXXX-XXXX` 꼴을 찾는다
     /// - 못 찾으면 nil
-    public static func extract(from text: String) -> String? {
+    static func extract(from text: String) -> String? {
         if let whole = normalize(text) { return whole }
         let pattern = "[0-9A-Za-z]{4}-[0-9A-Za-z]{4}"
         guard let regex = try? NSRegularExpression(pattern: pattern) else { return nil }

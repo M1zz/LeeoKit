@@ -31,10 +31,10 @@ import StoreKit
 /// 내가 보낸 선물 하나 (이 기기에만 저장한다).
 public struct LeeoSentGift: Codable, Identifiable, Equatable, Sendable {
     public let code: String
-    public let transactionID: String
+    let transactionID: String
     public let createdAt: Date
     /// 받은 사람이 썼는가. 화면을 열 때 공개 DB 를 보고 갱신한다. 오퍼 코드는 알 길이 없어 늘 false.
-    public var isRedeemed: Bool
+    var isRedeemed: Bool
     /// App Store 오퍼 코드인가(묶음에서 가져온 것). nil 이면 예전 LeeoKit 코드.
     public var isOfferCode: Bool? = nil
     public var id: String { transactionID }
@@ -43,8 +43,8 @@ public struct LeeoSentGift: Codable, Identifiable, Equatable, Sendable {
 /// 내가 받아서 쓰고 있는 선물.
 public struct LeeoRedeemedGift: Codable, Equatable, Sendable {
     public let code: String
-    public let transactionID: String
-    public let redeemedAt: Date
+    let transactionID: String
+    let redeemedAt: Date
 
     public init(code: String, transactionID: String, redeemedAt: Date) {
         self.code = code
@@ -147,13 +147,13 @@ public final class LeeoGiftStore: ObservableObject {
     @Published public private(set) var ownsGrantedProduct = false
 
     /// 받은 선물이 여는 상품 ID. LeeoStore 가 권한에 합친다.
-    public var grantedProductIDs: Set<String> { redeemed == nil ? [] : [config.grantsProductID] }
+    var grantedProductIDs: Set<String> { redeemed == nil ? [] : [config.grantsProductID] }
 
     /// 시험 선물을 끝까지 받은 코드. 받기 화면이 "끝까지 처리됐다" 를 보여 준다. Pro 와는 무관하다.
     @Published public private(set) var testRedeemedCode: String?
 
     /// 시험 선물을 만들고 받아도 되는가. 앱이 개발자 모드로 채운다. 기본은 막힘.
-    public var allowsTestGifts: @MainActor () -> Bool = { false }
+    var allowsTestGifts: @MainActor () -> Bool = { false }
 
     /// 이미 권한이 있는가. 있으면 받기를 막고 코드는 다른 사람에게 넘기게 둔다.
     /// LeeoStore 가 "선물 말고 산 것 · 그랜드파더" 로 채운다. 앱에 다른 Pro 경로가 있으면 덮어써도 된다.
@@ -387,7 +387,7 @@ public final class LeeoGiftStore: ObservableObject {
     /// ⚠️ 이미 Production 스키마에 있는 칸(`jws` · `transactionId` · `bundleId`)만 쓴다.
     ///    새 칸을 더하면 Production 에서는 저장이 거절된다(스키마는 개발 환경에서만 저절로 자란다).
     @discardableResult
-    public func issueTestGift() async -> String? {
+    func issueTestGift() async -> String? {
         guard allowsTestGifts(), !isWorking else { return nil }
         lastError = nil
         isWorking = true
@@ -419,7 +419,7 @@ public final class LeeoGiftStore: ObservableObject {
     }
 
     /// 시험 결과를 지운다. 받기 화면을 떠날 때 부른다.
-    public func clearTestResult() {
+    func clearTestResult() {
         testRedeemedCode = nil
     }
 
