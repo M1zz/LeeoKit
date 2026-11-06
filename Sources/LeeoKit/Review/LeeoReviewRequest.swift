@@ -27,14 +27,14 @@ public struct LeeoReviewPolicy: Sendable {
     /// 최소 긍정 행동 수 (registerSignificantEvent)
     public var minSignificantEvents: Int
     /// 한 번 물어본 뒤 다시 묻기까지 최소 간격(일)
-    public var cooldownDays: Int
+    var cooldownDays: Int
     /// 같은 앱 버전에서는 한 번만 요청
-    public var oncePerVersion: Bool
+    var oncePerVersion: Bool
     /// "나중에"(또는 답 없이 닫음) 뒤 다시 묻기까지 최소 간격(일).
     /// 미룸은 답이 아니므로 버전·쿨다운을 쓰지 않고, 이 간격과 **새 긍정 행동 1회**만 기다린다.
-    public var laterDays: Int
+    var laterDays: Int
     /// 한 버전에서 "나중에"를 이만큼 받으면 그 버전에선 더 묻지 않는다 (답한 것과 같게 버전·쿨다운 기록).
-    public var maxLaterPerVersion: Int
+    var maxLaterPerVersion: Int
 
     public init(
         minLaunches: Int = 3,
@@ -93,7 +93,7 @@ public enum LeeoReviewRequest {
     /// - Returns: 실제로 요청을 띄웠으면 true.
     @discardableResult
     @MainActor
-    public static func requestIfAppropriate(
+    static func requestIfAppropriate(
         policy: LeeoReviewPolicy = .default,
         engagement: LeeoEngagement = .shared,
         using requestReview: @MainActor () -> Void
@@ -115,7 +115,7 @@ public enum LeeoReviewRequest {
     /// 띄우는 순간 `markRequested` 로 남긴 버전·쿨다운 기록을 거두고, 짧은 미룸으로 바꾼다.
     /// 사용자가 적은 앱에서 한 번의 "나중에"로 그 버전 내내 · 120일 동안 기회를 잃지 않게 한다.
     /// 한 버전에서 `maxLaterPerVersion` 번 미루면 그때는 답한 것과 같이 버전·쿨다운을 기록한다.
-    public static func markLater(
+    static func markLater(
         policy: LeeoReviewPolicy = .default,
         engagement: LeeoEngagement = .shared
     ) {
@@ -131,7 +131,7 @@ public enum LeeoReviewRequest {
 
     /// App Store 리뷰 작성 페이지 주소. SwiftUI 에서는 `@Environment(\.openURL)` 로 열면
     /// 앱 익스텐션에서도 컴파일된다.
-    public static func writeReviewURL(appStoreID: String) -> URL? {
+    static func writeReviewURL(appStoreID: String) -> URL? {
         URL(string: "https://apps.apple.com/app/id\(appStoreID)?action=write-review")
     }
 
