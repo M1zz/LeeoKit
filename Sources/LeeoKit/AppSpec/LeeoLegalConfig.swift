@@ -55,7 +55,7 @@ public struct LeeoLegalConfig: Sendable {
     }
 
     /// 설정 화면 등에 노출할 링크 목록 (제목, URL).
-    public var displayLinks: [(title: String, url: URL)] {
+    var displayLinks: [(title: String, url: URL)] {
         var out: [(String, URL)] = [
             (L("개인정보 처리방침", comment: "Legal link: privacy policy"), privacyURL),
             (L("지원 페이지", comment: "Legal link: support"), supportURL),

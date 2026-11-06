@@ -74,7 +74,7 @@ public enum LeeoMonetization: Sendable {
     }
 
     /// 무료 사용자가 존재하는가 (= 게이트 정책이 의미를 갖는가).
-    public var hasFreeTier: Bool {
+    var hasFreeTier: Bool {
         switch self {
         case .free, .freemium, .freemiumSubscription: return true
         case .paidUpfront, .paidUpfrontSubscription:            return false
@@ -110,7 +110,7 @@ public enum LeeoMonetization: Sendable {
     }
 
     /// 포트폴리오 탐색기(`portfolio-explorer.html`)가 쓰는 모델 문자열.
-    public var explorerModel: String {
+    var explorerModel: String {
         switch self {
         case .free:                      return "free"
         case .paidUpfront:               return "paid"

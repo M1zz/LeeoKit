@@ -179,7 +179,7 @@ public enum LeeoCapability: String, Sendable, CaseIterable, Codable {
 
     /// 이 항목이 계약 선언만으로 충족될 수 있는지 (= LeeoKit 이 판단 가능).
     /// 나머지는 앱이 직접 신고해야 한다.
-    public var isDerivable: Bool {
+    var isDerivable: Bool {
         switch self {
         case .analytics, .feedbackChannel, .reviewPrompt, .purchaseReliability,
              .policyLinks, .accountDeletion, .appStoreListing, .supportPage, .showcaseSite:
@@ -220,7 +220,7 @@ public enum LeeoCapabilityState: Sendable, Equatable, Codable {
     }
 
     /// 직렬화용 짧은 문자열.
-    public var rawLabel: String {
+    var rawLabel: String {
         switch self {
         case .providedByLeeoKit: return "provided"
         case .implemented:       return "implemented"
@@ -238,7 +238,7 @@ public struct LeeoCapabilities: Sendable {
     public let declared: [LeeoCapability: LeeoCapabilityState]
 
     /// 아무것도 선언하지 않은 상태 — 전 항목 `.unknown`.
-    public static let undeclared = LeeoCapabilities()
+    static let undeclared = LeeoCapabilities()
 
     public init(_ declared: [LeeoCapability: LeeoCapabilityState] = [:]) {
         self.declared = declared
@@ -262,7 +262,7 @@ public struct LeeoCapabilities: Sendable {
 
     /// 다른 선언을 덮어씌운 새 선언 (LeeoKit 파생값을 앱 선언 위에 얹을 때 사용).
     /// 앱이 명시한 값이 항상 이긴다 — 자동 추론이 사람의 판단을 덮어쓰지 않는다.
-    public func merging(_ other: [LeeoCapability: LeeoCapabilityState]) -> LeeoCapabilities {
+    func merging(_ other: [LeeoCapability: LeeoCapabilityState]) -> LeeoCapabilities {
         var map = other
         for (k, v) in declared { map[k] = v }
         return LeeoCapabilities(map)

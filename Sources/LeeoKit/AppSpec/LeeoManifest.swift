@@ -21,7 +21,7 @@ import Foundation
 
 // MARK: - 매니페스트
 
-public struct LeeoManifest: Sendable {
+struct LeeoManifest: Sendable {
     /// 스키마 버전 — 탐색기가 파싱 규칙을 고정할 수 있게 한다.
     public static let schema = "leeo.manifest/1"
 
@@ -29,11 +29,11 @@ public struct LeeoManifest: Sendable {
     public let appStoreID: String?
     public let developerEmail: String
 
-    public let monetizationModel: String
+    let monetizationModel: String
     public let productIDs: [String]
     public let requiresPaywall: Bool
     public let sellsSubscription: Bool
-    public let hasFreeTier: Bool
+    let hasFreeTier: Bool
     public let gate: LeeoGatePolicy
 
     public let privacyURL: URL
@@ -129,7 +129,7 @@ public struct LeeoManifest: Sendable {
     }
 
     /// 영역별 집계.
-    public struct CategorySummary: Sendable {
+    struct CategorySummary: Sendable {
         public let category: LeeoCapabilityCategory
         public let satisfied: Int      // 구현됨 + LeeoKit 제공
         public let measured: Int       // 판정된 항목 수 (해당없음·미판단 제외)
@@ -140,7 +140,7 @@ public struct LeeoManifest: Sendable {
         public var percent: Int { measured > 0 ? Int((Double(satisfied) / Double(measured) * 100).rounded()) : 0 }
     }
 
-    public var categorySummaries: [CategorySummary] {
+    var categorySummaries: [CategorySummary] {
         LeeoCapabilityCategory.allCases.map { category in
             let items = LeeoCapability.allCases.filter { $0.category == category }
             var satisfied = 0, measured = 0, na = 0, unknown = 0
@@ -156,7 +156,7 @@ public struct LeeoManifest: Sendable {
     }
 
     /// 전체 완성도(%) — 판정된 항목 대비 충족률. 탐색기의 계산식과 같다.
-    public var completeness: Int {
+    var completeness: Int {
         let all = LeeoCapability.allCases.map { state($0) }
         let measured = all.filter(\.isMeasured).count
         let satisfied = all.filter(\.counts).count
@@ -164,14 +164,14 @@ public struct LeeoManifest: Sendable {
     }
 
     /// 아직 판단하지 않은 항목 수 — 이 숫자가 0이 되는 것이 "완성도 점검을 마쳤다"의 정의다.
-    public var unknownCount: Int {
+    var unknownCount: Int {
         LeeoCapability.allCases.filter { if case .unknown = state($0) { return true }; return false }.count
     }
 
     // MARK: - 내보내기
 
     /// 탐색기가 읽는 JSON. 키는 `LeeoManifest.schema` 버전에 고정된다.
-    public func jsonObject() -> [String: Any] {
+    func jsonObject() -> [String: Any] {
         var capsOut: [String: Any] = [:]
         for capability in LeeoCapability.allCases {
             let s = state(capability)
@@ -234,7 +234,7 @@ public struct LeeoManifest: Sendable {
         ]
     }
 
-    public func jsonString(prettyPrinted: Bool = true) throws -> String {
+    func jsonString(prettyPrinted: Bool = true) throws -> String {
         let options: JSONSerialization.WritingOptions = prettyPrinted
             ? [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
             : [.sortedKeys, .withoutEscapingSlashes]
@@ -243,7 +243,7 @@ public struct LeeoManifest: Sendable {
     }
 
     /// 콘솔에 바로 찍어 볼 요약.
-    public var summaryLines: [String] {
+    var summaryLines: [String] {
         var lines = [
             "── \(appName) ──",
             "수익모델: \(monetizationModel)  페이월: \(requiresPaywall ? "필요" : "불필요")",
