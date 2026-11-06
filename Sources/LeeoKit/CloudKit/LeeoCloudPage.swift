@@ -70,7 +70,7 @@ public enum LeeoCloudPage {
     public static let size = 200
 
     /// 서버가 거부하기 시작하는 경계. 이 값을 넘는 `resultsLimit`은 만들지 않는다.
-    public static let serverMaximum = 400
+    static let serverMaximum = 400
 
     /// 커서로 페이지를 이어 받으며 레코드를 모은다.
     ///
