@@ -135,19 +135,6 @@ public struct LeeoGateReason: Sendable, Equatable {
     public let kind: Kind
     /// 이 기능을 여는 등급 (등급을 쓰는 앱만). 페이월이 이 등급을 먼저 보여 준다.
     public var requiredTier: LeeoTier? = nil
-
-    /// 사용자에게 보여줄 기본 문구 (앱이 자체 문구를 쓰면 무시해도 된다).
-    public var localizedMessage: String {
-        switch kind {
-        case .limitReached(let limit):
-            return String(format: L("무료로는 %d개까지 쓸 수 있어요.", comment: "Gate: free limit reached"), limit)
-        case .proOnlyFeature:
-            if let requiredTier {
-                return String(format: L("%@ 기능이에요.", comment: "Gate: feature of a paid tier (tier name)"), requiredTier.name)
-            }
-            return L("프로 전용 기능이에요.", comment: "Gate: pro only feature")
-        }
-    }
 }
 
 // MARK: - 판정기

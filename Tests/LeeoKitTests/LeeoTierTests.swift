@@ -68,9 +68,4 @@ final class LeeoTierTests: XCTestCase {
         XCTAssertTrue(pro.isUnlocked)
         XCTAssertEqual(pro.evaluate("memo", current: 10), .allowed)
     }
-
-    func testRequiredTierMessageNamesTheTier() {
-        let reason = LeeoGateReason(key: "map", kind: .proOnlyFeature, requiredTier: pro)
-        XCTAssertTrue(reason.localizedMessage.contains("프로"))
-    }
 }

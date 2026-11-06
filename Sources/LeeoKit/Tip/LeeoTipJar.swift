@@ -114,12 +114,6 @@ public final class LeeoTipJar: ObservableObject {
     /// 지금 단계. 아직 내지 않았으면 nil.
     public var level: LeeoSupporterLevel? { LeeoSupporterLevel.of(points: points) }
 
-    /// 최근 `days` 일 안에 냈는가. 무료로 쓰다 후원한 사람에게 업그레이드 배너를 쉬게 할 때 쓴다(기본 30일).
-    public func tippedRecently(days: Int = 30, now: Date = Date()) -> Bool {
-        guard let lastTipAt else { return false }
-        return now.timeIntervalSince(lastTipAt) < TimeInterval(days) * 24 * 60 * 60
-    }
-
     /// 이 앱이 따로 세던 옛 후원(예: 앱 자체 팁 화면 · 옛 비소모성 커피)을 한 번만 장부로 옮긴다. 하나를 커피 한 잔으로.
     /// 번호가 기기와 상관없이 같아(`adopted.0` …) 여러 기기에서 불러도 두 번 세지 않는다.
     public func adoptLegacyTips(_ count: Int) {

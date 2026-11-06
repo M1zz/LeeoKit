@@ -220,16 +220,6 @@ final class LeeoTipJarTests: XCTestCase {
         XCTAssertEqual(LeeoSupporterLedger.lines(merged, of: "a").count, 2)
     }
 
-    func test_후원_뒤_업그레이드_배너는_30일_쉰다() {
-        let (defaults, suite) = makeDefaults()
-        defer { defaults.removePersistentDomain(forName: suite) }
-        let jar = LeeoTipJar(config: LeeoTipJarConfig(productIDs: tipIDs), defaults: defaults)
-        XCTAssertFalse(jar.tippedRecently())
-        jar.record(transactionID: "1", at: Date().addingTimeInterval(-29 * 24 * 60 * 60))
-        XCTAssertTrue(jar.tippedRecently())
-        XCTAssertFalse(jar.tippedRecently(now: Date().addingTimeInterval(2 * 24 * 60 * 60)))
-    }
-
     func test_보상_자리는_앱이_줄_때만_있다() {
         let config = LeeoTipJarConfig(productIDs: tipIDs)
         XCTAssertNil(config.supporterIcon)

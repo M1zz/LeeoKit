@@ -136,10 +136,4 @@ public enum LeeoKit {
     public static var isRunningUnitTests: Bool {
         ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     }
-
-    /// 테스트용 — 활성화 기록 초기화.
-    public static func resetActivationForTesting() {
-        lock.lock(); defer { lock.unlock() }
-        _activation = Activation()
-    }
 }
