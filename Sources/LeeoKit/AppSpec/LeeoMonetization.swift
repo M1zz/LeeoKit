@@ -45,9 +45,6 @@ public enum LeeoMonetization: Sendable {
     /// 부분유료 + 구독 — 무료로 쓰다가 구독(또는 평생 상품)으로 해제.
     case freemiumSubscription(LeeoSubscriptionConfig)
 
-    /// 소비성 크레딧/코인 — 쓸 때마다 차감되는 모델.
-    case credits(LeeoConsumableConfig)
-
     // MARK: 파생 정보 — 앱이 다시 판단할 필요가 없는 것들
 
     /// 앱 안에 페이월(상품 판매 화면)이 있어야 하는가.
@@ -55,7 +52,7 @@ public enum LeeoMonetization: Sendable {
         switch self {
         case .free, .paidUpfront:                             return false
         case .paidUpfrontSubscription, .freemium,
-             .freemiumSubscription, .credits:                 return true
+             .freemiumSubscription:                           return true
         }
     }
 
@@ -72,14 +69,14 @@ public enum LeeoMonetization: Sendable {
     public var requiresRestore: Bool {
         switch self {
         case .freemium, .freemiumSubscription, .paidUpfrontSubscription: return true
-        case .free, .paidUpfront, .credits:                              return false
+        case .free, .paidUpfront:                                        return false
         }
     }
 
     /// 무료 사용자가 존재하는가 (= 게이트 정책이 의미를 갖는가).
     public var hasFreeTier: Bool {
         switch self {
-        case .free, .freemium, .freemiumSubscription, .credits: return true
+        case .free, .freemium, .freemiumSubscription: return true
         case .paidUpfront, .paidUpfrontSubscription:            return false
         }
     }
@@ -91,7 +88,6 @@ public enum LeeoMonetization: Sendable {
         case .freemium(let c):                          return c.productIDs
         case .paidUpfrontSubscription(let c),
              .freemiumSubscription(let c):              return c.productIDs
-        case .credits(let c):                           return c.productIDs
         }
     }
 
@@ -102,7 +98,6 @@ public enum LeeoMonetization: Sendable {
         case .freemium(let c):                          return c.gate
         case .paidUpfrontSubscription(let c),
              .freemiumSubscription(let c):              return c.gate
-        case .credits:                                  return .none   // 크레딧은 잔액이 곧 게이트
         }
     }
 
@@ -122,7 +117,6 @@ public enum LeeoMonetization: Sendable {
         case .paidUpfrontSubscription:   return "paid+subscription"
         case .freemium:                  return "freemium"
         case .freemiumSubscription:      return "freemium-subscription"
-        case .credits:                   return "freemium"   // 무료 설치 + 소비성 결제
         }
     }
 
@@ -134,7 +128,6 @@ public enum LeeoMonetization: Sendable {
         case .paidUpfrontSubscription: return L("유료 + 구독", comment: "Monetization: paid + subscription")
         case .freemium:                return L("부분유료", comment: "Monetization: freemium")
         case .freemiumSubscription:    return L("부분유료 + 구독", comment: "Monetization: freemium + subscription")
-        case .credits:                 return L("크레딧", comment: "Monetization: credits")
         }
     }
 }
@@ -270,16 +263,6 @@ public extension LeeoMonetization {
                 moreGifts: c.moreGifts,
                 tipJar: c.tipJar
             )
-
-        case .credits:
-            // 소비성은 LeeoConsumableStore 가 담당한다 — 비소모성 페이월 구성이 아니다.
-            return nil
         }
-    }
-
-    /// 소비성 결제 구성 (크레딧 모델에만 존재).
-    var consumableConfig: LeeoConsumableConfig? {
-        if case .credits(let c) = self { return c }
-        return nil
     }
 }

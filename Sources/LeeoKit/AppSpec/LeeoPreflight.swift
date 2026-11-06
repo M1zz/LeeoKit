@@ -73,10 +73,8 @@ public enum LeeoPreflight {
         // MARK: 수익모델 ↔ 페이월 정합성
 
         let actual = Spec.paywall
-        // 소비성 크레딧은 LeeoConsumableStore 가 담당하므로 비소모성 페이월 구성이 없는 게 정상이다.
-        let isCredits: Bool = { if case .credits = money { return true }; return false }()
 
-        if money.requiresPaywall, !isCredits, actual == nil {
+        if money.requiresPaywall, actual == nil {
             issues.append(.init(.error, "paywall.missing",
                 "\(money.displayName) 모델인데 페이월 구성이 없습니다. monetization 선언을 확인하세요."))
         }
@@ -84,13 +82,9 @@ public enum LeeoPreflight {
             issues.append(.init(.error, "paywall.contradiction",
                 "\(money.displayName) 모델인데 paywall 을 직접 선언했습니다. 둘 중 하나가 틀렸습니다 — monetization 선언만 남기세요."))
         }
-        if money.requiresPaywall, !isCredits, let actual, actual.productIDs.isEmpty {
+        if money.requiresPaywall, let actual, actual.productIDs.isEmpty {
             issues.append(.init(.error, "paywall.noProducts",
                 "판매 상품 ID가 비어 있습니다. 페이월을 열어도 살 수 있는 게 없습니다."))
-        }
-        if isCredits, money.productIDs.isEmpty {
-            issues.append(.init(.error, "credits.noProducts",
-                "크레딧 모델인데 판매할 소비성 상품이 없습니다."))
         }
         if let actual, !actual.entitlementIDs.isSubset(of: Set(actual.productIDs)),
            actual.entitlementIDs.isDisjoint(with: Set(actual.productIDs)) {

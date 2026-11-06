@@ -126,9 +126,6 @@ public extension LeeoAppSpec {
 
     /// 무료 한도·프로 전용 기능 정책 (수익모델에서 유도).
     static var gate: LeeoGatePolicy { monetization.gate }
-
-    /// 소비성 결제 구성 (크레딧 모델에만 존재).
-    static var consumable: LeeoConsumableConfig? { monetization.consumableConfig }
 }
 
 /// 번들에서 화면용 앱 이름을 찾는다. 현지화 값 → 기본 Info.plist 값, 각각 표시 이름 → 번들 이름 순.

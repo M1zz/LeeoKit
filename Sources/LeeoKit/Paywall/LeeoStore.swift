@@ -72,9 +72,6 @@ public final class LeeoStore: ObservableObject {
     /// 팁(응원) 엔진 (`config.tipJar` 가 있을 때만). 권한과 상관없다.
     public let tipJar: LeeoTipJar?
 
-    /// 받은 선물로 Pro 가 열려 있는가 (산 것은 아니다).
-    public var isGifted: Bool { gifts.contains { $0.redeemed != nil } }
-
     /// 현재 권한을 반영한 게이트 판정기 — "지금 페이월을 띄워야 하나"의 답을 준다.
     /// 정책은 계약(`LeeoMonetization`)에서 오고, 권한은 이 스토어가 안다.
     ///
@@ -89,7 +86,7 @@ public final class LeeoStore: ObservableObject {
 
     /// 가진 유료 등급의 순번 (`config.gate.tiers`). 등급을 안 쓰거나 아무것도 없으면 nil.
     /// 강제 해제 · 그랜드파더링 · 등급에 없는 권한 상품은 가장 높은 등급으로 본다.
-    public var currentTierIndex: Int? {
+    var currentTierIndex: Int? {
         let tiers = config.gate.tiers
         guard !tiers.isEmpty, hasPro else { return nil }
         if unlockOverride?() == true || isGrandfathered { return tiers.count - 1 }

@@ -219,7 +219,6 @@ static let monetization = LeeoMonetization.freemium(
 | `.freemium(_)` | 필요 | 필수 | 선택 |
 | `.freemiumSubscription(_)` | 필요 | 필수 | **타입이 강제** |
 | `.paidUpfrontSubscription(_)` | 필요 | 필수 | **타입이 강제** |
-| `.credits(_)` | 크레딧 상점 | — | — |
 
 `LeeoSubscriptionConfig.termsURL`은 옵셔널이 **아니다** — 구독을 판다고 선언하는 순간
 약관 링크 없이는 컴파일되지 않는다. 개인정보 링크는 `legal`에서 자동으로 온다.
