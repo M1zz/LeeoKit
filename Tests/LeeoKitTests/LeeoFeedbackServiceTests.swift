@@ -6,8 +6,8 @@
 //  클립키보드의 FeedbackServiceTests에서 이식 — 앱별 상수 검증은 각 앱 테스트에 남긴다.
 //
 //  잠그는 계약:
-//  1. 기본 설정값 — recordType/subscriptionID 기본값이 바뀌면 기존 앱들의
-//     Dashboard 스키마·기기 구독과 어긋나는 조용한 장애가 재발한다.
+//  1. 기본 설정값 — recordType 기본값이 바뀌면 기존 앱들의
+//     Dashboard 스키마와 어긋나는 조용한 장애가 재발한다.
 //  2. 쓰기(makeRecord)와 읽기(FeedbackRecord) 필드 키가 항상 1:1로 유지된다.
 //  3. LeeoFeedbackType rawValue는 서버에 저장된 값이므로 절대 변경 불가.
 //
@@ -26,11 +26,6 @@ final class LeeoFeedbackServiceTests: XCTestCase {
     func testDefaultRecordTypeIsStable() {
         // 기존 앱들의 Dashboard Record Type — 기본값이 바뀌면 기존 피드백이 조회에서 빠진다
         XCTAssertEqual(config.recordType, "Feedback")
-    }
-
-    func testDefaultSubscriptionIDIsStable() {
-        // 서버에 저장된 구독 ID — 바뀌면 기존 기기의 구독을 해제할 수 없게 된다
-        XCTAssertEqual(config.subscriptionID, "feedback-new-v1")
     }
 
     func testDefaultAppIdentifierIsNil() {

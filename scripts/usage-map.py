@@ -4,6 +4,8 @@
   python3 scripts/usage-map.py                 # 기능별 요약
   python3 scripts/usage-map.py Feedback        # 그 기능의 심볼 하나하나
   python3 scripts/usage-map.py --unused        # 아무 앱도 안 쓰는 공개 심볼
+  python3 scripts/usage-map.py --unused --since v3.30.1
+      # 그 태그에도 있던 것만 '지움 · 내림', 뒤에 생긴 것은 '새것'(아직 앱에 못 붙였을 수 있다)
 
 앱: ~/Documents/workspace 의 Auto · 개발중 · code · siri-ai 에서 LeeoKit 을 링크하는 Xcode 프로젝트.
 쓴다 = `import LeeoKit` 하는 Swift 파일에 그 이름이 낱말로 나온다.
@@ -68,13 +70,27 @@ def main():
                     c[w] = c.get(w, 0) + 1
             return c
         src, tests = count("Sources/LeeoKit/**/*.swift"), count("Tests/**/*.swift")
+        since = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--since=")), None)
+        if "--since" in sys.argv:
+            since = sys.argv[sys.argv.index("--since") + 1]
+        old = None
+        if since:
+            import subprocess
+            names = subprocess.run(["git", "-C", KIT, "ls-tree", "-r", "--name-only", since, "Sources/LeeoKit"],
+                                   capture_output=True, text=True, check=True).stdout.split()
+            old = set()
+            for f in names:
+                if f.endswith(".swift"):
+                    old |= set(WORD.findall(subprocess.run(["git", "-C", KIT, "show", "%s:%s" % (since, f)],
+                                                           capture_output=True, text=True).stdout))
         decls = {}
         for s in syms:
             decls[s[2]] = decls.get(s[2], 0) + 1
         for s in syms:
             if not used[s]:
                 inner = src.get(s[2], 0) - decls[s[2]]
-                print("%-4s %-12s %-9s %-40s %-48s 안%d 시험%d" % ("지움" if inner <= 0 else "내림", s[0], s[1], s[2], s[3],
+                verdict = "새것" if old is not None and s[2] not in old else ("지움" if inner <= 0 else "내림")
+                print("%-4s %-12s %-9s %-40s %-48s 안%d 시험%d" % (verdict, s[0], s[1], s[2], s[3],
                                                              max(inner, 0), tests.get(s[2], 0)))
         return
     if arg:

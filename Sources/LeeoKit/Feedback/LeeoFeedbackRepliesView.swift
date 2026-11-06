@@ -10,7 +10,7 @@
 
 import SwiftUI
 
-public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
+struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
     @Environment(\.leeoStyle) private var theme
 
     @State private var items: [LeeoSentFeedback] = []

@@ -45,7 +45,7 @@ public final class LeeoFeedbackService {
         self.init(config: Spec.feedback, appName: Spec.appName, displayName: Spec.displayName)
     }
 
-    public enum FeedbackError: LocalizedError {
+    enum FeedbackError: LocalizedError {
         case iCloudUnavailable
         case saveFailed(Error)
 
@@ -84,7 +84,7 @@ public final class LeeoFeedbackService {
         public let locale: String
         public let platform: String
         /// 회신용 이름/이메일 (사용자가 남긴 경우에만 값 존재)
-        public let contactName: String
+        let contactName: String
         public let contactEmail: String
         /// 공용 허브 컨테이너에서 앱 구분값 (단일 앱 스키마에서는 nil)
         public let appId: String?
@@ -94,7 +94,7 @@ public final class LeeoFeedbackService {
         /// 처리 상태 — "done"이면 완료 (개발자가 인박스에서 표시)
         public var status: String?
         /// 사용자가 붙인 증상 사진 (`screenshot1`~`screenshot3`). 없으면 빈 배열.
-        public let screenshotURLs: [URL]
+        let screenshotURLs: [URL]
 
         public var isDone: Bool { status == "done" }
 
@@ -125,7 +125,7 @@ public final class LeeoFeedbackService {
     /// 정렬에 createdTimestamp Sortable 인덱스가 배포되어 있어야 한다.
     /// 공용 허브에서도 서버 필터 대신 전체 조회 후 클라이언트에서 appId로 거른다
     /// (appId Queryable 인덱스 배포 없이 동작하게 하기 위함).
-    public static func makeFetchQuery(config: LeeoFeedbackConfig) -> CKQuery {
+    static func makeFetchQuery(config: LeeoFeedbackConfig) -> CKQuery {
         let query = CKQuery(recordType: config.recordType, predicate: NSPredicate(value: true))
         query.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
         return query
@@ -179,14 +179,9 @@ public final class LeeoFeedbackService {
         UserDefaults.standard.set(Array(ids), forKey: localDoneKey)
     }
 
-    /// 특정 피드백의 완료 여부(로컬 기준).
-    public func isDoneLocally(recordName: String) -> Bool {
-        loadLocalDoneIDs().contains(recordName)
-    }
-
     /// 완료/미완료 표시를 이 기기 로컬에 저장한다(서버 쓰기 없음 → 권한 오류 없음).
     /// 개발자 한 명만 인박스를 쓰므로 로컬 저장으로 충분하다.
-    public func setDoneLocal(recordName: String, done: Bool) {
+    func setDoneLocal(recordName: String, done: Bool) {
         var ids = loadLocalDoneIDs()
         if done { ids.insert(recordName) } else { ids.remove(recordName) }
         saveLocalDoneIDs(ids)
@@ -194,19 +189,9 @@ public final class LeeoFeedbackService {
     }
 
     /// 현재 iCloud 계정의 CloudKit userRecordName — Dashboard admin 역할 등록에 필요.
-    public func currentUserRecordName() async -> String? {
+    func currentUserRecordName() async -> String? {
         let container = CKContainer(identifier: config.containerIdentifier)
         return try? await container.userRecordID().recordName
-    }
-
-    /// 피드백 완료/미완료 표시 (서버 반영).
-    /// ⚠️ 다른 사용자의 레코드 수정이라 admin 역할에 **Write** 권한이 필요하다.
-    public func setDone(recordName: String, done: Bool) async throws {
-        let db = CKContainer(identifier: config.containerIdentifier).publicCloudDatabase
-        let record = try await db.record(for: CKRecord.ID(recordName: recordName))
-        record["status"] = done ? "done" : nil
-        _ = try await db.save(record)
-        print("✅ [LeeoFeedbackService.setDone] \(recordName) → done=\(done)")
     }
 
     /// 피드백 삭제 (서버 반영). admin 역할 Write 권한 필요.
@@ -216,9 +201,9 @@ public final class LeeoFeedbackService {
         print("🗑️ [LeeoFeedbackService.delete] \(recordName) 삭제")
     }
 
-    // MARK: - 새 피드백 알림: 오류 타입 (로컬/구독 공용)
+    // MARK: - 새 피드백 알림: 오류 타입
 
-    public enum NotificationError: LocalizedError {
+    enum NotificationError: LocalizedError {
         /// `appName` 은 iOS 설정 앱에 보이는 이름(`LeeoAppSpec.displayName`)이다 — 레이블은 호환을 위해 그대로 둔다.
         case permissionDenied(appName: String)
 
@@ -231,61 +216,6 @@ public final class LeeoFeedbackService {
                     appName)
             }
         }
-    }
-
-    // MARK: - (레거시) CloudKit 구독 기반 실시간 푸시
-    //
-    // ⚠️ public DB의 CKQuerySubscription은 **Production 컨테이너에서 생성이 거부**된다
-    //    ("attempting to create a subscription in a production container"). 그래서 아래
-    //    구독 방식은 개발 환경에서만 동작하며, 배포 빌드에서는 쓸 수 없다. 배포 빌드에서는
-    //    아래 "로컬 알림(백그라운드 새로고침)" 방식을 사용한다.
-
-    /// 새 피드백 푸시 알림 구독 여부 (서버 기준 — 재설치해도 유지).
-    @available(*, deprecated, message: "Production public DB는 구독 생성을 거부한다. isLocalNotifyEnabled를 사용하라.")
-    public func isNewFeedbackNotificationEnabled() async -> Bool {
-        let db = CKContainer(identifier: config.containerIdentifier).publicCloudDatabase
-        let sub = try? await db.subscription(for: config.subscriptionID)
-        return sub != nil
-    }
-
-    /// 새 피드백 푸시 알림 켜기 — 알림 권한 요청 + APNs 등록 + CKQuerySubscription 저장.
-    /// ⚠️ 구독이 발화하려면 이 계정이 피드백 레코드를 읽을 수 있어야 한다 (admin 역할 read).
-    @available(*, deprecated, message: "Production public DB는 구독 생성을 거부한다. enableLocalNewFeedbackNotifications()를 사용하라.")
-    @available(iOSApplicationExtension, unavailable)
-    @available(macCatalystApplicationExtension, unavailable)
-    public func enableNewFeedbackNotifications() async throws {
-        #if canImport(UIKit)
-        let granted = try await UNUserNotificationCenter.current()
-            .requestAuthorization(options: [.alert, .sound])
-        guard granted else { throw NotificationError.permissionDenied(appName: displayName) }
-        await MainActor.run {
-            UIApplication.shared.registerForRemoteNotifications()
-        }
-        #endif
-
-        let subscription = CKQuerySubscription(
-            recordType: config.recordType,
-            predicate: NSPredicate(value: true),
-            subscriptionID: config.subscriptionID,
-            options: .firesOnRecordCreation
-        )
-        let info = CKSubscription.NotificationInfo()
-        info.title = L("새 피드백이 도착했어요 📬", comment: "New feedback push title")
-        info.alertBody = L("사용자가 의견을 남겼어요. 인박스에서 확인해 보세요.", comment: "New feedback push body")
-        info.soundName = "default"
-        subscription.notificationInfo = info
-
-        let db = CKContainer(identifier: config.containerIdentifier).publicCloudDatabase
-        _ = try await db.save(subscription)
-        print("🔔 [LeeoFeedbackService.enableNewFeedbackNotifications] 구독 등록 완료")
-    }
-
-    /// 새 피드백 푸시 알림 끄기 — 구독 삭제.
-    @available(*, deprecated, message: "disableLocalNewFeedbackNotifications()를 사용하라.")
-    public func disableNewFeedbackNotifications() async throws {
-        let db = CKContainer(identifier: config.containerIdentifier).publicCloudDatabase
-        _ = try await db.deleteSubscription(withID: config.subscriptionID)
-        print("🔕 [LeeoFeedbackService.disableNewFeedbackNotifications] 구독 해제 완료")
     }
 
     // MARK: - 새 피드백 로컬 알림 (백그라운드 새로고침 기반)
@@ -332,7 +262,7 @@ public final class LeeoFeedbackService {
 
     /// 새 피드백 로컬 알림 켜기 — 알림 권한 요청 + 기준 시각을 '지금'으로 저장 + 백그라운드 새로고침 예약.
     /// 켠 순간 이후에 접수되는 피드백만 알림 대상이 된다(기존 밀린 피드백으로 폭탄 알림 방지).
-    public func enableLocalNewFeedbackNotifications() async throws {
+    func enableLocalNewFeedbackNotifications() async throws {
         #if canImport(UIKit)
         let granted = try await UNUserNotificationCenter.current()
             .requestAuthorization(options: [.alert, .sound, .badge])
@@ -345,7 +275,7 @@ public final class LeeoFeedbackService {
     }
 
     /// 새 피드백 로컬 알림 끄기 — 플래그 해제 + 예약된 백그라운드 작업 취소.
-    public func disableLocalNewFeedbackNotifications() {
+    func disableLocalNewFeedbackNotifications() {
         UserDefaults.standard.set(false, forKey: notifyEnabledKey)
         #if os(iOS)
         BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.backgroundRefreshTaskIdentifier)
@@ -388,7 +318,7 @@ public final class LeeoFeedbackService {
 
     /// 현재 화면에 보이는 피드백을 모두 '확인함'으로 처리 — 인박스 진입 시 호출해
     /// 이미 본 피드백으로 다시 알림이 오지 않게 한다.
-    public func markAllFeedbackSeen(_ records: [FeedbackRecord]) {
+    func markAllFeedbackSeen(_ records: [FeedbackRecord]) {
         guard isLocalNotifyEnabled else { return }
         if let newest = records.compactMap(\.createdAt).max() {
             let current = loadLastSeenDate()
@@ -448,30 +378,24 @@ public final class LeeoFeedbackService {
     }
 
     /// 지난번에 남긴 회신 이름. 없으면 빈 문자열.
-    public var rememberedContactName: String {
+    var rememberedContactName: String {
         UserDefaults.standard.string(forKey: contactNameKey) ?? ""
     }
 
     /// 지난번에 남긴 회신 이메일. 없으면 빈 문자열.
-    public var rememberedContactEmail: String {
+    var rememberedContactEmail: String {
         UserDefaults.standard.string(forKey: contactEmailKey) ?? ""
     }
 
     /// 회신 정보를 이 기기에 기억한다.
     /// ⚠️ 빈 값이면 **지운다.** 사용자가 칸을 비우고 보냈다면 그건 "이제 남기지 않겠다"는 뜻이라,
     ///    예전 값을 남겨두면 다음번에 지운 이메일이 되살아난 것처럼 보인다.
-    public func rememberContact(name: String, email: String) {
+    func rememberContact(name: String, email: String) {
         let ud = UserDefaults.standard
         let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let e = email.trimmingCharacters(in: .whitespacesAndNewlines)
         n.isEmpty ? ud.removeObject(forKey: contactNameKey) : ud.set(n, forKey: contactNameKey)
         e.isEmpty ? ud.removeObject(forKey: contactEmailKey) : ud.set(e, forKey: contactEmailKey)
-    }
-
-    /// 기억한 회신 정보를 지운다.
-    public func forgetContact() {
-        UserDefaults.standard.removeObject(forKey: contactNameKey)
-        UserDefaults.standard.removeObject(forKey: contactEmailKey)
     }
 
     // MARK: - 제출
@@ -580,7 +504,7 @@ public final class LeeoFeedbackService {
     /// ⚠️ 기기는 `UIDevice.model`("iPhone") 이 아니라 **기종 식별자**를 쓴다. "iPhone" 만으로는
     ///    화면 크기도 칩도 알 수 없어서 재현할 기기를 고를 수 없었다.
     /// ⚠️ 빌드 번호를 함께 적는다. 같은 버전을 여러 빌드로 올리는 날이 있다.
-    public static func baseDeviceInfo(bundle: Bundle = .main) -> String {
+    static func baseDeviceInfo(bundle: Bundle = .main) -> String {
         let version = bundle.infoDictionary?["CFBundleShortVersionString"] as? String ?? "-"
         let build = bundle.infoDictionary?["CFBundleVersion"] as? String
         let app = build.map { "App \(version) (\($0))" } ?? "App \(version)"
@@ -597,7 +521,7 @@ public final class LeeoFeedbackService {
     ///
     /// ⚠️ 레코드의 기존 `deviceInfo` 필드 하나에 담는다. 필드를 새로 만들면 앱마다 Production
     ///    스키마를 다시 배포해야 하고, 배포 전에 저장하면 레코드가 통째로 거부된다.
-    public static func composeDeviceInfo(base: String, extra: [String]) -> String {
+    static func composeDeviceInfo(base: String, extra: [String]) -> String {
         let lines = extra
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }

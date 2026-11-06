@@ -33,7 +33,7 @@ import WidgetKit
 import UIKit
 #endif
 
-public enum LeeoBugProbe: String, CaseIterable, Sendable {
+enum LeeoBugProbe: String, CaseIterable, Sendable {
     /// 남은 저장 공간 · 메모리 · 저전력 모드 · 발열.
     case device
     /// 이 기기가 Apple 에게서 돌려받는 결제 권한 전부와, 회수(환불)된 결제.

@@ -39,7 +39,7 @@ public enum LeeoFeedbackType: String, CaseIterable, Sendable {
     }
 
     /// 이메일 폴백 제목: "[버그 신고] MyApp 1.2.3"
-    public func emailSubject(appName: String) -> String {
+    func emailSubject(appName: String) -> String {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
         return "[\(localizedName)] \(appName) \(version)"
     }

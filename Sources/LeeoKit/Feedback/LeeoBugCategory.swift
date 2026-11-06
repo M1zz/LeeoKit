@@ -185,7 +185,7 @@ public enum LeeoBugCategory: String, CaseIterable, Sendable {
 
     /// 이 분류에서 부탁하는 사진. 무엇을 찍는지와 **어디서 찾는지**를 함께 말한다.
     /// 어디서 찾는지 모르면 사용자는 앱 화면을 찍어 보낸다(그 사진은 결제 기록을 말해 주지 않는다).
-    public var attachments: [LeeoBugAttachment] {
+    var attachments: [LeeoBugAttachment] {
         switch self {
         case .crash:
             return [LeeoBugAttachment(
@@ -270,7 +270,7 @@ public enum LeeoBugCategory: String, CaseIterable, Sendable {
     // MARK: - 묻지 않고 붙이는 진단
 
     /// 이 분류에서 붙이는 진단. 무엇을 읽고 왜 읽는지는 `LeeoBugProbe` 와 `docs/BUG_CATEGORIES.md`.
-    public var probes: [LeeoBugProbe] {
+    var probes: [LeeoBugProbe] {
         switch self {
         case .crash:        return [.device]
         case .slow:         return [.device]
@@ -317,13 +317,13 @@ public enum LeeoBugCategory: String, CaseIterable, Sendable {
 
 // MARK: - 부탁하는 사진 하나
 
-public struct LeeoBugAttachment: Identifiable, Sendable, Hashable {
+struct LeeoBugAttachment: Identifiable, Sendable, Hashable {
     /// 바뀌지 않는 열쇠. 문서와 시험이 이 값으로 가리킨다.
     public let id: String
     /// 무엇을 찍는가.
     public let title: String
     /// 어디서, 어떻게 찍는가.
-    public let howTo: String
+    let howTo: String
 
     public init(id: String, title: String, howTo: String) {
         self.id = id

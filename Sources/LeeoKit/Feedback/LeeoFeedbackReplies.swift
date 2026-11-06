@@ -31,14 +31,14 @@ public struct LeeoSentFeedback: Codable, Identifiable, Hashable, Sendable {
     public let id: String
     public let type: String
     /// 목록에서 알아보게 할 앞부분. 전체 글은 서버에 있다.
-    public let excerpt: String
+    let excerpt: String
     public let sentAt: Date
     public var reply: String?
-    public var repliedAt: Date?
+    var repliedAt: Date?
     /// 답장을 열어 봤는가. 답장이 고쳐지면 다시 false 가 된다.
-    public var replySeen: Bool
+    var replySeen: Bool
 
-    public var hasUnreadReply: Bool { reply != nil && !replySeen }
+    var hasUnreadReply: Bool { reply != nil && !replySeen }
 
     public init(id: String, type: String, excerpt: String, sentAt: Date,
                 reply: String? = nil, repliedAt: Date? = nil, replySeen: Bool = false) {
@@ -54,18 +54,18 @@ public struct LeeoSentFeedback: Codable, Identifiable, Hashable, Sendable {
 
 // MARK: - 장부 다루기 (순수 규칙 - 시험이 여기를 본다)
 
-public enum LeeoFeedbackLedger {
+enum LeeoFeedbackLedger {
 
     /// 장부에 남기는 최대 건수. 오래된 것부터 버린다.
     public static let capacity = 30
     /// 이보다 오래된 의견에는 답장을 더 찾지 않는다(읽기 횟수를 줄인다). 장부에서는 지우지 않는다.
-    public static let replyLookback: TimeInterval = 180 * 24 * 3600
+    static let replyLookback: TimeInterval = 180 * 24 * 3600
 
     /// 답장 레코드의 이름. 피드백 하나에 답장 하나라 이름만으로 찾는다.
-    public static func replyRecordName(forFeedback id: String) -> String { "reply-\(id)" }
+    static func replyRecordName(forFeedback id: String) -> String { "reply-\(id)" }
 
     /// 앞부분 120자. 줄바꿈은 한 칸으로.
-    public static func excerpt(of message: String) -> String {
+    static func excerpt(of message: String) -> String {
         let flat = message
             .components(separatedBy: .newlines)
             .map { $0.trimmingCharacters(in: .whitespaces) }
@@ -83,7 +83,7 @@ public enum LeeoFeedbackLedger {
     ///
     /// ⚠️ 답장이 **바뀌었을 때만** 안 읽음으로 돌린다. 같은 답장을 다시 읽어 올 때마다
     ///    배지가 되살아나면 사람은 배지를 무시하게 된다.
-    public static func merging(replies: [String: (message: String, date: Date)],
+    static func merging(replies: [String: (message: String, date: Date)],
                                into list: [LeeoSentFeedback]) -> [LeeoSentFeedback] {
         list.map { item in
             guard let reply = replies[item.id] else { return item }
@@ -97,7 +97,7 @@ public enum LeeoFeedbackLedger {
     }
 
     /// 답장을 찾아볼 의견들.
-    public static func lookupIDs(in list: [LeeoSentFeedback], now: Date = Date()) -> [String] {
+    static func lookupIDs(in list: [LeeoSentFeedback], now: Date = Date()) -> [String] {
         list.filter { now.timeIntervalSince($0.sentAt) < replyLookback }.map(\.id)
     }
 }
@@ -111,7 +111,7 @@ extension LeeoFeedbackService {
     }
 
     /// 이 기기에서 보낸 의견들. 최신이 앞.
-    public var sentFeedback: [LeeoSentFeedback] {
+    var sentFeedback: [LeeoSentFeedback] {
         guard let data = UserDefaults.standard.data(forKey: ledgerKey),
               let list = try? JSONDecoder().decode([LeeoSentFeedback].self, from: data) else { return [] }
         return list
@@ -123,7 +123,7 @@ extension LeeoFeedbackService {
     }
 
     /// 안 읽은 답장 수. 설정 화면의 배지가 이 값을 쓴다(서버를 읽지 않는다).
-    public var unreadReplyCount: Int {
+    var unreadReplyCount: Int {
         sentFeedback.filter(\.hasUnreadReply).count
     }
 
@@ -136,7 +136,7 @@ extension LeeoFeedbackService {
     }
 
     /// 답장을 열어 봤다고 적는다.
-    public func markRepliesSeen() {
+    func markRepliesSeen() {
         let list = sentFeedback.map { item -> LeeoSentFeedback in
             var next = item
             if next.reply != nil { next.replySeen = true }
@@ -150,7 +150,7 @@ extension LeeoFeedbackService {
     /// ⚠️ 실패해도 던지지 않는다. 답장 타입이 아직 배포 전이거나 iCloud 가 꺼져 있어도
     ///    설정 화면은 그대로 떠야 한다. 그때는 장부에 있던 값으로 답한다.
     @discardableResult
-    public func refreshReplies() async -> Int {
+    func refreshReplies() async -> Int {
         let ids = LeeoFeedbackLedger.lookupIDs(in: sentFeedback)
         guard !ids.isEmpty else { return unreadReplyCount }
 
@@ -184,7 +184,7 @@ extension LeeoFeedbackService {
     /// 피드백 한 건에 답장을 쓴다(이미 있으면 고친다). 개발자 계정에서만 쓴다.
     ///
     /// ⚠️ 답장 레코드는 **개발자가 만든 것**이라 개발자가 고칠 수 있다. 피드백 레코드와 다르다.
-    public func sendReply(toFeedback feedbackID: String, message: String) async throws {
+    func sendReply(toFeedback feedbackID: String, message: String) async throws {
         let db = CKContainer(identifier: config.containerIdentifier).publicCloudDatabase
         let recordID = CKRecord.ID(recordName: LeeoFeedbackLedger.replyRecordName(forFeedback: feedbackID))
         let record: CKRecord
@@ -201,7 +201,7 @@ extension LeeoFeedbackService {
     }
 
     /// 피드백 한 건에 달린 답장. 없으면 nil.
-    public func fetchReply(forFeedback feedbackID: String) async -> String? {
+    func fetchReply(forFeedback feedbackID: String) async -> String? {
         let db = CKContainer(identifier: config.containerIdentifier).publicCloudDatabase
         let recordID = CKRecord.ID(recordName: LeeoFeedbackLedger.replyRecordName(forFeedback: feedbackID))
         return (try? await db.record(for: recordID))?["message"] as? String

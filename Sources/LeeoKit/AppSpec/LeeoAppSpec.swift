@@ -152,9 +152,6 @@ public struct LeeoFeedbackConfig: Sendable {
     /// Dashboard의 Record Type 이름 — 바꾸면 기존 피드백이 조회에서 빠진다
     public let recordType: String
 
-    /// 새 피드백 푸시 구독 ID — 바꾸면 기존 기기의 구독을 해제할 수 없다
-    public let subscriptionID: String
-
     /// 여러 앱이 컨테이너 하나를 공유(피드백 허브)할 때 앱 구분값 (레코드의 appId 필드).
     /// nil이면 appId 필드를 아예 쓰지 않는다 — 기존 단일 앱 스키마와 100% 호환.
     /// ⚠️ nil → 값 전환 시 Production 스키마에 appId 필드 배포가 선행되어야 한다.
@@ -178,14 +175,12 @@ public struct LeeoFeedbackConfig: Sendable {
     public init(
         containerIdentifier: String,
         recordType: String = "Feedback",
-        subscriptionID: String = "feedback-new-v1",
         appIdentifier: String? = nil,
         acceptsScreenshots: Bool = false,
         replyRecordType: String = "FeedbackReply"
     ) {
         self.containerIdentifier = containerIdentifier
         self.recordType = recordType
-        self.subscriptionID = subscriptionID
         self.appIdentifier = appIdentifier
         self.acceptsScreenshots = acceptsScreenshots
         self.replyRecordType = replyRecordType

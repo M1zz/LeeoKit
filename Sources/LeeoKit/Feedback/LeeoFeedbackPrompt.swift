@@ -26,9 +26,9 @@ public struct LeeoFeedbackPrompt: Identifiable, Sendable, Hashable {
     /// 빈 칸에 흐리게 적어 둘 보기. 무엇을 적어야 하는지는 예시가 가장 빨리 말한다.
     public let placeholder: String
     /// 이 칸이 비면 보내기가 잠긴다.
-    public let isRequired: Bool
+    let isRequired: Bool
     /// 여러 줄인가(증상 설명) 한 줄인가(언제).
-    public let isMultiline: Bool
+    let isMultiline: Bool
 
     public init(id: String, label: String, placeholder: String,
                 isRequired: Bool, isMultiline: Bool) {
@@ -155,7 +155,7 @@ public extension LeeoFeedbackType {
 /// ⚠️ 레코드의 `message` 필드 하나에 담는다. 칸마다 필드를 새로 만들면 앱마다
 ///    Production 스키마를 다시 배포해야 하고, 예전 앱이 보낸 글과 모양이 갈린다.
 ///    꼬리표를 붙여 한 글로 만들면 받는 화면도, 메일 폴백도 고칠 것이 없다.
-public enum LeeoFeedbackComposer {
+enum LeeoFeedbackComposer {
 
     /// 지금 물을 칸. 버그를 분류까지 골랐으면 그 분류의 칸이고, 아니면 유형의 칸이다.
     public static func prompts(type: LeeoFeedbackType,
@@ -165,7 +165,7 @@ public enum LeeoFeedbackComposer {
     }
 
     /// 답이 비어 있는 필수 칸들. 보내기를 잠글지 여기서 정한다.
-    public static func missingRequired(type: LeeoFeedbackType,
+    static func missingRequired(type: LeeoFeedbackType,
                                        category: LeeoBugCategory? = nil,
                                        answers: [String: String]) -> [LeeoFeedbackPrompt] {
         prompts(type: type, category: category).filter { prompt in
@@ -215,7 +215,7 @@ public enum LeeoFeedbackComposer {
     }
 
     /// 자동 첨부 정보에 싣는 분류 줄. 번역하지 않는다 - 허브가 이 글자로 거른다.
-    public static func categoryLine(_ category: LeeoBugCategory) -> String {
+    static func categoryLine(_ category: LeeoBugCategory) -> String {
         "category: \(category.rawValue)"
     }
 
