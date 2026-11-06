@@ -8,7 +8,7 @@
       # 그 태그에도 있던 것만 '지움 · 내림', 뒤에 생긴 것은 '새것'(아직 앱에 못 붙였을 수 있다)
 
 앱: ~/Documents/workspace 의 Auto · 개발중 · code · siri-ai 에서 LeeoKit 을 링크하는 Xcode 프로젝트.
-쓴다 = `import LeeoKit` 하는 Swift 파일에 그 이름이 낱말로 나온다.
+쓴다 = 그 앱의 Swift 파일 어디든 그 이름이 낱말로 나온다(시험 코드 포함).
 ⚠️ 멤버(func · var · case)는 이름만 보므로 흔한 이름(isAvailable 등)은 실제보다 많이 잡힌다.
    '안 쓴다' 는 믿어도 되고, '쓴다' 는 지우기 전에 한 번 더 본다.
 """
@@ -48,9 +48,8 @@ def apps():
         for f in glob.glob(os.path.join(d, "**/*.swift"), recursive=True):
             if SKIP.search(f):
                 continue
-            s = open(f, encoding="utf-8", errors="ignore").read()
-            if "import LeeoKit" in s:
-                words |= set(WORD.findall(s))
+            # import LeeoKit 이 없는 파일도 본다. 앱 모듈을 거쳐 LeeoKit 멤버를 쓰는 시험 파일이 있다.
+            words |= set(WORD.findall(open(f, encoding="utf-8", errors="ignore").read()))
         out[os.path.relpath(d, WS)] = words
     return out
 
