@@ -120,6 +120,8 @@ public final class LeeoCelebration: ObservableObject {
 #if !os(watchOS)
 public extension View {
     /// 축하 · 감사를 이 화면 위에 띄운다. 앱의 루트(온보딩이 끝난 뒤 보이는 화면)에 한 번 붙인다.
+    /// 화면에 쓰는 앱 이름은 번들의 현지화된 홈 화면 이름이다(지금 화면 언어). `appName` 은 그 이름이 없을 때만 쓴다 —
+    /// 식별 이름(`Spec.appName`, 보통 한국어)을 넘겨도 영어 화면에 한국어 이름이 나오지 않는다.
     func leeoCelebrations(appName: String) -> some View {
         modifier(LeeoCelebrationHost(appName: appName))
     }
@@ -143,7 +145,7 @@ struct LeeoCelebrationHost: ViewModifier {
             .task {
                 // 스토어가 권한을 먼저 읽을 틈을 준다 — 유료 사용자에게 '반가워요' 가 먼저 뜨지 않게.
                 try? await Task.sleep(for: .seconds(2))
-                center.welcomeOnce(appName: appName, firstTime: LeeoEngagement.shared.launchCount <= 1)
+                center.welcomeOnce(appName: LeeoAppDisplayName.resolve(fallback: appName), firstTime: LeeoEngagement.shared.launchCount <= 1)
             }
     }
 }

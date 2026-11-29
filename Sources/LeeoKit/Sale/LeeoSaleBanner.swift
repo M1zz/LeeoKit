@@ -109,7 +109,9 @@ struct LeeoSaleBannerView: View {
                 // 보통은 가운데에 둔다. 글자를 크게 쓰는 사람에게만 스크롤이 생긴다.
                 ViewThatFits(in: .vertical) {
                     VStack { Spacer(minLength: 0); content; Spacer(minLength: 0) }
+                    // 아래 단추 뒤로 글이 이어진다는 걸 알 수 있게 처음에 스크롤 막대를 한 번 비춘다.
                     ScrollView { content }
+                        .scrollIndicatorsFlash(onAppear: true)
                 }
                 buttons
             }
@@ -177,16 +179,19 @@ struct LeeoSaleBannerView: View {
     }
 
     private var badge: some View {
+        // 큰 글자 · 긴 언어에서는 두 줄이 될 수 있어 알약 대신 둥근 네모로 감싼다.
         Text(badgeText)
             .font(.subheadline.weight(.bold))
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .foregroundStyle(isLive ? ground : gold)
             .background {
+                let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
                 if isLive {
-                    Capsule().fill(gold)
+                    shape.fill(gold)
                 } else {
-                    Capsule().strokeBorder(gold, lineWidth: 1.5)
+                    shape.strokeBorder(gold, lineWidth: 1.5)
                 }
             }
     }
@@ -211,25 +216,28 @@ struct LeeoSaleBannerView: View {
     }
 
     private func dealCard(_ deal: LeeoSaleOffer.Deal) -> some View {
-        VStack(spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(deal.name).foregroundStyle(muted)
-                Spacer()
-                Text(deal.regularPrice)
-                    .strikethrough()
-                    .foregroundStyle(muted.opacity(0.8))
-                    .accessibilityLabel(String(format: L("원래 %@", comment: "Sale banner: accessibility label for the regular price. %@ = price"), deal.regularPrice))
-            }
-            HStack(alignment: .firstTextBaseline) {
-                Text(deal.periodLabel).foregroundStyle(muted)
-                Spacer()
-                Text(deal.offerPrice).font(.title2.bold())
-            }
+        VStack(alignment: .leading, spacing: 10) {
+            priceRow(Text(deal.name).foregroundStyle(muted),
+                     Text(deal.regularPrice)
+                        .strikethrough()
+                        .foregroundStyle(muted.opacity(0.8))
+                        .accessibilityLabel(String(format: L("원래 %@", comment: "Sale banner: accessibility label for the regular price. %@ = price"), deal.regularPrice)))
+            priceRow(Text(deal.periodLabel).foregroundStyle(muted),
+                     Text(deal.offerPrice).font(.title2.bold()))
         }
         .font(.subheadline)
         .padding(.horizontal, 20)
         .padding(.vertical, 18)
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(card))
+    }
+
+    /// 이름 · 값을 한 줄에 양 끝으로, 넘치면(큰 글자 · 긴 상품 이름) 위아래로.
+    private func priceRow(_ label: some View, _ value: some View) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline) { label; Spacer(minLength: 12); value }
+            VStack(alignment: .leading, spacing: 2) { label; value }
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
     private var buttons: some View {
@@ -239,6 +247,8 @@ struct LeeoSaleBannerView: View {
                             : L("요금제 미리 보기", comment: "Sale banner: main button before the sale, opens the plans"))
                     .font(.headline)
                     .foregroundStyle(ground)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(gold))
             }
@@ -247,10 +257,14 @@ struct LeeoSaleBannerView: View {
                 Text(L("3일 동안 보지 않기", comment: "Sale banner: hide the banner for three days"))
                     .font(.subheadline)
                     .foregroundStyle(muted)
+                    .padding(.vertical, 8)
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.plain)
         }
+        .multilineTextAlignment(.center)
+        // 단추 글은 줄을 바꿔 다 보인다 — 위의 스크롤 칸이 남은 높이를 가져가며 단추를 한 줄로 누르지 못하게.
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: 480)
         .padding(.horizontal, 28)
         .padding(.bottom, 12)
