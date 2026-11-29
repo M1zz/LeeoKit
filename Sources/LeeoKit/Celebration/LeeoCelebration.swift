@@ -142,6 +142,8 @@ struct LeeoCelebrationHost: ViewModifier {
             .animation(.easeInOut(duration: 0.25), value: center.current)
             // 새 버전이 나왔으면 무엇이 좋아졌는지 아래쪽 카드로 한 번 (LeeoUpdate).
             .leeoUpdateBanner()
+            // 무언가를 해낸 직후, 2주에 한 번 — 함께 쓰기 좋은 내 앱 하나 (LeeoCrossPromo).
+            .modifier(LeeoCrossPromoHost())
             .task {
                 // 스토어가 권한을 먼저 읽을 틈을 준다 — 유료 사용자에게 '반가워요' 가 먼저 뜨지 않게.
                 try? await Task.sleep(for: .seconds(2))

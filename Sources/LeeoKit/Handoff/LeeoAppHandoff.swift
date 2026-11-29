@@ -37,9 +37,6 @@
 //
 
 import SwiftUI
-#if os(iOS) && !targetEnvironment(macCatalyst)
-import StoreKit
-#endif
 
 // MARK: - 받는 앱
 
@@ -200,7 +197,12 @@ public enum LeeoAppHandoff {
 
     /// 이 기기에 받는 앱이 깔려 있나. iOS 는 보내는 앱의 `LSApplicationQueriesSchemes` 에 스킴이 있어야 안다.
     public static func isInstalled(_ target: LeeoHandoffTarget) -> Bool {
-        guard let probe = URL(string: "\(target.scheme)://") else { return false }
+        isInstalled(scheme: target.scheme)
+    }
+
+    /// 그 스킴을 여는 앱이 깔려 있나. iOS 는 이 앱의 `LSApplicationQueriesSchemes` 에 스킴이 있을 때만 참을 돌려준다.
+    public static func isInstalled(scheme: String) -> Bool {
+        guard let probe = URL(string: "\(scheme)://") else { return false }
         #if os(iOS) || os(visionOS)
         return UIApplication.shared.canOpenURL(probe)
         #elseif os(macOS)
@@ -250,7 +252,7 @@ public extension View {
 struct LeeoHandoffModifier: ViewModifier {
     @Binding var handoff: LeeoHandoff?
     @Environment(\.openURL) private var openURL
-    @State private var storeID: String?
+    @State private var storePage: LeeoStorePage?
 
     func body(content: Content) -> some View {
         content
@@ -259,16 +261,10 @@ struct LeeoHandoffModifier: ViewModifier {
                 handoff = nil
                 let route = LeeoAppHandoff.route(for: value)
                 if !LeeoAppHandoff.openDirectly(value, route: route, openURL: openURL) {
-                    #if os(iOS) && !targetEnvironment(macCatalyst)
-                    storeID = value.target.appStoreID
-                    #else
-                    if let url = value.target.storeURL { openURL(url) }
-                    #endif
+                    storePage = value.target.appStoreID.map { LeeoStorePage(appStoreID: $0, surface: .handoff) }
                 }
             }
-            #if os(iOS) && !targetEnvironment(macCatalyst)
-            .background(LeeoHandoffStoreSheet(appStoreID: $storeID) { url in openURL(url) })
-            #endif
+            .leeoStorePage($storePage)
     }
 }
 
@@ -348,40 +344,3 @@ enum LeeoHandoffText {
     static var getFormat: String { L("%@ 받기", comment: "Handoff button: get the sibling app from the App Store (app name)") }
     static var hint: String { L("다른 앱으로 넘어갑니다", comment: "Handoff button accessibility hint") }
 }
-
-#if os(iOS) && !targetEnvironment(macCatalyst)
-/// 앱 안에서 App Store 시트를 띄운다. 못 띄우면 App Store 주소로.
-private struct LeeoHandoffStoreSheet: UIViewControllerRepresentable {
-    @Binding var appStoreID: String?
-    let fallback: (URL) -> Void
-
-    func makeCoordinator() -> Coordinator { Coordinator(self) }
-    func makeUIViewController(context: Context) -> UIViewController { UIViewController() }
-
-    func updateUIViewController(_ host: UIViewController, context: Context) {
-        context.coordinator.parent = self
-        guard let appStoreID, host.presentedViewController == nil, host.view.window != nil else { return }
-        let store = SKStoreProductViewController()
-        store.delegate = context.coordinator
-        host.present(store, animated: true)
-        let storeURL = URL(string: "https://apps.apple.com/app/id\(appStoreID)")
-        store.loadProduct(withParameters: [SKStoreProductParameterITunesItemIdentifier: appStoreID]) { loaded, _ in
-            guard !loaded else { return }
-            DispatchQueue.main.async {
-                store.dismiss(animated: true)
-                self.appStoreID = nil
-                if let storeURL { fallback(storeURL) }
-            }
-        }
-    }
-
-    final class Coordinator: NSObject, SKStoreProductViewControllerDelegate {
-        var parent: LeeoHandoffStoreSheet
-        init(_ parent: LeeoHandoffStoreSheet) { self.parent = parent }
-        func productViewControllerDidFinish(_ viewController: SKStoreProductViewController) {
-            viewController.dismiss(animated: true)
-            parent.appStoreID = nil
-        }
-    }
-}
-#endif
