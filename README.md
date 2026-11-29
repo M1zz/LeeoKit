@@ -810,3 +810,56 @@ LeeoLanguageLink()
   iOS 설정으로 가는 버튼도 둔다(거기서 바꾸면 시스템이 앱을 바로 다시 연다). 앱이 스스로 끄지 않는다.
 - 앱 문구 · LeeoKit 문구가 같이 바뀐다. 고를 수 있는 언어는 앱 번들의 언어(`CFBundleLocalizations`)다.
 - 문구(`LeeoLanguageText`)는 패키지 카탈로그에 23개 언어로 들어 있다.
+
+## 내 앱끼리 서로 알리기 (LeeoCrossPromo, v3.56) — 해낸 직후, 2주에 한 번, 한 장
+
+`.leeoCelebrations` 를 붙였고 `LeeoEngagement.shared.registerSignificantEvent()` 를 부르는 앱은 **할 일이 없다.**
+사용자가 무언가를 해낸 직후(긍정 행동 기록) 화면 아래 작은 카드로 짝지은 앱 **하나**를 보여 준다:
+"이 앱과 함께 쓰기 좋은 앱 · <스토어 이름> · 같은 개발자가 만들었어요 · [보기] [×]".
+
+- 언제: 실행 5회 · 설치 3일이 지난 뒤, 마지막으로 띄운 지 14일이 지났을 때(`LeeoCrossPromoPolicy`). 손대지 않으면 15초 뒤 걷힌다.
+  축하 카드가 떠 있으면 걷힐 때까지 기다린다.
+- 무엇을: 저장소 맨 위 `family-apps.json` 의 그 앱 `pairs` 에서 앞에서부터. 자기 자신 · 이 기기에서 못 받는 앱(아이폰에서 맥 전용 앱) ·
+  깔린 앱 · 이미 [보기] 를 눌러 본 앱 · 그 나라 스토어에 없는 앱은 건너뛴다. 아직 안 보여 준 짝이 먼저, 다 보여 줬으면 가장 오래전에 보여 준 짝.
+- 앱 이름과 아이콘은 그 나라 App Store 에서 받는다(`lookup?id=`) — 스토어에 올라간 이름 그대로라 현지화할 것이 없다.
+- [보기] 는 앱 안 App Store 시트(맥은 App Store 앱)로, 캠페인 값이 붙는다(아래).
+- 이벤트: `cross_promo_shown` · `cross_promo_opened` · `cross_promo_closed` (to = 권한 앱 id).
+- `registerSignificantEvent()` 를 부르지 않는 앱에는 뜨지 않는다 — 해낸 순간을 모르면 권하지 않는다.
+
+**왜 새 modifier 가 아니라 `.leeoCelebrations` 안인가**: 서른 개 넘는 앱이 이미 루트 화면에 그 한 줄을 달고 있고,
+새 버전 카드(`LeeoUpdate`)도 같은 자리에서 뜬다. 같은 자리에 두면 LeeoKit 만 올려도 모든 앱이 받고, 아래쪽 카드끼리 겹치지 않게
+한 곳에서 순서를 맞춘다. 따로 붙이는 modifier 를 두지 않은 것도 같은 이유다 — 두 번 달리면 두 번 뜬다.
+
+### 짝 고치기 · 앱 더하기 — `family-apps.json`
+
+앱 업데이트 없이 하루 안에 모든 앱에 퍼진다. 한 줄이 앱 하나다:
+
+```json
+{"id": "dalbit", "bundleID": "com.leeo.LullabyRecipe", "appStoreID": "1626715109",
+ "platforms": ["iPhone", "iPad"], "scheme": "com.leeo.lullabyrecipe", "pairs": ["burning", "sunflower", "worryparking"]}
+```
+
+- 앱은 번들 ID 로 자기를 찾는다. 카탈로그에 없는 앱은 카드를 띄우지 않는다.
+- `pairs` 는 그 앱을 쓰는 사람의 **하루에 이어지는** 앱을 셋쯤. 맥 앱의 짝은 맥 앱으로.
+- `scheme` 은 깔렸는지 볼 때 쓴다. iOS 는 **보내는 앱** Info.plist `LSApplicationQueriesSchemes` 에 그 스킴이 있어야 답해 준다 —
+  없으면 깔린 사람에게도 카드가 뜨고, 시트가 [열기] 를 보여 준다(해는 없다).
+- `pass-apps.json` 과 다른 파일이다. 그쪽은 "평생 패스로 열리는 앱" 이라는 약속이라 섞지 않는다.
+- 고친 뒤 `swift test --filter LeeoCrossPromoTests` — 짝이 카탈로그 밖을 가리키면 알려 준다.
+
+### 어디서 받았나 — 캠페인 링크 (LeeoStoreCampaign)
+
+LeeoKit 이 **다른 내 앱**의 App Store 페이지를 여는 곳은 모두 캠페인 값을 붙인다:
+
+    https://apps.apple.com/app/id<ID>?pt=<제공자 토큰>&ct=<보낸 앱>-<자리>&mt=8
+
+- 보낸 앱 = 번들 ID 마지막 마디 소문자(`com.leeo.sunflower` → `sunflower`), 자리 = `family`(함께 쓰는 앱 화면) ·
+  `handoff`(일 넘기기, 안 깔렸을 때) · `promo`(이 카드) · `pass`(평생 패스 목록). 40자를 넘으면 앱 쪽을 줄인다.
+- 앱 안 시트(`SKStoreProductViewController`)에는 같은 값을 `SKStoreProductParameterCampaignToken` · `…ProviderToken` 으로 넘긴다.
+- 다른 화면에서 내 앱 페이지를 열 때도 `.leeoStorePage($page)` 에 `LeeoStorePage(appStoreID:surface:)` 를 넣으면 같은 길을 탄다.
+- ⚠️ **제공자 토큰은 `family-apps.json` 의 `providerToken` 에 적는다.** App Store Connect ▸ 앱 분석 ▸ 캠페인 ▸
+  [캠페인 링크 만들기] 에 나오는 `pt=` 숫자다. 비어 있으면 `ct` 만 붙고, Apple 은 `pt` 없는 링크를 캠페인으로 세지 않는다.
+  적으면 LeeoKit 을 올리지 않아도 이미 나간 앱들이 다음 날부터 붙여 보낸다.
+
+**결과 보기**: App Store Connect ▸ 앱 분석 ▸ (받은 쪽 앱) ▸ 획득 ▸ 캠페인. 캠페인 이름(`sunflower-promo` 등)마다
+페이지 조회 · 첫 다운로드 · 판매가 나온다. 앞쪽은 보낸 앱, 뒤쪽은 자리다. 사용자가 공유를 허락한 기기만 세고, 하루쯤 늦게 들어온다.
+카드가 몇 번 뜨고 눌렸는지는 허브의 `cross_promo_*` 이벤트로 본다.

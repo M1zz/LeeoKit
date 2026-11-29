@@ -9,10 +9,6 @@
 //
 
 import SwiftUI
-#if os(iOS) && !targetEnvironment(macCatalyst)
-import StoreKit
-import UIKit
-#endif
 
 struct LeeoForeverPassAppList: View {
     let bundleID: String
@@ -22,7 +18,7 @@ struct LeeoForeverPassAppList: View {
     @Environment(\.openURL) private var openURL
     @State private var apps: [LeeoForeverPassApp]
     @State private var showsAll = false
-    @State private var storeApp: LeeoForeverPassApp?
+    @State private var storePage: LeeoStorePage?
 
     private static let collapsedCount = 5
 
@@ -70,9 +66,7 @@ struct LeeoForeverPassAppList: View {
             await LeeoForeverPassApps.refresh()
             apps = LeeoForeverPassApps.others(than: bundleID)
         }
-        #if os(iOS) && !targetEnvironment(macCatalyst)
-        .background(LeeoStoreSheetPresenter(app: $storeApp) { url in openURL(url) })
-        #endif
+        .leeoStorePage($storePage)
     }
 
     private func row(_ app: LeeoForeverPassApp) -> some View {
@@ -132,11 +126,7 @@ struct LeeoForeverPassAppList: View {
     }
 
     private func get(_ app: LeeoForeverPassApp) {
-        #if os(iOS) && !targetEnvironment(macCatalyst)
-        storeApp = app
-        #else
-        if let url = app.storeURL { openURL(url) }
-        #endif
+        storePage = LeeoStorePage(appStoreID: app.appStoreID, surface: .pass)
     }
 }
 
@@ -169,43 +159,3 @@ private struct LeeoForeverPassAppIcon: View {
         #endif
     }
 }
-
-#if os(iOS) && !targetEnvironment(macCatalyst)
-/// 앱을 떠나지 않고 받게 App Store 시트를 띄운다.
-/// ⚠️ `SKStoreProductViewController` 는 모달로만 띄울 수 있어 SwiftUI sheet 에 넣지 않고 빈 컨트롤러에서 present 한다.
-/// 시트가 상품을 못 불러오면 App Store 앱으로 넘긴다.
-private struct LeeoStoreSheetPresenter: UIViewControllerRepresentable {
-    @Binding var app: LeeoForeverPassApp?
-    let fallback: (URL) -> Void
-
-    func makeCoordinator() -> Coordinator { Coordinator(self) }
-    func makeUIViewController(context: Context) -> UIViewController { UIViewController() }
-
-    func updateUIViewController(_ host: UIViewController, context: Context) {
-        context.coordinator.parent = self
-        guard let app, host.presentedViewController == nil, host.view.window != nil else { return }
-        let store = SKStoreProductViewController()
-        store.delegate = context.coordinator
-        host.present(store, animated: true)
-        let storeURL = app.storeURL
-        store.loadProduct(withParameters: [SKStoreProductParameterITunesItemIdentifier: app.appStoreID]) { loaded, _ in
-            guard !loaded else { return }
-            DispatchQueue.main.async {
-                store.dismiss(animated: true)
-                self.app = nil
-                if let storeURL { fallback(storeURL) }
-            }
-        }
-    }
-
-    final class Coordinator: NSObject, SKStoreProductViewControllerDelegate {
-        var parent: LeeoStoreSheetPresenter
-        init(_ parent: LeeoStoreSheetPresenter) { self.parent = parent }
-
-        func productViewControllerDidFinish(_ viewController: SKStoreProductViewController) {
-            viewController.dismiss(animated: true)
-            parent.app = nil
-        }
-    }
-}
-#endif

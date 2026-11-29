@@ -61,12 +61,17 @@ public final class LeeoEngagement: @unchecked Sendable {
     }
 
     /// 사용자가 만족했을 법한 긍정 행동 뒤에 호출. 갱신된 이벤트 수를 반환한다.
+    /// 그 순간을 `significantEventNotification` 으로도 알린다 — 함께 쓰기 좋은 앱 카드(`LeeoCrossPromo`)가 이 순간을 기다린다.
     @discardableResult
     public func registerSignificantEvent() -> Int {
         let n = significantEventCount + 1
         defaults.set(n, forKey: key("eventCount"))
+        NotificationCenter.default.post(name: Self.significantEventNotification, object: self)
         return n
     }
+
+    /// 긍정 행동이 막 기록됐다. 부른 스레드에서 온다.
+    public static let significantEventNotification = Notification.Name("LeeoEngagement.significantEvent")
 
     // MARK: - 프롬프트 쿨다운/버전 기록 (LeeoReviewRequest 가 사용)
 
