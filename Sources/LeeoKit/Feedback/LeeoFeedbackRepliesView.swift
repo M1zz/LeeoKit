@@ -34,6 +34,8 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
                 emptyState
             } else {
                 List {
+                    progressCard
+                        .listRowBackground(theme.surface)
                     ForEach(items) { item in
                         row(item)
                             .listRowBackground(theme.surface)
@@ -70,6 +72,11 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
                 Text(typeName(item.type))
                     .fontWeight(.semibold)
                     .foregroundColor(theme.accent)
+                if item.adoption != nil {
+                    Label(L("채택됨", comment: "Sent feedback: adopted badge"), systemImage: "checkmark.seal.fill")
+                        .fontWeight(.semibold)
+                        .foregroundColor(.green)
+                }
                 Spacer(minLength: 8)
                 Text(item.sentAt, format: .dateTime.year().month().day())
                     .foregroundColor(theme.textMuted)
@@ -126,6 +133,40 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
             RoundedRectangle(cornerRadius: theme.radiusSm, style: .continuous)
                 .fill(theme.accent.opacity(0.1))
         )
+    }
+
+    // MARK: - 채택 진행
+
+    /// "채택된 의견 3 / 10 · Plus 구독권까지 7개 남았어요". 아직 채택이 없으면 어떻게 모이는지 안내.
+    private var progressCard: some View {
+        let progress = LeeoFeedbackLedger.progress(in: items)
+        return VStack(alignment: .leading, spacing: 8) {
+            if let progress {
+                HStack {
+                    Label(String(format: L("채택된 의견 %1$lld / %2$lld", comment: "Sent feedback: adopted count / goal"),
+                                 progress.count, progress.goal),
+                          systemImage: "checkmark.seal.fill")
+                        .fontWeight(.semibold)
+                        .foregroundColor(theme.text)
+                    Spacer(minLength: 0)
+                }
+                ProgressView(value: progress.fraction)
+                    .tint(theme.accent)
+                Text(String(format: L("%1$@ 구독권까지 %2$lld개 남았어요", comment: "Sent feedback: remaining adoptions until gift tier"),
+                            progress.nextTier, progress.remaining))
+                    .foregroundColor(theme.textMuted)
+            } else {
+                Label(L("의견이 채택되면 쌓여요", comment: "Sent feedback: adoption program title"), systemImage: "gift")
+                    .fontWeight(.semibold)
+                    .foregroundColor(theme.text)
+                Text(String(format: L("채택된 의견이 %1$lld개 모이면 %2$@ 구독권을 드려요.", comment: "Sent feedback: adoption program hint (goal, tier)"),
+                            LeeoFeedbackRewards.defaultGoal, LeeoFeedbackRewards.defaultTier))
+                    .foregroundColor(theme.textMuted)
+            }
+        }
+        .font(.body)
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - 채택 선물
