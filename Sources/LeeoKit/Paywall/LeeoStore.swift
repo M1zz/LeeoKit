@@ -259,7 +259,8 @@ public final class LeeoStore: ObservableObject {
                 // 권한을 아직 한 번도 안 읽은 새 스토어(결제 화면이 만든 것)라도 '방금 샀다' 로 축하하게 지금 단계를 적어 둔다.
                 if lastPaidLevel == nil { lastPaidLevel = paidLevel }
                 await refreshEntitlements()
-                if hasPro { LeeoAnalyticsCenter.track(.purchaseCompleted(productID: product.id)) }
+                // 돈이 확인됐으면 완료다 — Plus 처럼 Pro 가 아닌 결제도 센다(예전에는 완료도 실패도 안 남아 사라졌다).
+                LeeoAnalyticsCenter.track(.purchaseCompleted(productID: product.id))
                 return hasPro
             case .userCancelled:
                 LeeoAnalyticsCenter.track(.purchaseFailed(productID: product.id, reason: "cancelled"))
@@ -269,13 +270,24 @@ public final class LeeoStore: ObservableObject {
                 LeeoAnalyticsCenter.track(.purchaseFailed(productID: product.id, reason: "pending"))
                 return false
             @unknown default:
+                LeeoAnalyticsCenter.track(.purchaseFailed(productID: product.id, reason: "unknown"))
                 return false
             }
         } catch {
             lastError = error.localizedDescription
-            LeeoAnalyticsCenter.track(.purchaseFailed(productID: product.id, reason: "error"))
+            LeeoAnalyticsCenter.track(.purchaseFailed(productID: product.id, reason: Self.failureReason(error)))
             return false
         }
+    }
+
+    /// 결제 오류를 통계에 남길 짧은 이름 — `error.networkError`, `error.productUnavailable`, `error.SKErrorDomain2`.
+    /// "error" 하나로는 망 문제인지, 그 나라에서 안 파는 상품인지, 결제가 막힌 기기인지 가를 수 없다.
+    static func failureReason(_ error: Error) -> String {
+        if error is StoreKitError || error is Product.PurchaseError {
+            return "error." + String(describing: error).prefix { $0.isLetter || $0.isNumber }
+        }
+        let ns = error as NSError
+        return "error.\(ns.domain.split(separator: ".").last ?? "")\(ns.code)"
     }
     #endif
 
