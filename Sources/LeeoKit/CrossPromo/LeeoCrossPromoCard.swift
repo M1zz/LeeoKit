@@ -71,6 +71,7 @@ struct LeeoCrossPromoHost: ViewModifier {
                 }
             }
             .animation(.spring(duration: 0.4), value: offer)
+            .onChange(of: offer) { _, now in if now == nil { LeeoPromptStage.shared.end("crossPromo") } }
             .leeoStorePage($storePage)
             .task { await LeeoCrossPromoCatalog.refresh() }
             .onReceive(NotificationCenter.default.publisher(for: LeeoEngagement.significantEventNotification)) { _ in
@@ -103,6 +104,8 @@ struct LeeoCrossPromoHost: ViewModifier {
             for _ in 0..<20 where LeeoCelebration.shared.current != nil {
                 try? await Task.sleep(for: .seconds(1))
             }
+            // 앱 추천도 묻는 것 하나로 센다 — 이번 실행에 이미 무언가 물었으면 다음 해낸 순간으로.
+            guard LeeoPromptStage.shared.begin("crossPromo", .ask) else { return }
             let shown = LeeoCrossPromoOffer(app: app, listing: listing)
             history.markShown(app.id)
             track("cross_promo_shown", app)
