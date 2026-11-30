@@ -287,7 +287,7 @@ public final class LeeoTipJar: ObservableObject {
                     lastError = L("결제를 확인하지 못했어요.", comment: "Tip jar: unverified transaction")
                     return
                 }
-                await accept(tx)
+                await accept(tx, celebrate: true)
             case .pending:
                 lastError = L("결제가 승인 대기 중이에요. 승인되면 반영돼요.", comment: "Tip jar: purchase pending (Ask to Buy)")
             case .userCancelled:
@@ -303,7 +303,8 @@ public final class LeeoTipJar: ObservableObject {
     /// `Transaction.updates` 로 들어온 팁(승인 대기 뒤 결제). LeeoStore 리스너가 넘긴다.
     func handle(update: VerificationResult<Transaction>) async {
         guard case .verified(let tx) = update, config.productIDs.contains(tx.productID) else { return }
-        await accept(tx)
+        // 승인 대기 뒤에 온 팁도 방금 보낸 것이다.
+        await accept(tx, celebrate: true)
     }
 
     /// 끝나지 않은 팁 결제를 마저 센다. 앱을 열 때 부른다.
@@ -331,10 +332,12 @@ public final class LeeoTipJar: ObservableObject {
         await resumePending()
     }
 
-    private func accept(_ tx: Transaction) async {
+    /// - Parameter celebrate: 방금 보낸 팁이면 콘페티로 고마움을 한 번(`LeeoCelebration`). 앱을 열며 마저 세는 지난 팁은 아니다.
+    private func accept(_ tx: Transaction, celebrate: Bool = false) async {
         // 환불된 팁은 세지 않고 닫기만 한다.
         if tx.revocationDate == nil, record(transactionID: String(tx.id), productID: tx.productID) {
             justTipped = true
+            if celebrate { LeeoCelebration.shared.noteDonation() }
             print("✅ [LeeoTipJar] 팁 \(tx.productID), 지금까지 \(tipCount)번 · \(points)점")
         }
         await tx.finish()
