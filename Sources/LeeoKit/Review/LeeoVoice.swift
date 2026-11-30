@@ -22,7 +22,8 @@ import SwiftUI
 
 // MARK: - 질문
 
-/// 돌아가며 묻는 세 질문. rawValue 는 허브 레코드의 `type` 에 그대로 저장된다 — 바꾸지 않는다.
+/// 한 문장 질문. 앞의 셋은 돌아가며 묻고(`rotation`), `notPaid` 는 유료를 안 산 사람에게 해낸 순간에만 아주 가끔.
+/// rawValue 는 허브 레코드의 `type` 에 그대로 저장된다 — 바꾸지 않는다.
 public enum LeeoVoiceQuestion: String, CaseIterable, Identifiable, Sendable {
     /// 쓸모 있었던 순간 — 무엇이 이 앱의 진짜 쓰임인지.
     case useful = "voice.useful"
@@ -30,6 +31,11 @@ public enum LeeoVoiceQuestion: String, CaseIterable, Identifiable, Sendable {
     case unmet = "voice.unmet"
     /// 하나 더 있었으면 하는 것.
     case wish = "voice.wish"
+    /// 유료를 아직 안 산 이유 — 무엇이 막는지(값 · 필요 · 몰라서).
+    case notPaid = "voice.notPaid"
+
+    /// 잘 쓰는 사람에게 돌아가며 묻는 차례.
+    public static let rotation: [LeeoVoiceQuestion] = [.useful, .unmet, .wish]
 
     public var id: String { rawValue }
 
@@ -41,6 +47,15 @@ public enum LeeoVoiceQuestion: String, CaseIterable, Identifiable, Sendable {
         case .useful: return L("요즘 가장 쓸모 있었던 순간은 언제였나요?", comment: "Voice question: most useful moment")
         case .unmet:  return L("기대했는데 안 돼서 아쉬웠던 게 있나요?", comment: "Voice question: unmet expectation")
         case .wish:   return L("딱 하나 더 생긴다면 무엇이면 좋겠어요?", comment: "Voice question: one wished feature")
+        case .notPaid: return L("이 앱의 유료 기능을 구매하지 않은 이유를 알려주세요.", comment: "Voice question: asked rarely to people who use the app but have not bought the paid version — why not")
+        }
+    }
+
+    /// 질문 아래 한 줄.
+    var note: String {
+        switch self {
+        case .notPaid: return L("더 나은 앱이 되도록 노력하겠습니다.", comment: "Voice: note under the why-not-paid question — the developer promises to improve the app")
+        default: return L("개발자가 한 줄씩 직접 읽어요.", comment: "Voice: the developer reads each line")
         }
     }
 }
@@ -63,11 +78,15 @@ public struct LeeoVoicePolicy: Sendable {
     /// 연달아 이만큼 넘기면 `quietDays` 동안 묻지 않는다.
     public var skipsBeforeQuiet: Int
     public var quietDays: Int
+    /// 유료를 안 산 이유는 정말 가끔 — 이만큼 지나야 다시, 평생 이만큼까지.
+    public var notPaidIntervalDays: Int
+    public var notPaidMaxAsks: Int
 
     public init(minLaunches: Int = 5, minDaysSinceInstall: Int = 3,
                 minSignificantEvents: Int = 3, minLaunchesWithoutEvents: Int = 10,
                 intervalDays: Int = 5, newEventsSinceLast: Int = 2, newLaunchesSinceLast: Int = 3,
-                daysAfterReviewPrompt: Int = 2, skipsBeforeQuiet: Int = 3, quietDays: Int = 30) {
+                daysAfterReviewPrompt: Int = 2, skipsBeforeQuiet: Int = 3, quietDays: Int = 30,
+                notPaidIntervalDays: Int = 45, notPaidMaxAsks: Int = 3) {
         self.minLaunches = minLaunches
         self.minDaysSinceInstall = minDaysSinceInstall
         self.minSignificantEvents = minSignificantEvents
@@ -78,6 +97,8 @@ public struct LeeoVoicePolicy: Sendable {
         self.daysAfterReviewPrompt = daysAfterReviewPrompt
         self.skipsBeforeQuiet = skipsBeforeQuiet
         self.quietDays = quietDays
+        self.notPaidIntervalDays = notPaidIntervalDays
+        self.notPaidMaxAsks = notPaidMaxAsks
     }
 
     public static let `default` = LeeoVoicePolicy()
@@ -131,16 +152,45 @@ public enum LeeoVoice {
             guard movedOn else { return nil }
         }
         let index = engagement.voiceValue("nextIndex") as? Int ?? 0
-        return LeeoVoiceQuestion.allCases[index % LeeoVoiceQuestion.allCases.count]
+        return LeeoVoiceQuestion.rotation[index % LeeoVoiceQuestion.rotation.count]
+    }
+
+    /// 유료를 안 산 이유를 물을 때인가 — 해낸 순간에 부른다. 잘 쓰는 사람(같은 문턱)이면서 유료가 아니고,
+    /// 마지막으로 물은 지 `notPaidIntervalDays` 가 지났고, 평생 `notPaidMaxAsks` 번을 넘지 않았을 때만.
+    /// - Parameter isPaid: 유료 기능이 열렸나. 결제가 없는 앱이면 nil — 묻지 않는다.
+    public static func shouldAskNotPaid(isPaid: Bool?, policy: LeeoVoicePolicy = .default,
+                                        engagement: LeeoEngagement = .shared, now: Date = Date()) -> Bool {
+        guard isPaid == false,
+              engagement.launchCount >= policy.minLaunches,
+              engagement.daysSinceInstall >= policy.minDaysSinceInstall,
+              engagement.significantEventCount >= policy.minSignificantEvents
+        else { return false }
+        if let quiet = engagement.voiceValue("quietUntil") as? Date, now < quiet { return false }
+        if let review = engagement.lastPromptDate(LeeoReviewRequest.promptID),
+           days(from: review, to: now) < policy.daysAfterReviewPrompt { return false }
+        // 한 문장 질문을 방금 했으면 쉬게 한다.
+        if let last = engagement.voiceValue("lastAsked") as? Date,
+           days(from: last, to: now) < policy.daysAfterReviewPrompt { return false }
+        guard (engagement.voiceValue("notPaidAsks") as? Int ?? 0) < policy.notPaidMaxAsks else { return false }
+        if let last = engagement.voiceValue("notPaidLastAsked") as? Date,
+           days(from: last, to: now) < policy.notPaidIntervalDays { return false }
+        return true
     }
 
     /// 띄우는 순간 — 닫혀도 같은 질문을 바로 다시 묻지 않게 먼저 적는다.
     public static func markShown(_ question: LeeoVoiceQuestion, engagement: LeeoEngagement = .shared,
                                  now: Date = Date()) {
+        if question == .notPaid {
+            // 따로 센다 — 돌아가는 차례와 간격을 건드리지 않는다.
+            engagement.setVoiceValue(now, "notPaidLastAsked")
+            engagement.setVoiceValue((engagement.voiceValue("notPaidAsks") as? Int ?? 0) + 1, "notPaidAsks")
+            LeeoAnalyticsCenter.track(.custom(name: "voice_shown:\(question.tag)", parameters: [:]))
+            return
+        }
         engagement.setVoiceValue(now, "lastAsked")
         engagement.setVoiceValue(engagement.significantEventCount, "eventsAtAsk")
         engagement.setVoiceValue(engagement.launchCount, "launchesAtAsk")
-        let index = LeeoVoiceQuestion.allCases.firstIndex(of: question) ?? 0
+        let index = LeeoVoiceQuestion.rotation.firstIndex(of: question) ?? 0
         engagement.setVoiceValue(index + 1, "nextIndex")
         LeeoAnalyticsCenter.track(.custom(name: "voice_shown:\(question.tag)", parameters: [:]))
     }
@@ -193,7 +243,7 @@ struct LeeoVoiceSheet<Spec: LeeoAppSpec>: View {
                 Text(question.title)
                     .font(.title3.weight(.semibold))
                     .fixedSize(horizontal: false, vertical: true)
-                Text(L("개발자가 한 줄씩 직접 읽어요.", comment: "Voice: the developer reads each line"))
+                Text(question.note)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 TextField(L("한 문장이면 충분해요", comment: "Voice: answer placeholder"), text: $text, axis: .vertical)
@@ -307,10 +357,15 @@ struct LeeoVoiceCheckModifier<Spec: LeeoAppSpec>: ViewModifier {
     func body(content: Content) -> some View {
         content
             .task {
-                guard let next = LeeoVoice.nextQuestion(policy: policy, engagement: engagement) else { return }
+                guard LeeoVoice.nextQuestion(policy: policy, engagement: engagement) != nil else { return }
                 try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+                guard let next = LeeoVoice.nextQuestion(policy: policy, engagement: engagement),
+                      LeeoPromptStage.shared.begin(next.rawValue, .ask) else { return }
                 LeeoVoice.markShown(next, engagement: engagement)
                 question = next
+            }
+            .onChange(of: question) { old, now in
+                if now == nil, let old { LeeoPromptStage.shared.end(old.rawValue) }
             }
             .sheet(item: $question) { question in
                 LeeoVoiceSheet<Spec>(question: question, policy: policy, engagement: engagement)

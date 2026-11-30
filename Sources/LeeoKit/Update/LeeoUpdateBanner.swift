@@ -35,6 +35,7 @@ struct LeeoUpdateHost: ViewModifier {
             }
             .animation(.spring(duration: 0.4), value: release)
             .task { await check() }
+            .onChange(of: release) { _, now in if now == nil { LeeoPromptStage.shared.end("update") } }
     }
 
     @MainActor
@@ -48,6 +49,8 @@ struct LeeoUpdateHost: ViewModifier {
         let latest = await LeeoUpdate.latest()
         guard let found = LeeoUpdate.pending(release: latest, installed: LeeoUpdate.installedVersion,
                                              osVersion: ProcessInfo.processInfo.operatingSystemVersion) else { return }
+        // 다른 것이 떠 있으면 이번엔 넘긴다 — 아직 안 보였으니 다음 실행에 다시 뜬다.
+        guard LeeoPromptStage.shared.begin("update", .notice) else { return }
         LeeoUpdate.markShown(found.version)
         release = found
         try? await Task.sleep(for: Self.visibleFor)

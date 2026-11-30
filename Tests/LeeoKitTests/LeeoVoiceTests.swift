@@ -80,7 +80,40 @@ final class LeeoVoiceTests: XCTestCase {
 
     func testQuestionTypesStayStable() {
         // 허브가 이 값으로 묶는다 — 바뀌면 지난 답과 새 답이 갈라진다.
-        XCTAssertEqual(LeeoVoiceQuestion.allCases.map(\.rawValue), ["voice.useful", "voice.unmet", "voice.wish"])
+        XCTAssertEqual(LeeoVoiceQuestion.allCases.map(\.rawValue), ["voice.useful", "voice.unmet", "voice.wish", "voice.notPaid"])
+        XCTAssertEqual(LeeoVoiceQuestion.rotation, [.useful, .unmet, .wish])
+    }
+
+    // MARK: - 유료를 안 산 이유
+
+    func testNotPaidAskedOnlyToEngagedFreeUsers() {
+        use(launches: 5, events: 3)
+        XCTAssertTrue(LeeoVoice.shouldAskNotPaid(isPaid: false, engagement: engagement))
+        XCTAssertFalse(LeeoVoice.shouldAskNotPaid(isPaid: true, engagement: engagement))
+        XCTAssertFalse(LeeoVoice.shouldAskNotPaid(isPaid: nil, engagement: engagement))
+    }
+
+    func testNotPaidNeedsSuccessMoments() {
+        use(launches: 20, events: 2)
+        XCTAssertFalse(LeeoVoice.shouldAskNotPaid(isPaid: false, engagement: engagement))
+    }
+
+    func testNotPaidIsRareAndCapped() {
+        use(launches: 5, events: 3)
+        var now = Date()
+        for _ in 0..<3 {
+            XCTAssertTrue(LeeoVoice.shouldAskNotPaid(isPaid: false, engagement: engagement, now: now))
+            LeeoVoice.markShown(.notPaid, engagement: engagement, now: now)
+            XCTAssertFalse(LeeoVoice.shouldAskNotPaid(isPaid: false, engagement: engagement, now: now.addingTimeInterval(30 * day)))
+            now = now.addingTimeInterval(46 * day)
+        }
+        XCTAssertFalse(LeeoVoice.shouldAskNotPaid(isPaid: false, engagement: engagement, now: now))
+    }
+
+    func testNotPaidLeavesRotationAlone() {
+        use(launches: 5, events: 3)
+        LeeoVoice.markShown(.notPaid, engagement: engagement)
+        XCTAssertEqual(LeeoVoice.nextQuestion(engagement: engagement), .useful)
     }
 
     // MARK: - 함께 보내는 사정 (허브가 이 줄 이름을 읽는다)
