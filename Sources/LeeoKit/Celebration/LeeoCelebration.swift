@@ -2,14 +2,15 @@
 //  LeeoCelebration.swift
 //  LeeoKit
 //
-//  **모든 사용자가 적어도 한 번은 축하나 감사를 받는다.**
+//  **돈을 낸 순간에만, 한 번 축하한다.** 무료 사용자에게는 아무것도 띄우지 않는다.
 //
 //  - 방금 유료가 됐다(구매 · 선물 코드 · 등급 올림) → 콘페티 + "축하합니다! 이제 Pro입니다"
-//  - 이미 유료다(업데이트 뒤 · 새 기기 · 복원)       → 하트 + "감사합니다! Pro로 함께해 주셔서 고마워요"  (등급마다 한 번)
-//  - 무료 사용자                                    → 하트 + "반가워요!" (처음) / "감사합니다!" (원래 쓰던 사람)  (한 번)
+//  - 방금 팁(도네이션)을 보냈다                       → 콘페티 + "감사합니다! 보내 주신 응원으로 계속 다듬을게요."
 //
-//  판정은 `LeeoStore` 가 권한을 다시 읽을 때마다 알아서 한다 — 앱은 결제 화면마다 축하를 붙일 일이 없다.
-//  앱이 할 일은 루트 화면에 한 줄뿐이다(온보딩이 끝난 뒤 보이는 화면):
+//  이미 유료인 사람이 업데이트 · 새 기기 · 복원으로 다시 열었을 때는 띄우지 않는다 — 그건 새로 낸 게 아니다.
+//  콘페티는 띄울 때마다 색 묶음 · 모양이 무작위로 바뀌고, 천천히 부드럽게 내린다(`LeeoConfetti`).
+//
+//  판정은 `LeeoStore`(결제) · `LeeoTipJar`(팁)가 알아서 한다. 앱이 할 일은 루트 화면에 한 줄뿐이다:
 //
 //      ContentView()
 //          .leeoCelebrations(appName: MyAppSpec.displayName)
@@ -20,31 +21,30 @@ import SwiftUI
 // MARK: - 순간
 
 public enum LeeoCelebrationMoment: Equatable, Sendable {
-    /// 앱을 쓰는 중에 유료 등급이 생겼거나 올랐다. 콘페티.
+    /// 앱을 쓰는 중에 유료 등급이 생겼거나 올랐다.
     case upgraded(tier: String)
-    /// 이미 유료다. 하트.
-    case paidThanks(tier: String)
-    /// 무료 사용자에게 한 번. `firstTime` 이면 처음 설치한 사람.
-    case welcome(appName: String, firstTime: Bool)
+    /// 팁(도네이션)을 보냈다.
+    case donated
 
     /// 한꺼번에 오면 높은 쪽이 이긴다.
     var rank: Int {
         switch self {
-        case .upgraded: return 2
-        case .paidThanks: return 1
-        case .welcome: return 0
+        case .upgraded: return 1
+        case .donated: return 0
         }
     }
 
-    var isConfetti: Bool { if case .upgraded = self { return true }; return false }
+    var symbol: String {
+        switch self {
+        case .upgraded: return "sparkles"
+        case .donated: return "heart.fill"
+        }
+    }
 
     var title: String {
         switch self {
         case .upgraded: return L("축하합니다!", comment: "Celebration: title right after becoming a paid user")
-        case .paidThanks: return L("감사합니다!", comment: "Celebration: title thanking a paid user")
-        case .welcome(_, let first):
-            return first ? L("반가워요!", comment: "Celebration: title welcoming a new user")
-                         : L("감사합니다!", comment: "Celebration: title thanking a paid user")
+        case .donated: return L("감사합니다!", comment: "Celebration: title thanking a paid user")
         }
     }
 
@@ -53,11 +53,8 @@ public enum LeeoCelebrationMoment: Equatable, Sendable {
         case .upgraded(let tier):
             return [String(format: L("이제 %@입니다", comment: "Celebration: you are now on this plan. %@ = plan name such as Pro or Plus"), tier),
                     L("응원해 주셔서 고마워요.", comment: "Celebration: thanks for supporting, under the plan line")]
-        case .paidThanks(let tier):
-            return [String(format: L("%@로 함께해 주셔서 고마워요.", comment: "Celebration: thanks for being on this plan. %@ = plan name such as Pro or Plus"), tier)]
-        case .welcome(let app, let first):
-            return [first ? String(format: L("%@에 와 주셔서 고마워요.", comment: "Celebration: welcome a new user. %@ = app name"), app)
-                          : L("늘 함께해 주셔서 고마워요.", comment: "Celebration: thank a returning user")]
+        case .donated:
+            return [L("보내 주신 응원으로 계속 다듬을게요.", comment: "Tip ask sheet: thanks body, the developer will keep improving the app")]
         }
     }
 }
@@ -71,15 +68,10 @@ public final class LeeoCelebration: ObservableObject {
     /// 지금 보여 줄 순간. 닫으면 nil.
     @Published public private(set) var current: LeeoCelebrationMoment?
 
-    private let defaults: UserDefaults
-    private static let doneKey = "leeo.celebration.done"
     /// 한 실행 안에서 이미 축하한 등급 — 스토어가 여럿이어도 한 번만.
     private var upgradedThisRun: Set<String> = []
 
-    init(defaults: UserDefaults = .standard) { self.defaults = defaults }
-
-    private var done: Set<String> { Set(defaults.stringArray(forKey: Self.doneKey) ?? []) }
-    private func markDone(_ key: String) { defaults.set(Array(done.union([key])), forKey: Self.doneKey) }
+    init() {}
 
     private func show(_ moment: LeeoCelebrationMoment) {
         if let current, current.rank > moment.rank { return }
@@ -87,28 +79,19 @@ public final class LeeoCelebration: ObservableObject {
     }
 
     /// 유료 등급을 알려 준다. `LeeoStore` 를 쓰면 저절로 불린다 — 자체 스토어를 쓰는 앱만 권한을 다시 읽은 뒤 부른다.
-    /// `justNow` 면 이 실행에서 생겼거나 오른 것(축하), 아니면 이미 유료(등급마다 한 번 감사).
+    /// `justNow` 일 때만(이 실행에서 생겼거나 올랐을 때) 축하한다. 이미 유료였으면 아무것도 띄우지 않는다.
     /// TestFlight · 개발 강제 해제처럼 산 게 아닌 권한으로는 부르지 않는다.
     public func noteOwned(tierID: String, tierName: String, justNow: Bool) {
+        guard justNow else { return }
         let key = "tier." + tierID
-        if justNow {
-            guard !upgradedThisRun.contains(key) else { return }
-            upgradedThisRun.insert(key)
-            markDone(key)
-            show(.upgraded(tier: tierName))
-        } else if !done.contains(key) {
-            markDone(key)
-            show(.paidThanks(tier: tierName))
-        }
+        guard !upgradedThisRun.contains(key) else { return }
+        upgradedThisRun.insert(key)
+        show(.upgraded(tier: tierName))
     }
 
-    /// 무료 사용자에게 한 번(유료 감사를 이미 받았으면 건너뛴다). 루트 화면이 뜬 뒤 부른다.
-    func welcomeOnce(appName: String, firstTime: Bool) {
-        let seen = done
-        guard !seen.contains("welcome") else { return }
-        markDone("welcome")
-        guard current == nil, !seen.contains(where: { $0.hasPrefix("tier.") }) else { return }
-        show(.welcome(appName: appName, firstTime: firstTime))
+    /// 방금 팁을 보냈다. `LeeoTipJar` 가 새 팁을 셀 때 부른다.
+    public func noteDonation() {
+        show(.donated)
     }
 
     public func dismiss() { current = nil }
@@ -144,11 +127,6 @@ struct LeeoCelebrationHost: ViewModifier {
             .leeoUpdateBanner()
             // 무언가를 해낸 직후, 2주에 한 번 — 함께 쓰기 좋은 내 앱 하나 (LeeoCrossPromo).
             .modifier(LeeoCrossPromoHost())
-            .task {
-                // 스토어가 권한을 먼저 읽을 틈을 준다 — 유료 사용자에게 '반가워요' 가 먼저 뜨지 않게.
-                try? await Task.sleep(for: .seconds(2))
-                center.welcomeOnce(appName: LeeoAppDisplayName.resolve(fallback: appName), firstTime: LeeoEngagement.shared.launchCount <= 1)
-            }
     }
 }
 
@@ -166,28 +144,25 @@ struct LeeoCelebrationView: View {
                 .accessibilityHidden(true)
 
             if !reduceMotion {
-                LeeoParticles(kind: moment.isConfetti ? .confetti : .hearts, accent: theme.accent)
+                LeeoConfetti(accent: theme.accent)
                     .ignoresSafeArea()
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
 
             VStack(spacing: 14) {
-                if moment.isConfetti {
-                    Image(systemName: "party.popper.fill")
-                        .font(.system(size: 52, weight: .semibold))
-                        .foregroundStyle(theme.accent)
-                        .accessibilityHidden(true)
-                } else {
-                    LeeoThanksHeart(color: theme.accent)
-                }
+                Image(systemName: moment.symbol)
+                    .font(.system(size: 46, weight: .regular))
+                    .foregroundStyle(theme.accent.gradient)
+                    .symbolRenderingMode(.hierarchical)
+                    .accessibilityHidden(true)
                 Text(moment.title)
                     .font(.title.bold())
                     .foregroundStyle(theme.text)
                 ForEach(Array(moment.lines.enumerated()), id: \.offset) { index, line in
                     Text(line)
-                        .font(index == 0 && moment.isConfetti ? .title3.weight(.semibold) : .body)
-                        .foregroundStyle(index == 0 && moment.isConfetti ? theme.text : theme.textMuted)
+                        .font(index == 0 ? .title3.weight(.semibold) : .body)
+                        .foregroundStyle(index == 0 ? theme.text : theme.textMuted)
                 }
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -219,63 +194,87 @@ struct LeeoCelebrationView: View {
     }
 }
 
-// MARK: - 콘페티 · 하트
+// MARK: - 콘페티
 
-struct LeeoParticles: View {
-    enum Kind { case confetti, hearts }
-    let kind: Kind
+/// 부드럽고 고급스러운 콘페티. 띄울 때마다 색 묶음 하나와 모양 섞임이 무작위로 정해진다 —
+/// 샴페인 골드 · 파스텔 · 앱 색 톤 · 보석색. 리본 · 동그라미 · 둥근 조각 · 반짝임이 천천히 흔들리며 내리고,
+/// 종이가 뒤집히듯 앞뒤로 돈다. 마지막 삼 할에서 서서히 사라진다.
+struct LeeoConfetti: View {
     let accent: Color
 
-    private struct Particle {
-        let x: Double, delay: Double, speed: Double, drift: Double, spin: Double, size: Double, color: Color, round: Bool
+    enum Shape: CaseIterable { case ribbon, disc, chip, sparkle }
+
+    struct Particle {
+        let x: Double, delay: Double, fall: Double, sway: Double, swaySpeed: Double
+        let flip: Double, turn: Double, size: Double, color: Color, shape: Shape
     }
 
-    private static let duration = 3.2
+    static let duration = 4.8
     @State private var start = Date()
     @State private var particles: [Particle] = []
 
+    /// 색 묶음 — 하나를 무작위로 고른다. 채도를 낮춰 들뜨지 않게.
+    static func palettes(accent: Color) -> [[Color]] {
+        [
+            // 샴페인 골드
+            [Color(red: 0.86, green: 0.72, blue: 0.45), Color(red: 0.95, green: 0.88, blue: 0.70),
+             Color(red: 0.98, green: 0.96, blue: 0.90), Color(red: 0.80, green: 0.60, blue: 0.52)],
+            // 파스텔
+            [Color(red: 0.98, green: 0.78, blue: 0.82), Color(red: 0.80, green: 0.78, blue: 0.96),
+             Color(red: 0.74, green: 0.91, blue: 0.86), Color(red: 0.99, green: 0.86, blue: 0.74), Color(red: 0.76, green: 0.87, blue: 0.98)],
+            // 앱 색 톤
+            [accent, accent.opacity(0.7), accent.opacity(0.45), .white.opacity(0.9), Color(red: 0.90, green: 0.78, blue: 0.52)],
+            // 보석색
+            [Color(red: 0.16, green: 0.50, blue: 0.42), Color(red: 0.20, green: 0.33, blue: 0.62),
+             Color(red: 0.62, green: 0.20, blue: 0.32), Color(red: 0.86, green: 0.72, blue: 0.45)],
+        ]
+    }
+
     var body: some View {
-        TimelineView(.animation(paused: Date().timeIntervalSince(start) > Self.duration + 1)) { timeline in
+        TimelineView(.animation(paused: Date().timeIntervalSince(start) > Self.duration + 0.5)) { timeline in
             Canvas { context, size in
                 let t = timeline.date.timeIntervalSince(start)
-                let heart = context.resolve(Image(systemName: "heart.fill"))
+                let sparkle = context.resolve(Image(systemName: "sparkle"))
                 for p in particles {
                     let life = (t - p.delay) / (Self.duration - p.delay)
                     guard life > 0, life < 1 else { continue }
-                    let opacity = life > 0.75 ? (1 - life) / 0.25 : 1
+                    // 처음엔 빠르게, 갈수록 천천히 — 공기에 받치듯.
+                    let eased = 1 - pow(1 - life, 1.6)
                     var ctx = context
-                    ctx.opacity = opacity
-                    switch kind {
-                    case .confetti:
-                        // 위에서 흩날리며 떨어진다
-                        let y = -20 + life * (size.height + 40) * p.speed
-                        let x = p.x * size.width + sin(life * .pi * 2 * p.drift) * 24
-                        ctx.translateBy(x: x, y: y)
-                        ctx.rotate(by: .radians(life * p.spin))
-                        let rect = CGRect(x: -p.size / 2, y: -p.size / 4, width: p.size, height: p.round ? p.size : p.size / 2)
-                        ctx.fill(p.round ? Path(ellipseIn: rect) : Path(rect), with: .color(p.color))
-                    case .hearts:
-                        // 아래에서 떠오른다
-                        let y = size.height + 20 - life * (size.height * 0.75) * p.speed
-                        let x = p.x * size.width + sin(life * .pi * 2 * p.drift) * 18
-                        ctx.translateBy(x: x, y: y)
-                        ctx.scaleBy(x: p.size / 18, y: p.size / 18)
+                    ctx.opacity = life > 0.7 ? (1 - life) / 0.3 : min(1, life * 6)
+                    let y = -24 + eased * (size.height * 0.95 + 48) * p.fall
+                    let x = p.x * size.width + sin(life * .pi * 2 * p.swaySpeed) * p.sway
+                    ctx.translateBy(x: x, y: y)
+                    ctx.rotate(by: .radians(life * p.turn))
+                    // 앞뒤로 뒤집힌다 — 폭이 cos 로 줄었다 늘었다.
+                    ctx.scaleBy(x: max(0.15, abs(cos(life * .pi * p.flip))), y: 1)
+                    switch p.shape {
+                    case .ribbon:
+                        let rect = CGRect(x: -p.size * 0.18, y: -p.size, width: p.size * 0.36, height: p.size * 2)
+                        ctx.fill(Path(roundedRect: rect, cornerRadius: p.size * 0.18), with: .color(p.color))
+                    case .disc:
+                        ctx.fill(Path(ellipseIn: CGRect(x: -p.size / 2, y: -p.size / 2, width: p.size, height: p.size)), with: .color(p.color))
+                    case .chip:
+                        let rect = CGRect(x: -p.size / 2, y: -p.size * 0.3, width: p.size, height: p.size * 0.6)
+                        ctx.fill(Path(roundedRect: rect, cornerRadius: p.size * 0.15), with: .color(p.color))
+                    case .sparkle:
+                        ctx.scaleBy(x: p.size / 16, y: p.size / 16)
                         ctx.addFilter(.colorMultiply(p.color))
-                        ctx.draw(heart, at: .zero)
+                        ctx.draw(sparkle, at: .zero)
                     }
                 }
             }
         }
         .onAppear {
             start = Date()
-            let palette: [Color] = kind == .confetti
-                ? [accent, .pink, .yellow, .mint, .orange, .purple, .blue]
-                : [.pink, .red, accent, .pink.opacity(0.7)]
-            particles = (0..<(kind == .confetti ? 90 : 26)).map { _ in
-                Particle(x: .random(in: 0...1), delay: .random(in: 0...(kind == .confetti ? 0.6 : 1.2)),
-                         speed: .random(in: 0.8...1.15), drift: .random(in: 0.5...1.5),
-                         spin: .random(in: -12...12), size: kind == .confetti ? .random(in: 7...12) : .random(in: 14...30),
-                         color: palette.randomElement()!, round: .random())
+            let palette = Self.palettes(accent: accent).randomElement()!
+            // 모양 섞임도 매번 다르다 — 두세 가지를 골라 그 안에서 뿌린다.
+            let shapes = Array(Shape.allCases.shuffled().prefix(Int.random(in: 2...3)))
+            particles = (0..<Int.random(in: 60...80)).map { _ in
+                Particle(x: .random(in: 0...1), delay: .random(in: 0...1.2),
+                         fall: .random(in: 0.85...1.1), sway: .random(in: 14...42), swaySpeed: .random(in: 0.6...1.4),
+                         flip: .random(in: 2...5), turn: .random(in: -4...4), size: .random(in: 6...11),
+                         color: palette.randomElement()!, shape: shapes.randomElement()!)
             }
         }
     }
