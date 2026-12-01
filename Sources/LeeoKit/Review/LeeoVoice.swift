@@ -234,46 +234,80 @@ struct LeeoVoiceSheet<Spec: LeeoAppSpec>: View {
     private var trimmed: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            if sent {
-                Label(L("고마워요! 잘 전해졌어요.", comment: "Voice: sent thanks"), systemImage: "heart.fill")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity, minHeight: 120)
-            } else {
-                Text(question.title)
-                    .font(.title3.weight(.semibold))
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(question.note)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                TextField(L("한 문장이면 충분해요", comment: "Voice: answer placeholder"), text: $text, axis: .vertical)
-                    .lineLimit(1...4)
-                    .textFieldStyle(.roundedBorder)
-                    .focused($focused)
-                    .onChange(of: text) { _, new in
-                        if new.count > LeeoVoice.maxLength { text = String(new.prefix(LeeoVoice.maxLength)) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                if sent {
+                    Label(L("고마워요! 잘 전해졌어요.", comment: "Voice: sent thanks"), systemImage: "heart.fill")
+                        .font(.title3.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 160)
+                } else {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(question.title)
+                            .font(.title2.weight(.bold))
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(question.note)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
                     }
-                    .onSubmit(send)
-                if question == .useful { usefulnessPicker }
-                HStack {
-                    Button(L("다음에", comment: "Voice: not now")) { dismiss() }
-                        .buttonStyle(.bordered)
-                    Spacer()
-                    Button(L("보내기", comment: "Voice: send"), action: send)
-                        .buttonStyle(.borderedProminent)
+                    // 누르기만 하면 되는 것을 먼저, 글은 그다음
+                    if question == .useful { usefulnessPicker }
+                    answerField
+                    VStack(spacing: 4) {
+                        // 고른 칸과 같은 말: 쓸 수 있으면 글자색 · 바탕색을 뒤집어 가장 또렷하게
+                        Button(action: send) {
+                            Text(L("보내기", comment: "Voice: send"))
+                                .font(.headline)
+                                .frame(maxWidth: .infinity, minHeight: 52)
+                                .foregroundStyle(trimmed.isEmpty ? AnyShapeStyle(.secondary) : AnyShapeStyle(.background))
+                                .background(Capsule().fill(trimmed.isEmpty ? Color.primary.opacity(0.06) : Color.primary))
+                                .contentShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
                         .disabled(trimmed.isEmpty)
+                        .animation(.snappy(duration: 0.2), value: trimmed.isEmpty)
+                        Button(L("다음에", comment: "Voice: not now")) { dismiss() }
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .frame(minHeight: 44)
+                    }
                 }
             }
+            .padding(.horizontal, 24)
+            .padding(.top, 28)
+            .padding(.bottom, 12)
         }
-        .padding(20)
+        .scrollBounceBehavior(.basedOnSize)
         #if os(iOS) || os(visionOS)
-        .presentationDetents([.height(question == .useful ? 380 : 300)])
+        // 높이를 못 박지 않는다 — 큰 글씨에서도 잘리지 않고, 키보드가 올라오면 끌어 올릴 수 있다.
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+        .presentationCornerRadius(28)
+        // 반만 올라온 창은 유리처럼 비쳐 뒤 화면과 섞인다 — 질문 창은 불투명하게
+        #if os(iOS)
+        .presentationBackground(Color(uiColor: .systemBackground))
         #else
-        .frame(minWidth: 380)
+        .presentationBackground { Rectangle().fill(.background) }
         #endif
-        .onAppear { focused = true }
+        #else
+        .frame(minWidth: 420, minHeight: 360)
+        #endif
+        .onAppear { focused = question != .useful }
         // 보내지 않고 닫았으면 넘긴 것으로 센다 — "다음에" 든 쓸어내리기든.
         .onDisappear { if !answered { LeeoVoice.markSkipped(policy: policy, engagement: engagement) } }
+    }
+
+    /// 테두리 없는 둥근 칸. 앱 색과 상관없이 바탕보다 한 겹 짙게.
+    private var answerField: some View {
+        TextField(L("한 문장이면 충분해요", comment: "Voice: answer placeholder"), text: $text, axis: .vertical)
+            .lineLimit(3...6)
+            .font(.body)
+            .focused($focused)
+            .padding(16)
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color.primary.opacity(0.06)))
+            .onChange(of: text) { _, new in
+                if new.count > LeeoVoice.maxLength { text = String(new.prefix(LeeoVoice.maxLength)) }
+            }
+            .onSubmit(send)
     }
 
     private func send() {
@@ -305,10 +339,9 @@ struct LeeoVoiceSheet<Spec: LeeoAppSpec>: View {
 extension LeeoVoiceSheet {
     /// 조금 · 꽤 · 없으면 안 돼요 — 누르면 고르고, 다시 누르면 푼다.
     var usefulnessPicker: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 10) {
             Text(L("이 앱이 얼마나 쓸모 있나요?", comment: "Voice: how useful is this app"))
-                .font(.body)
-                .foregroundStyle(.secondary)
+                .font(.headline)
             HStack(spacing: 8) {
                 ForEach(Array(LeeoVoice.usefulnessRange), id: \.self) { level in
                     let isOn = usefulness == level
@@ -316,14 +349,25 @@ extension LeeoVoiceSheet {
                         usefulness = isOn ? nil : level
                     } label: {
                         Text(Self.usefulnessTitle(level))
-                            .font(.body.weight(isOn ? .semibold : .regular))
-                            .frame(maxWidth: .infinity)
+                            .font(.subheadline.weight(.semibold))
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.85)
+                            .padding(.horizontal, 6)
+                            .frame(maxWidth: .infinity, minHeight: 52)
+                            // 고르면 글자색 · 바탕색을 뒤집는다 — 어느 앱 색에서도 대비가 가장 크다.
+                            .foregroundStyle(isOn ? AnyShapeStyle(.background) : AnyShapeStyle(.primary))
+                            .background(
+                                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                    .fill(isOn ? Color.primary : Color.primary.opacity(0.06))
+                            )
+                            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
-                    .buttonStyle(.bordered)
-                    .tint(isOn ? .accentColor : .secondary)
+                    .buttonStyle(.plain)
                     .accessibilityAddTraits(isOn ? .isSelected : [])
                 }
             }
+            .animation(.snappy(duration: 0.2), value: usefulness)
         }
     }
 
