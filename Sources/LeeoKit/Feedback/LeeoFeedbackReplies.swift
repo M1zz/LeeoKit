@@ -42,6 +42,19 @@ public struct LeeoFeedbackGift: Codable, Hashable, Sendable {
     public var redeemURL: URL? { code.flatMap { LeeoOfferCodePool.redeemURL(code: $0, appStoreID: appStoreID) } }
 }
 
+// MARK: - 채택
+
+/// 이 의견이 채택됐다는 표시 — 허브가 답장에 실어 보낸 "이 앱에서 내 누적 채택 수".
+/// 모은 채택으로 무엇을 바꾸는지는 지갑(`LeeoFeedbackWallet`)이 말한다.
+public struct LeeoFeedbackAdoption: Codable, Hashable, Sendable {
+    /// 이 의견을 포함한 누적 채택 수.
+    public let count: Int
+
+    public init(count: Int) {
+        self.count = count
+    }
+}
+
 // MARK: - 보낸 의견 한 건 (이 기기 장부)
 
 public struct LeeoSentFeedback: Codable, Identifiable, Hashable, Sendable {
@@ -57,6 +70,8 @@ public struct LeeoSentFeedback: Codable, Identifiable, Hashable, Sendable {
     public var replySeen: Bool
     /// 채택 선물. 없으면 nil(예전 장부도 그대로 읽힌다).
     public var gift: LeeoFeedbackGift?
+    /// 채택됐으면 그때의 진행. 채택 전이면 nil.
+    public var adoption: LeeoFeedbackAdoption?
 
     public var hasUnreadReply: Bool { reply != nil && !replySeen }
 
@@ -105,6 +120,7 @@ public enum LeeoFeedbackLedger {
     ///    배지가 되살아나면 사람은 배지를 무시하게 된다.
     public static func merging(replies: [String: (message: String, date: Date)],
                                gifts: [String: LeeoFeedbackGift] = [:],
+                               adoptions: [String: LeeoFeedbackAdoption] = [:],
                                into list: [LeeoSentFeedback]) -> [LeeoSentFeedback] {
         list.map { item in
             guard let reply = replies[item.id] else { return item }
@@ -117,6 +133,10 @@ public enum LeeoFeedbackLedger {
             if let gift = gifts[item.id], item.gift?.poolKey != gift.poolKey {
                 next.gift = gift
                 next.replySeen = false
+            }
+            if let adoption = adoptions[item.id], item.adoption != adoption {
+                if item.adoption == nil { next.replySeen = false }
+                next.adoption = adoption
             }
             return next
         }
@@ -184,6 +204,7 @@ extension LeeoFeedbackService {
         let recordIDs = ids.map { CKRecord.ID(recordName: LeeoFeedbackLedger.replyRecordName(forFeedback: $0)) }
         var found: [String: (message: String, date: Date)] = [:]
         var gifts: [String: LeeoFeedbackGift] = [:]
+        var adoptions: [String: LeeoFeedbackAdoption] = [:]
         do {
             let results = try await db.records(for: recordIDs)
             for (recordID, result) in results {
@@ -198,6 +219,9 @@ extension LeeoFeedbackService {
                     gifts[feedbackID] = LeeoFeedbackGift(tier: tier, poolKey: pool,
                                                          appStoreID: record["appStoreID"] as? String)
                 }
+                if let count = (record["adoptedCount"] as? NSNumber)?.intValue, count > 0 {
+                    adoptions[feedbackID] = LeeoFeedbackAdoption(count: count)
+                }
             }
         } catch {
             print("⚠️ [LeeoFeedbackService.refreshReplies] 답장 조회 실패(배포 전이면 정상): \(error)")
@@ -205,7 +229,8 @@ extension LeeoFeedbackService {
         }
 
         if !found.isEmpty {
-            saveLedger(LeeoFeedbackLedger.merging(replies: found, gifts: gifts, into: sentFeedback))
+            saveLedger(LeeoFeedbackLedger.merging(replies: found, gifts: gifts, adoptions: adoptions,
+                                                  into: sentFeedback))
         }
         print("📬 [LeeoFeedbackService.refreshReplies] 답장 \(found.count)건 · 안 읽음 \(unreadReplyCount)건")
         return unreadReplyCount
