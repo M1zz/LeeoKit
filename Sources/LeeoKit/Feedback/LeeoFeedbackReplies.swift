@@ -42,36 +42,17 @@ public struct LeeoFeedbackGift: Codable, Hashable, Sendable {
     public var redeemURL: URL? { code.flatMap { LeeoOfferCodePool.redeemURL(code: $0, appStoreID: appStoreID) } }
 }
 
-// MARK: - 채택 진행 (쌓이면 구독권)
+// MARK: - 채택
 
-/// 이 의견이 채택됐을 때 허브가 답장에 실어 보낸 진행 — "채택된 의견 3 / 10 · Plus 구독권까지 7개".
-///
-/// 세는 것은 허브다(같은 iCloud 계정 × 같은 앱). 앱은 받은 숫자를 그대로 보여 줄 뿐이라, 문턱을 바꿔도
-/// 앱 업데이트가 필요 없다. 목표에 닿은 채택의 답장에는 선물(`LeeoFeedbackGift`)이 함께 온다.
+/// 이 의견이 채택됐다는 표시 — 허브가 답장에 실어 보낸 "이 앱에서 내 누적 채택 수".
+/// 모은 채택으로 무엇을 바꾸는지는 지갑(`LeeoFeedbackWallet`)이 말한다.
 public struct LeeoFeedbackAdoption: Codable, Hashable, Sendable {
     /// 이 의견을 포함한 누적 채택 수.
     public let count: Int
-    /// 다음 선물까지의 목표 누적 수.
-    public let goal: Int
-    /// 다음 선물의 등급("Plus", "Pro"). 고유명사라 번역하지 않는다.
-    public let nextTier: String
 
-    public init(count: Int, goal: Int, nextTier: String) {
+    public init(count: Int) {
         self.count = count
-        self.goal = goal
-        self.nextTier = nextTier
     }
-
-    /// 다음 선물까지 남은 개수.
-    public var remaining: Int { max(0, goal - count) }
-    /// 진행 막대 값(0~1).
-    public var fraction: Double { goal > 0 ? min(1, Double(count) / Double(goal)) : 0 }
-}
-
-/// 아직 채택이 없을 때 안내에 쓰는 첫 목표. 허브 `FeedbackRewards.milestones` 의 첫 칸과 같게 둔다.
-public enum LeeoFeedbackRewards {
-    public static let defaultGoal = 10
-    public static let defaultTier = "Plus"
 }
 
 // MARK: - 보낸 의견 한 건 (이 기기 장부)
@@ -161,11 +142,6 @@ public enum LeeoFeedbackLedger {
         }
     }
 
-    /// 지금 진행 — 채택된 것 중 누적 수가 가장 큰 것(가장 최근 채택). 채택이 없으면 nil.
-    public static func progress(in list: [LeeoSentFeedback]) -> LeeoFeedbackAdoption? {
-        list.compactMap(\.adoption).max { $0.count < $1.count }
-    }
-
     /// 답장을 찾아볼 의견들.
     public static func lookupIDs(in list: [LeeoSentFeedback], now: Date = Date()) -> [String] {
         list.filter { now.timeIntervalSince($0.sentAt) < replyLookback }.map(\.id)
@@ -191,9 +167,6 @@ extension LeeoFeedbackService {
         guard let data = try? JSONEncoder().encode(list) else { return }
         UserDefaults.standard.set(data, forKey: ledgerKey)
     }
-
-    /// 지금 채택 진행. 채택이 없으면 nil — 화면은 첫 목표(`LeeoFeedbackRewards`)로 안내한다.
-    public var adoptionProgress: LeeoFeedbackAdoption? { LeeoFeedbackLedger.progress(in: sentFeedback) }
 
     /// 안 읽은 답장 수. 설정 화면의 배지가 이 값을 쓴다(서버를 읽지 않는다).
     public var unreadReplyCount: Int {
@@ -247,10 +220,7 @@ extension LeeoFeedbackService {
                                                          appStoreID: record["appStoreID"] as? String)
                 }
                 if let count = (record["adoptedCount"] as? NSNumber)?.intValue, count > 0 {
-                    let goal = (record["adoptGoal"] as? NSNumber)?.intValue ?? LeeoFeedbackRewards.defaultGoal
-                    let tier = (record["adoptNextTier"] as? String).flatMap { $0.isEmpty ? nil : $0 }
-                        ?? LeeoFeedbackRewards.defaultTier
-                    adoptions[feedbackID] = LeeoFeedbackAdoption(count: count, goal: goal, nextTier: tier)
+                    adoptions[feedbackID] = LeeoFeedbackAdoption(count: count)
                 }
             }
         } catch {
