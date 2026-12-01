@@ -210,7 +210,7 @@ public struct LeeoFamilyAppCard: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            Image(systemName: "chevron.right")
+            Image(systemName: "chevron.forward")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(style.textFaint)
                 .padding(.top, 4)
@@ -266,7 +266,7 @@ public struct LeeoFamilySynergyRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            Image(systemName: "chevron.right")
+            Image(systemName: "chevron.forward")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(style.textFaint)
                 .padding(.top, 4)
@@ -415,15 +415,19 @@ public struct LeeoFamilySynergyCard: View {
 
 public struct LeeoFamilyAppDetailView: View {
     @Environment(\.leeoStyle) private var style
-    /// `UIApplication.shared` 대신 쓴다. 앱 익스텐션에서도 컴파일되게 (APPLICATION_EXTENSION_API_ONLY).
-    @Environment(\.openURL) private var openURL
     let app: LeeoFamilyApp
+    /// 스토어 페이지 — 아이폰은 앱 안 시트, 맥은 App Store 앱. 캠페인 값이 붙는다(`LeeoStoreCampaign`).
+    @State private var storePage: LeeoStorePage?
 
     public init(app: LeeoFamilyApp) { self.app = app }
 
     private var stories: [LeeoFamilySynergy] { LeeoFamilyCatalog.synergies(for: app.id) }
 
     public var body: some View {
+        content.leeoStorePage($storePage)
+    }
+
+    private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 header
@@ -550,9 +554,8 @@ public struct LeeoFamilyAppDetailView: View {
     }
 
     private func open() {
-        guard let url = app.storeURL else { return }
         HapticManager.shared.light()
-        openURL(url)
+        storePage = LeeoStorePage(appStoreID: app.appStoreID, surface: .family)
     }
 }
 

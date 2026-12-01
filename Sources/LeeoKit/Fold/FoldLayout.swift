@@ -30,9 +30,15 @@
 //  쓰는 법: 앱 루트에 `.foldAware()` 를 한 번 건다. 화면은 `FoldSplitView { 고르는 쪽 } result: { 결과 쪽 }`.
 //
 
-#if os(iOS)
+//  ⚠️ 접히는 기기는 아이폰뿐이다. 다른 플랫폼(macOS · visionOS · watchOS)에서는 같은 API 가
+//     **늘 접힌 상태**(`FoldLayout.single`)로 동작한다 — `FoldSplitView` 는 고르는 쪽만 그리고,
+//     `foldAware()` 는 아무것도 재지 않는다. 앱 코드에 `#if os(iOS)` 를 달 필요가 없다.
+//
+
 import SwiftUI
+#if canImport(UIKit)
 import UIKit
+#endif
 
 // MARK: - 자세
 
@@ -181,6 +187,7 @@ public extension EnvironmentValues {
 ///    돌아간다. 그래서 틀은 `AnyLayout` 하나로 바꾸고, 고르는 쪽은 늘 같은 칸(가운데)에 둔다.
 public struct FoldSplitView<Choose: View, Result: View>: View {
     @Environment(\.foldLayout) private var fold
+    @Environment(\.layoutDirection) private var direction
     private let choose: Choose
     private let result: Result
 
@@ -201,11 +208,14 @@ public struct FoldSplitView<Choose: View, Result: View>: View {
             layout {
                 // 세로: 결과 쪽이 위
                 if fold.posture == .innerPortrait {
-                    result.frame(width: frame.width, height: sizes.lead)
+                    result
+                        .environment(\.layoutDirection, direction)
+                        .frame(width: frame.width, height: sizes.lead)
                     hinge
                 }
 
                 choose
+                    .environment(\.layoutDirection, direction)
                     .environment(\.foldPaneTop,
                                  fold.posture == .innerPortrait ? fold.trailStart : 0)
                     .frame(
@@ -216,10 +226,14 @@ public struct FoldSplitView<Choose: View, Result: View>: View {
                 // 가로: 결과 쪽이 오른쪽
                 if fold.posture == .innerLandscape {
                     hinge
-                    result.frame(width: sizes.trail, height: frame.height)
+                    result
+                        .environment(\.layoutDirection, direction)
+                        .frame(width: sizes.trail, height: frame.height)
                 }
             }
         }
+        // 접힌 선은 물리적 자리라 판은 늘 왼쪽부터 놓는다. 판 안쪽은 원래 방향을 따른다.
+        .environment(\.layoutDirection, .leftToRight)
     }
 
     /// 접힌 선 자리. 비워 두되, 세로일 때 위아래 크기를 맞추려고 판 하나를 앉힌다.
@@ -251,6 +265,15 @@ private struct FoldConfinedModifier: ViewModifier {
     @Environment(\.foldLayout) private var fold
     let result: AnyView?
 
+    /// 비워 둔 판의 바탕. 펼치는 기기는 아이폰뿐이라 다른 곳에서는 쓰이지 않는다.
+    static var paneBackground: Color {
+        #if os(iOS)
+        Color(uiColor: .systemBackground)
+        #else
+        Color.clear
+        #endif
+    }
+
     func body(content: Content) -> some View {
         if fold.isUnfolded {
             FoldSplitView {
@@ -259,16 +282,17 @@ private struct FoldConfinedModifier: ViewModifier {
                 if let result {
                     result
                 } else {
-                    Color(uiColor: .systemBackground).opacity(0.6)
+                    Self.paneBackground.opacity(0.6)
                 }
             }
-            .background(Color(uiColor: .systemBackground).ignoresSafeArea())
+            .background(Self.paneBackground.ignoresSafeArea())
         } else {
             content
         }
     }
 }
 
+#if os(iOS)
 // MARK: - 루트에서 재기
 
 public extension View {
@@ -487,4 +511,9 @@ private struct FoldPreviewFrame<Content: View>: View {
     }
 }
 #endif
+#else
+public extension View {
+    /// 접히지 않는 플랫폼: 잴 것이 없다. 앱 루트에 그대로 둬도 된다.
+    func foldAware() -> some View { self }
+}
 #endif

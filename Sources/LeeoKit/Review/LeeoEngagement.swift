@@ -61,12 +61,17 @@ public final class LeeoEngagement: @unchecked Sendable {
     }
 
     /// 사용자가 만족했을 법한 긍정 행동 뒤에 호출. 갱신된 이벤트 수를 반환한다.
+    /// 그 순간을 `significantEventNotification` 으로도 알린다 — 함께 쓰기 좋은 앱 카드(`LeeoCrossPromo`)가 이 순간을 기다린다.
     @discardableResult
     public func registerSignificantEvent() -> Int {
         let n = significantEventCount + 1
         defaults.set(n, forKey: key("eventCount"))
+        NotificationCenter.default.post(name: Self.significantEventNotification, object: self)
         return n
     }
+
+    /// 긍정 행동이 막 기록됐다. 부른 스레드에서 온다.
+    public static let significantEventNotification = Notification.Name("LeeoEngagement.significantEvent")
 
     // MARK: - 프롬프트 쿨다운/버전 기록 (LeeoReviewRequest 가 사용)
 
@@ -88,6 +93,10 @@ public final class LeeoEngagement: @unchecked Sendable {
     }
     func laterCount(_ id: String, version: String) -> Int { defaults.integer(forKey: key("laterCount.\(id).\(version)")) }
     func setLaterCount(_ id: String, version: String, _ n: Int) { defaults.set(n, forKey: key("laterCount.\(id).\(version)")) }
+
+    // 한 문장 의견 기록 (LeeoVoice 가 사용) — 같은 저장소 · 같은 접두어라 reset() 이 함께 지운다.
+    func voiceValue(_ k: String) -> Any? { defaults.object(forKey: key("voice.\(k)")) }
+    func setVoiceValue(_ v: Any?, _ k: String) { defaults.set(v, forKey: key("voice.\(k)")) }
 
     /// 테스트/디버그용 — 모든 기록 초기화.
     public func reset() {

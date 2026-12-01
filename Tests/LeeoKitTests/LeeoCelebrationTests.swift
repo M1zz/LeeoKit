@@ -1,0 +1,54 @@
+//
+//  LeeoCelebrationTests.swift
+//  LeeoKitTests
+//
+//  축하 · 감사: 돈을 낸 순간(유료 결제 · 팁)에만 한 번. 무료 사용자 · 이미 유료인 사람에게는 띄우지 않는다.
+//
+
+import XCTest
+@testable import LeeoKit
+
+@MainActor
+final class LeeoCelebrationTests: XCTestCase {
+
+    func test_방금_유료가_되면_축하한다_한_실행에_한_번() {
+        let c = LeeoCelebration()
+        c.noteOwned(tierID: "pro", tierName: "Pro", justNow: true)
+        XCTAssertEqual(c.current, .upgraded(tier: "Pro"))
+        c.dismiss()
+        // 앱의 다른 스토어가 같은 결제를 또 알려도 다시 띄우지 않는다
+        c.noteOwned(tierID: "pro", tierName: "Pro", justNow: true)
+        XCTAssertNil(c.current)
+    }
+
+    func test_이미_유료면_아무것도_띄우지_않는다() {
+        let c = LeeoCelebration()
+        c.noteOwned(tierID: "plus", tierName: "Plus", justNow: false)
+        XCTAssertNil(c.current)
+        // Pro 로 오르면 그건 새로 낸 것이다
+        c.noteOwned(tierID: "pro", tierName: "Pro", justNow: true)
+        XCTAssertEqual(c.current, .upgraded(tier: "Pro"))
+    }
+
+    func test_팁을_보내면_고마움을_한_번() {
+        let c = LeeoCelebration()
+        c.noteDonation()
+        XCTAssertEqual(c.current, .donated)
+    }
+
+    func test_결제_축하가_팁보다_앞선다() {
+        let c = LeeoCelebration()
+        c.noteOwned(tierID: "pro", tierName: "Pro", justNow: true)
+        c.noteDonation()
+        XCTAssertEqual(c.current, .upgraded(tier: "Pro"))
+    }
+
+    func test_문구에_등급_이름이_들어간다() {
+        XCTAssertTrue(LeeoCelebrationMoment.upgraded(tier: "Pro").lines[0].contains("Pro"))
+        XCTAssertFalse(LeeoCelebrationMoment.donated.lines.isEmpty)
+    }
+
+    func test_콘페티_색_묶음은_여럿이다() {
+        XCTAssertGreaterThanOrEqual(LeeoConfetti.palettes(accent: .blue).count, 4)
+    }
+}

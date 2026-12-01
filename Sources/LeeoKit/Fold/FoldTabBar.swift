@@ -14,7 +14,7 @@
 //     고르는 쪽 폭(약 463pt)을 넘는다. 나머지 칸은 아이콘과 접근성 이름으로 읽힌다.
 //
 
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 import SwiftUI
 
 public struct FoldTabBar<Value: Hashable>: View {
@@ -102,11 +102,15 @@ public struct FoldTabBar<Value: Hashable>: View {
 private extension View {
     @ViewBuilder
     func foldGlass<S: Shape>(in shape: S) -> some View {
+        #if os(iOS)
         if #available(iOS 26.0, *) {
             glassEffect(.regular.interactive(), in: shape)
         } else {
             background(.regularMaterial, in: shape)
         }
+        #else
+        background(.regularMaterial, in: shape)
+        #endif
     }
 }
 
@@ -149,12 +153,15 @@ private struct FoldTabBarRoomModifier: ViewModifier {
 
 private struct FoldTabBarOverlay<Value: Hashable>: ViewModifier {
     @Environment(\.foldLayout) private var fold
+    @Environment(\.layoutDirection) private var direction
     let items: [FoldTabBar<Value>.Item]
     let selected: Value
     let select: (Value) -> Void
 
     func body(content: Content) -> some View {
-        content.overlay(alignment: fold.posture == .innerLandscape ? .bottomLeading : .bottom) {
+        // 탭바는 고르는 쪽(물리적 왼쪽) 아래에 선다. 오른쪽에서 왼쪽으로 쓰는 언어면 trailing 이 왼쪽이다.
+        let side: Alignment = direction == .rightToLeft ? .bottomTrailing : .bottomLeading
+        content.overlay(alignment: fold.posture == .innerLandscape ? side : .bottom) {
             if fold.isUnfolded {
                 FoldTabBar(items: items, selected: selected, select: select)
                     .frame(width: fold.posture == .innerLandscape ? fold.leadEnd : nil)

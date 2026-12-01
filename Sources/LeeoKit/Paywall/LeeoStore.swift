@@ -144,6 +144,7 @@ public final class LeeoStore: ObservableObject {
         }
         isGrandfathered = defaults.bool(forKey: cacheKeyGrandfather)
         applyOwned()
+        Self.live.append(Weak(self))
 
         for gift in gifts {
             // 이미 산 사람은 선물을 받지 않는다 (코드를 다른 사람에게 넘기게 둔다).
@@ -151,7 +152,7 @@ public final class LeeoStore: ObservableObject {
                 guard let self else { return false }
                 return self.isGrandfathered || !self.storeKitOwned.isDisjoint(with: self.config.entitlementIDs)
             }
-            gift.onChange = { [weak self] in self?.applyOwned() }
+            gift.onChange = { [weak self] in self?.applyOwned(); self?.celebrateIfPaid() }
             #if canImport(StoreKit)
             // 선물도 후원으로 쌓인다. 소모성이라 `Transaction.all` 에 남지 않아 결제가 들어올 때 적는다.
             gift.onPaid = { [weak self] tx in await self?.tipJar?.recordPayment(tx) }
@@ -178,6 +179,17 @@ public final class LeeoStore: ObservableObject {
     }
 
     deinit { updatesListener?.cancel() }
+
+    // MARK: - 앱이 만든 스토어들
+
+    private struct Weak { weak var store: LeeoStore?; init(_ s: LeeoStore) { store = s } }
+    private static var live: [Weak] = []
+
+    /// 이 앱이 만들어 둔 스토어 전부(살아 있는 것). 할인 배너처럼 앱 코드 밖에서 권한 · 상품을 볼 때 쓴다.
+    static var all: [LeeoStore] {
+        live.removeAll { $0.store == nil }
+        return live.compactMap(\.store)
+    }
 
     // MARK: - 상품 로드
 
@@ -244,8 +256,11 @@ public final class LeeoStore: ObservableObject {
                     return false
                 }
                 await transaction.finish()
+                // 권한을 아직 한 번도 안 읽은 새 스토어(결제 화면이 만든 것)라도 '방금 샀다' 로 축하하게 지금 단계를 적어 둔다.
+                if lastPaidLevel == nil { lastPaidLevel = paidLevel }
                 await refreshEntitlements()
-                if hasPro { LeeoAnalyticsCenter.track(.purchaseCompleted(productID: product.id)) }
+                // 돈이 확인됐으면 완료다 — Plus 처럼 Pro 가 아닌 결제도 센다(예전에는 완료도 실패도 안 남아 사라졌다).
+                LeeoAnalyticsCenter.track(.purchaseCompleted(productID: product.id))
                 return hasPro
             case .userCancelled:
                 LeeoAnalyticsCenter.track(.purchaseFailed(productID: product.id, reason: "cancelled"))
@@ -255,13 +270,24 @@ public final class LeeoStore: ObservableObject {
                 LeeoAnalyticsCenter.track(.purchaseFailed(productID: product.id, reason: "pending"))
                 return false
             @unknown default:
+                LeeoAnalyticsCenter.track(.purchaseFailed(productID: product.id, reason: "unknown"))
                 return false
             }
         } catch {
             lastError = error.localizedDescription
-            LeeoAnalyticsCenter.track(.purchaseFailed(productID: product.id, reason: "error"))
+            LeeoAnalyticsCenter.track(.purchaseFailed(productID: product.id, reason: Self.failureReason(error)))
             return false
         }
+    }
+
+    /// 결제 오류를 통계에 남길 짧은 이름 — `error.networkError`, `error.productUnavailable`, `error.SKErrorDomain2`.
+    /// "error" 하나로는 망 문제인지, 그 나라에서 안 파는 상품인지, 결제가 막힌 기기인지 가를 수 없다.
+    static func failureReason(_ error: Error) -> String {
+        if error is StoreKitError || error is Product.PurchaseError {
+            return "error." + String(describing: error).prefix { $0.isLetter || $0.isNumber }
+        }
+        let ns = error as NSError
+        return "error.\(ns.domain.split(separator: ".").last ?? "")\(ns.code)"
     }
     #endif
 
@@ -323,6 +349,24 @@ public final class LeeoStore: ObservableObject {
         // 구독 갱신 · 평생 구매도 후원으로 쌓인다(팁 장부가 있는 앱만).
         await tipJar?.countPurchases()
         #endif
+        celebrateIfPaid()
+    }
+
+    // MARK: - 축하 · 감사 (LeeoCelebration)
+
+    /// 이 실행에서 마지막으로 본 유료 단계(0=무료, 1부터 등급). nil 이면 아직 권한을 한 번도 안 읽었다.
+    private var lastPaidLevel: Int?
+    private var paidLevel: Int { hasPro ? (currentTierIndex ?? 0) + 1 : 0 }
+
+    /// 유료면 알린다 — 이 실행에서 단계가 올랐으면 축하, 아니면(이미 유료) 등급마다 한 번 감사.
+    /// 개발 · 맥 강제 해제는 산 게 아니라서 건너뛴다.
+    private func celebrateIfPaid() {
+        let level = paidLevel
+        defer { lastPaidLevel = level }
+        guard level > 0, unlockOverride?() != true else { return }
+        LeeoCelebration.shared.noteOwned(tierID: currentTier?.id ?? "pro",
+                                         tierName: currentTier?.name ?? "Pro",
+                                         justNow: lastPaidLevel.map { level > $0 } ?? false)
     }
 
     // MARK: - 내부

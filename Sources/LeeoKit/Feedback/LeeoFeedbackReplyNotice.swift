@@ -187,6 +187,7 @@ private struct LeeoFeedbackReplyNoticeModifier<Spec: LeeoAppSpec>: ViewModifier 
                 }
                 #endif
             }
+            .onChange(of: isPresented) { _, shown in if !shown { LeeoPromptStage.shared.end("reply") } }
             .sheet(isPresented: $isPresented) {
                 NavigationStack {
                     LeeoFeedbackRepliesView<Spec>()
@@ -213,6 +214,8 @@ private struct LeeoFeedbackReplyNoticeModifier<Spec: LeeoAppSpec>: ViewModifier 
         // (알림을 안 누르고 앱을 열었으면) 뜬다. 시트 안에서 읽음으로 적히니 되풀이되지 않는다.
         let unread = LeeoReplyNoticePolicy.presentable(service.sentFeedback)
         guard !unread.isEmpty, !isPresented else { return }
+        // 다른 것이 떠 있으면 이번엔 넘긴다 — 앱이 다시 앞으로 올 때 또 본다.
+        guard LeeoPromptStage.shared.begin("reply", .notice) else { return }
         service.markRepliesNotified(unread)
         isPresented = true
     }

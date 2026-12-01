@@ -19,6 +19,17 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
     /// 이 화면을 열 때 안 읽음이던 것. 읽음으로 적은 뒤에도 이번에는 "새 답장" 으로 보여 준다.
     @State private var freshIDs: Set<String> = []
     @State private var isLoading = false
+    /// 선물 코드를 꺼내는 중인 의견.
+    @State private var claiming: String?
+    @State private var giftFailed: Set<String> = []
+    /// 채택 지갑. 처음엔 이 기기에 남은 값, 열면 서버에서 다시 읽는다.
+    @State private var wallet: LeeoFeedbackWallet?
+    /// 바꿀지 묻는 중인 것.
+    @State private var confirming: LeeoFeedbackShopItem?
+    /// 바꾸는 중 · 코드를 꺼내는 중인 것("tier" 또는 쓴 기록 번호).
+    @State private var spending: String?
+    @State private var spendFailed = false
+    @Environment(\.openURL) private var openURL
 
     private var service: LeeoFeedbackService { LeeoFeedbackService(spec: Spec.self) }
 
@@ -30,6 +41,8 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
                 emptyState
             } else {
                 List {
+                    walletCard
+                        .listRowBackground(theme.surface)
                     ForEach(items) { item in
                         row(item)
                             .listRowBackground(theme.surface)
@@ -50,7 +63,9 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
     private func load() async {
         isLoading = true
         items = service.sentFeedback
+        wallet = service.cachedWallet
         await service.refreshReplies()
+        wallet = await service.refreshWallet()
         let latest = service.sentFeedback
         freshIDs.formUnion(latest.filter(\.hasUnreadReply).map(\.id))
         items = latest
@@ -68,6 +83,11 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
                 Text(typeName(item.type))
                     .fontWeight(.semibold)
                     .foregroundColor(theme.accent)
+                if item.adoption != nil {
+                    Label(L("채택됨", comment: "Sent feedback: adopted badge"), systemImage: "checkmark.seal.fill")
+                        .fontWeight(.semibold)
+                        .foregroundColor(.green)
+                }
                 Spacer(minLength: 8)
                 Text(item.sentAt, format: .dateTime.year().month().day())
                     .foregroundColor(theme.textMuted)
@@ -81,6 +101,9 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
 
             if let reply = item.reply {
                 replyBubble(reply, isFresh: freshIDs.contains(item.id))
+                if let gift = item.gift {
+                    giftCard(gift, for: item.id)
+                }
             } else {
                 Text(L("아직 답장이 없어요. 모든 의견은 개발자가 직접 읽어요.", comment: "Sent feedback: no reply yet"))
                     .font(.body)
@@ -94,7 +117,7 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
     private func replyBubble(_ reply: String, isFresh: Bool) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
-                Image(systemName: "arrowshape.turn.up.left.fill")
+                Image(systemName: "arrowshape.turn.up.backward.fill")
                     .accessibilityHidden(true)
                 Text(L("개발자 답장", comment: "Sent feedback: developer reply label"))
                     .fontWeight(.semibold)
@@ -121,6 +144,213 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
             RoundedRectangle(cornerRadius: theme.radiusSm, style: .continuous)
                 .fill(theme.accent.opacity(0.1))
         )
+    }
+
+    // MARK: - 채택 지갑
+
+    /// "모은 채택 7개" 와 바꿀 수 있는 것들, 받은 코드. 아직 채택이 없으면 어떻게 모이는지 안내.
+    @ViewBuilder
+    private var walletCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if let wallet {
+                Label(String(format: L("모은 채택 %lld개", comment: "Sent feedback wallet: adoptions available to spend"),
+                             wallet.balance),
+                      systemImage: "checkmark.seal.fill")
+                    .fontWeight(.semibold)
+                    .foregroundColor(theme.text)
+                Text(String(format: L("지금까지 채택 %1$lld개 · 쓴 것 %2$lld개", comment: "Sent feedback wallet: total earned and spent"),
+                            wallet.earned, wallet.spent))
+                    .foregroundColor(theme.textMuted)
+                if wallet.items.isEmpty {
+                    Text(L("이 앱엔 아직 바꿀 수 있는 것이 없어요.", comment: "Sent feedback wallet: nothing to exchange"))
+                        .foregroundColor(theme.textMuted)
+                }
+                ForEach(wallet.items) { item in
+                    shopRow(item, in: wallet)
+                }
+                ForEach(wallet.spends.reversed()) { spend in
+                    spendRow(spend)
+                }
+                if spendFailed {
+                    Text(L("지금은 선물을 꺼내지 못했어요. 잠시 뒤에 다시 눌러 주세요.", comment: "Sent feedback: gift claim failed"))
+                        .foregroundColor(theme.textMuted)
+                }
+            } else {
+                Label(L("의견이 채택되면 쌓여요", comment: "Sent feedback: adoption program title"), systemImage: "gift")
+                    .fontWeight(.semibold)
+                    .foregroundColor(theme.text)
+                Text(String(format: L("채택된 의견 하나가 1개로 쌓여요. %1$lld개면 %2$@, %3$lld개면 %4$@ 로 바꿀 수 있어요.",
+                                      comment: "Sent feedback wallet: how it works (cost, tier, cost, tier)"),
+                            LeeoFeedbackRewards.firstCost, LeeoFeedbackRewards.firstTier,
+                            LeeoFeedbackRewards.secondCost, LeeoFeedbackRewards.secondTier))
+                    .foregroundColor(theme.textMuted)
+            }
+        }
+        .font(.body)
+        .padding(.vertical, 6)
+        .confirmationDialog(
+            confirming.map { String(format: L("채택 %1$lld개로 %2$@ 를 받을까요?", comment: "Sent feedback wallet: confirm exchange (cost, tier)"),
+                                    $0.cost, $0.tier) } ?? "",
+            isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } }),
+            titleVisibility: .visible
+        ) {
+            if let item = confirming {
+                Button(L("바꾸기", comment: "Sent feedback wallet: exchange button")) {
+                    Task { await buy(item) }
+                }
+            }
+            Button(L("취소", comment: "Cancel"), role: .cancel) {}
+        }
+    }
+
+    /// "Plus · 채택 5개  [바꾸기]" — 모자라면 "3개 더 모으면 돼요".
+    private func shopRow(_ item: LeeoFeedbackShopItem, in wallet: LeeoFeedbackWallet) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(item.tier)
+                    .fontWeight(.semibold)
+                    .foregroundColor(theme.text)
+                Text(String(format: L("채택 %lld개", comment: "Sent feedback wallet: price in adoptions"), item.cost))
+                    .foregroundColor(theme.textMuted)
+                Spacer(minLength: 8)
+                if wallet.canBuy(item) {
+                    Button {
+                        confirming = item
+                    } label: {
+                        HStack(spacing: 6) {
+                            if spending == item.tier { ProgressView() }
+                            Text(L("바꾸기", comment: "Sent feedback wallet: exchange button"))
+                                .fontWeight(.semibold)
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(theme.accent)
+                    .disabled(spending != nil)
+                } else {
+                    Text(String(format: L("%lld개 더 모으면 돼요", comment: "Sent feedback wallet: adoptions still needed"),
+                                wallet.missing(for: item)))
+                        .foregroundColor(theme.textMuted)
+                }
+            }
+            if !wallet.canBuy(item) {
+                ProgressView(value: wallet.fraction(toward: item))
+                    .tint(theme.accent)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+
+    /// 받은 것 한 줄 — "Plus 를 받았어요  [App Store 에서 사용하기]".
+    private func spendRow(_ spend: LeeoFeedbackSpend) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(String(format: L("%@ 를 받았어요", comment: "Sent feedback wallet: received tier"), spend.tier),
+                  systemImage: "gift.fill")
+                .fontWeight(.semibold)
+                .foregroundColor(theme.text)
+            Button {
+                Task { await redeem(spend) }
+            } label: {
+                HStack {
+                    if spending == "\(spend.index)" { ProgressView() }
+                    Text(spend.code == nil
+                         ? L("코드 받기", comment: "Sent feedback wallet: fetch code button")
+                         : L("App Store 에서 사용하기", comment: "Sent feedback: open redeem link button"))
+                        .fontWeight(.semibold)
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .tint(theme.accent)
+            .disabled(spending != nil)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: theme.radiusSm, style: .continuous)
+                .stroke(theme.accent.opacity(0.4), lineWidth: 1)
+        )
+    }
+
+    /// 채택을 써서 바꾸고, 받은 코드로 App Store 의 코드 사용 창을 연다(심사 3.1.1 — 여는 것은 App Store).
+    private func buy(_ item: LeeoFeedbackShopItem) async {
+        spending = item.tier
+        spendFailed = false
+        defer { spending = nil }
+        do {
+            let spend = try await service.buy(item)
+            wallet = service.cachedWallet
+            if let url = spend.redeemURL { openURL(url) }
+        } catch {
+            spendFailed = true
+            wallet = await service.refreshWallet()
+            print("❌ [LeeoFeedbackRepliesView.buy] \(error)")
+        }
+    }
+
+    private func redeem(_ spend: LeeoFeedbackSpend) async {
+        spending = "\(spend.index)"
+        spendFailed = false
+        defer { spending = nil }
+        do {
+            let ready = try await service.code(for: spend)
+            wallet = service.cachedWallet
+            if let url = ready.redeemURL { openURL(url) }
+        } catch {
+            spendFailed = true
+            print("❌ [LeeoFeedbackRepliesView.redeem] \(error)")
+        }
+    }
+
+    // MARK: - 채택 선물
+
+    private func giftCard(_ gift: LeeoFeedbackGift, for id: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(String(format: L("의견이 채택됐어요. %@ 를 선물로 드려요.", comment: "Sent feedback: adopted, gift tier (Plus/Pro)"), gift.tier),
+                  systemImage: "gift.fill")
+                .font(.body.weight(.semibold))
+                .foregroundColor(theme.text)
+            Button {
+                Task { await redeem(id) }
+            } label: {
+                HStack {
+                    if claiming == id { ProgressView() }
+                    Text(gift.code == nil
+                         ? L("선물 받기", comment: "Sent feedback: claim gift button")
+                         : L("App Store 에서 사용하기", comment: "Sent feedback: open redeem link button"))
+                        .fontWeight(.semibold)
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(theme.accent)
+            .disabled(claiming != nil)
+            if giftFailed.contains(id) {
+                Text(L("지금은 선물을 꺼내지 못했어요. 잠시 뒤에 다시 눌러 주세요.", comment: "Sent feedback: gift claim failed"))
+                    .font(.body)
+                    .foregroundColor(theme.textMuted)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: theme.radiusSm, style: .continuous)
+                .stroke(theme.accent.opacity(0.4), lineWidth: 1)
+        )
+    }
+
+    /// 코드를 꺼내(처음 한 번) App Store 의 코드 사용 창을 연다. 여는 것은 App Store 다(심사 3.1.1).
+    private func redeem(_ id: String) async {
+        claiming = id
+        giftFailed.remove(id)
+        defer { claiming = nil }
+        do {
+            let gift = try await service.claimGift(forFeedback: id)
+            items = service.sentFeedback
+            if let url = gift.redeemURL { openURL(url) }
+        } catch {
+            giftFailed.insert(id)
+            print("❌ [LeeoFeedbackRepliesView.redeem] \(error)")
+        }
     }
 
     private var emptyState: some View {

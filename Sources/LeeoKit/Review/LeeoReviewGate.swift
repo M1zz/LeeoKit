@@ -79,25 +79,73 @@ private struct LeeoReviewGateModifier<Spec: LeeoAppSpec>: ViewModifier {
 
 // MARK: - 자동 트리거 (조건 충족 시 스스로 노출)
 
+/// 켤 때 한 번: 리뷰를 물을 때면 만족도를, 아니면 잘 쓰는 사람에게 한 문장을.
+/// 해낸 순간(`registerSignificantEvent`)마다: 유료를 안 산 사람에게 아주 가끔 그 이유를.
+/// 무엇이든 띄우기 직전에 `LeeoPromptStage` 에서 자리를 받는다 — 앱이 먼저 꺼내는 것은 한 번에 하나.
 private struct LeeoAutoSatisfactionModifier<Spec: LeeoAppSpec>: ViewModifier {
     let policy: LeeoReviewPolicy
     let engagement: LeeoEngagement
     let delay: Double
-
     @State private var isPresented = false
+    @State private var voiceQuestion: LeeoVoiceQuestion?
+    /// 지금 잡고 있는 자리 이름.
+    @State private var holding: String?
+
+    /// 앱이 성공을 알리는 화면(체크 표시 · 토스트)이 먼저 지나가게.
+    private static var settleDelay: UInt64 { 1_500_000_000 }
 
     func body(content: Content) -> some View {
         content
             .task {
-                guard LeeoReviewRequest.shouldRequest(policy: policy, engagement: engagement) else { return }
-                // 화면이 자리 잡은 뒤 살짝 지연해서 자연스럽게 노출
                 try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
-                // 노출하는 순간 쿨다운을 기록해 다음 실행에서 곧바로 다시 뜨지 않게 한다
-                LeeoReviewRequest.markRequested(engagement: engagement)
-                isPresented = true
+                if LeeoReviewRequest.shouldRequest(policy: policy, engagement: engagement) {
+                    guard take("satisfaction") else { return }
+                    // 노출하는 순간 쿨다운을 기록해 다음 실행에서 곧바로 다시 뜨지 않게 한다
+                    LeeoReviewRequest.markRequested(engagement: engagement)
+                    isPresented = true
+                } else if let next = LeeoVoice.nextQuestion(engagement: engagement) {
+                    ask(next)
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: LeeoEngagement.significantEventNotification)) { _ in
+                Task { @MainActor in
+                    guard LeeoVoice.shouldAskNotPaid(isPaid: LeeoVoiceSheet<Spec>.isPaid, engagement: engagement) else { return }
+                    try? await Task.sleep(nanoseconds: Self.settleDelay)
+                    ask(.notPaid)
+                }
             }
             .modifier(LeeoReviewGateModifier<Spec>(
                 isPresented: $isPresented, policy: policy, engagement: engagement))
+            .sheet(item: $voiceQuestion) { question in
+                LeeoVoiceSheet<Spec>(question: question, policy: .default, engagement: engagement)
+            }
+            // 만족도에서 '아쉬운 점' 을 고르면 피드백 시트가 이어 뜬다 — 그것까지 한 자리다.
+            .onChange(of: isPresented) { _, shown in if !shown { release(after: 1.0) } }
+            .onChange(of: voiceQuestion) { _, question in if question == nil { release(after: 0) } }
+    }
+
+    @MainActor
+    private func ask(_ question: LeeoVoiceQuestion) {
+        guard voiceQuestion == nil, take(question.rawValue) else { return }
+        LeeoVoice.markShown(question, engagement: engagement)
+        voiceQuestion = question
+    }
+
+    @MainActor
+    private func take(_ id: String) -> Bool {
+        guard holding == nil, LeeoPromptStage.shared.begin(id, .ask) else { return false }
+        holding = id
+        return true
+    }
+
+    @MainActor
+    private func release(after seconds: Double) {
+        guard let id = holding else { return }
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+            LeeoPromptStage.shared.end(id)
+            if holding == id { holding = nil }
+        }
     }
 }
 
