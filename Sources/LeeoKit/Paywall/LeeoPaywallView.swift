@@ -45,6 +45,8 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
     @State private var selectedProductID: String?
     /// 등급을 쓰는 앱에서 지금 보고 있는 등급
     @State private var selectedTierID: String?
+    /// 무료 체험을 받을 수 있는 상품 → 체험 일수. 체험 오퍼가 있고 이 사람이 아직 안 받은 상품만.
+    @State private var trialDays: [String: Int] = [:]
 
     private let hasConfig: Bool
 
@@ -110,6 +112,7 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
             guard hasConfig, store.config.autoLoad else { return }
             await store.loadProducts()
             selectDefault()
+            await loadTrials()
         }
         .onChange(of: isSatisfied) { _, satisfied in
             if satisfied { onPurchased?(); dismiss() }
@@ -245,6 +248,12 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
 
     private func price(_ product: Product) -> some View {
         VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
+            // 체험이 있으면 "7일 무료 후" 를 가격 위에 — 체험 뒤 낼 값을 가리지 않는다(심사 3.1.2).
+            if let days = trialDays[product.id] {
+                Text(String(format: L("%d일 무료 후", comment: "Paywall row: shown above the price when a free trial applies. %d = trial days"), days))
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(theme.accent)
+            }
             Text(priceLabel(product))
                 .font(.headline)
                 .foregroundStyle(theme.text)
@@ -260,7 +269,10 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
     }
 
     private var purchaseTitle: String {
-        isSubscription(selectedProduct)
+        if let id = selectedProduct?.id, let days = trialDays[id] {
+            return String(format: L("%d일 무료로 시작하기", comment: "Paywall: purchase CTA when a free trial applies. %d = trial days"), days)
+        }
+        return isSubscription(selectedProduct)
             ? L("구독 시작하기", comment: "Paywall: purchase CTA (subscription)")
             : L("구매하기", comment: "Paywall: purchase CTA (one-time)")
     }
@@ -409,6 +421,32 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
         return false
         #endif
     }
+
+    /// 무료 체험 오퍼가 있고 이 사람이 받을 수 있는 상품을 찾는다. 이미 체험한 사람에게는 보이지 않는다.
+    private func loadTrials() async {
+        #if canImport(StoreKit)
+        var found: [String: Int] = [:]
+        for product in visibleProducts {
+            guard let subscription = product.subscription,
+                  let offer = subscription.introductoryOffer, offer.paymentMode == .freeTrial,
+                  await subscription.isEligibleForIntroOffer else { continue }
+            found[product.id] = Self.days(offer.period) * max(offer.periodCount, 1)
+        }
+        trialDays = found
+        #endif
+    }
+
+    #if canImport(StoreKit)
+    private static func days(_ period: Product.SubscriptionPeriod) -> Int {
+        switch period.unit {
+        case .day: period.value
+        case .week: period.value * 7
+        case .month: period.value * 30
+        case .year: period.value * 365
+        @unknown default: period.value
+        }
+    }
+    #endif
 
     private func selectDefault() {
         if selectedTierID == nil, !tiers.isEmpty {
