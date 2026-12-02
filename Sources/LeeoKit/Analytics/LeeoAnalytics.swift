@@ -70,6 +70,8 @@ public enum LeeoEvent: Sendable, Equatable {
     public var usageName: String {
         switch self {
         case .purchaseFailed(_, let reason?) where !reason.isEmpty: return "\(name):\(reason)"
+        // 페이월이 무엇 때문에 떴나 — 계기를 모르면 "보고도 안 산다" 를 어디서 고칠지 가를 수 없다.
+        case .paywallShown(let reason?) where !reason.isEmpty: return "\(name):\(reason)"
         default: return name
         }
     }

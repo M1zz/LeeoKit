@@ -72,7 +72,9 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
         self.features = features
         self.leadIcon = leadFeature?.leeoIcon ?? "crown.fill"
         self.onPurchased = onPurchased
-        self.analyticsReason = leadFeature?.leeoTitle
+        // 허브가 계기별로 셀 수 있게 언어와 상관없는 키로 남긴다(제목은 언어마다 달라 묶이지 않는다).
+        // 기능 없이 연 페이월(설정 · 할인 배너 · 링크)은 "open".
+        self.analyticsReason = leadFeature?.leeoKey ?? "open"
         self.leadKey = leadFeature?.leeoKey
         // config 가 없으면 빈 구성으로라도 안전하게 만든 뒤 안내 문구를 띄운다.
         self.hasConfig = config != nil
