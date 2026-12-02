@@ -9,7 +9,12 @@ final class LeeoEventUsageNameTests: XCTestCase {
     }
 
     func testOtherEventsKeepPlainName() {
-        XCTAssertEqual(LeeoEvent.paywallShown(reason: "limit").usageName, "paywall_shown")
         XCTAssertEqual(LeeoEvent.purchaseStarted(productID: "p").usageName, "purchase_started")
+    }
+
+    func testPaywallShownCarriesTrigger() {
+        XCTAssertEqual(LeeoEvent.paywallShown(reason: "limit").usageName, "paywall_shown:limit")
+        XCTAssertEqual(LeeoEvent.paywallShown(reason: nil).usageName, "paywall_shown")
+        XCTAssertEqual(LeeoEvent.paywallShown(reason: "").usageName, "paywall_shown")
     }
 }
