@@ -256,3 +256,25 @@ final class LeeoTipJarTests: XCTestCase {
         XCTAssertEqual(LeeoTipJarConfig(productIDs: tipIDs, supporterIcon: "SupporterIcon").supporterIcon, "SupporterIcon")
     }
 }
+
+final class LeeoTipNoteTests: XCTestCase {
+    func testEmptyNoteIsNotSent() {
+        XCTAssertNil(LeeoTipNote.message(""))
+        XCTAssertNil(LeeoTipNote.message("  \n "))
+    }
+
+    func testNoteIsTrimmedAndCapped() {
+        XCTAssertEqual(LeeoTipNote.message("  고마워요 \n"), "고마워요")
+        XCTAssertEqual(LeeoTipNote.message(String(repeating: "가", count: 900))?.count, LeeoTipNote.maxLength)
+    }
+
+    func testContextSaysWhichTipAndLevel() {
+        XCTAssertEqual(LeeoTipNote.contextLines(tipCount: 2, level: "단골"), ["응원: 2번째", "단계: 단골"])
+        XCTAssertEqual(LeeoTipNote.contextLines(tipCount: 1, level: nil), ["응원: 1번째"])
+    }
+
+    /// 허브가 종류로 가르는 값이라 바뀌면 안 된다.
+    func testTypeIsStable() {
+        XCTAssertEqual(LeeoTipNote.type, "tip")
+    }
+}

@@ -3,7 +3,8 @@
 //  LeeoKit
 //
 //  팁을 내는 화면. 무엇을 위한 돈인지(기능이 아니라 앱을 계속 다듬는 데) 먼저 말하고,
-//  작은 것부터 큰 것까지 고르게 한다. 낸 뒤에는 같은 자리에서 고맙다고 말한다.
+//  작은 것부터 큰 것까지 고르게 한다. 낸 뒤에는 같은 자리에서 고맙다고 말하고,
+//  원하면 개발자에게 한 마디를 남길 수 있다(`LeeoTipNote` — 결제 전에는 묻지 않는다. 칸이 하나 늘면 망설인다).
 //  틀은 페이월 · 선물과 같은 `LeeoPurchaseScaffold` 다: 단계 카드 → 고를 칸 → 떠 있는 응원하기 단추 → 아래 설명.
 //  응원 단계(`LeeoSupporterLevel`)와 단계마다 받는 것을 늘 보여 주고, 연 보상(아이콘 · 한 표 · 베타)은 여기서 쓴다.
 //
@@ -26,6 +27,26 @@ public enum LeeoTipText {
     /// 설정 행 아래 한 줄.
     public static var entrySubtitle: String {
         L("기능은 그대로, 앱을 더 다듬는 데 쓰여요", comment: "Tip jar: settings entry subtitle")
+    }
+}
+
+// MARK: - 한 마디
+
+/// 응원한 뒤 개발자에게 남기는 한 마디. 피드백과 같은 길(CloudKit)로 가고, 종류만 `tip` 이라 허브에서 따로 보인다.
+enum LeeoTipNote {
+    /// CloudKit 레코드의 type — 바꾸지 않는다.
+    static let type = "tip"
+    static let maxLength = 500
+
+    /// 보낼 글. 앞뒤 빈칸을 떼고 길이를 자른다. 비었으면 nil — 보내지 않는다.
+    static func message(_ text: String) -> String? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : String(trimmed.prefix(maxLength))
+    }
+
+    /// 글과 함께 가는 맥락 — 몇 번째 응원인지, 어느 단계인지. 받는 쪽(개발자)이 읽는 말이라 번역하지 않는다.
+    static func contextLines(tipCount: Int, level: String?) -> [String] {
+        ["응원: \(tipCount)번째"] + (level.map { ["단계: \($0)"] } ?? [])
     }
 }
 
@@ -87,6 +108,10 @@ public struct LeeoTipJarView<Spec: LeeoAppSpec>: View {
 
     /// 고른 칸(상품 id, 미리보기면 순번). 처음에는 가장 작은 칸.
     @State private var selectedID: String?
+
+    /// 응원한 뒤 남기는 한 마디와, 보냈는지.
+    @State private var note = ""
+    @State private var noteSent = false
 
     /// 미리보기 가격(작은 것부터). 있으면 상품을 기다리지 않고 이 값으로 칸을 그리며, 눌러도 결제하지 않는다.
     private let previewPrices: [String]?
@@ -153,7 +178,11 @@ public struct LeeoTipJarView<Spec: LeeoAppSpec>: View {
         .onDisappear { tipJar.justTipped = false }
         // 고맙다는 카드는 화면 위쪽에 조용히 선다. 결제 시트에서 돌아온 VoiceOver 사용자에게도 말해 준다.
         .onChange(of: tipJar.justTipped) { _, tipped in
-            if tipped { AccessibilityNotification.Announcement(thanksTitle).post() }
+            guard tipped else { return }
+            // 한 번 더 응원했으면 한 마디 칸도 새로.
+            note = ""
+            noteSent = false
+            AccessibilityNotification.Announcement(thanksTitle).post()
         }
     }
 
@@ -181,7 +210,8 @@ public struct LeeoTipJarView<Spec: LeeoAppSpec>: View {
     private var thanksTitle: String { L("고마워요! 큰 힘이 돼요.", comment: "Tip jar: thank-you title right after tipping") }
 
     private var thanks: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 0) {
+            VStack(spacing: 6) {
             Text(thanksTitle)
                 .font(.headline)
                 .foregroundStyle(theme.text)
@@ -200,12 +230,63 @@ public struct LeeoTipJarView<Spec: LeeoAppSpec>: View {
             Text(L("— 만든 사람 드림", comment: "Tip jar: signature under the developer's letter"))
                 .font(.body.italic())
                 .foregroundStyle(theme.textMuted)
+            }
+            .accessibilityElement(children: .combine)
+            noteBox
         }
         .frame(maxWidth: .infinity)
         .padding(16)
         .background(RoundedRectangle(cornerRadius: theme.radiusSm + 4, style: .continuous)
             .fill(theme.accent.opacity(0.12)))
-        .accessibilityElement(children: .combine)
+    }
+
+    /// 개발자에게 한 마디 — 안 적어도 된다. 적으면 보내기 단추가 나오고, 보내면 받았다는 한 줄로 바뀐다.
+    @ViewBuilder
+    private var noteBox: some View {
+        if noteSent {
+            Label(L("한 마디 잘 받았어요. 꼭 읽을게요.", comment: "Tip jar: confirmation after sending a note to the developer"),
+                  systemImage: "checkmark.circle.fill")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(theme.accent)
+                .padding(.top, 10)
+        } else {
+            VStack(spacing: 10) {
+                TextField(L("개발자에게 한 마디 남기기", comment: "Tip jar: placeholder of the optional note to the developer, shown after tipping"),
+                          text: $note, axis: .vertical)
+                    .lineLimit(1...4)
+                    .font(.body)
+                    .padding(12)
+                    .background(RoundedRectangle(cornerRadius: theme.radiusSm, style: .continuous).fill(theme.surface))
+                    .onChange(of: note) { _, new in
+                        if new.count > LeeoTipNote.maxLength { note = String(new.prefix(LeeoTipNote.maxLength)) }
+                    }
+                if LeeoTipNote.message(note) != nil {
+                    Button(action: sendNote) {
+                        pill(L("보내기", comment: "Send button"), filled: true)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.top, 10)
+        }
+    }
+
+    private func sendNote() {
+        guard let message = LeeoTipNote.message(note), !noteSent else { return }
+        let lines = LeeoTipNote.contextLines(tipCount: tipJar.tipCount, level: tipJar.level?.title)
+        // 보내기는 기다리지 않는다 — 못 가면(오프라인 · iCloud 없음) 그 한 마디는 놓친다. 고마운 자리에서 오류를 띄우지 않는다.
+        Task.detached {
+            do {
+                try await LeeoFeedbackService(spec: Spec.self).submit(
+                    type: LeeoTipNote.type, message: message,
+                    deviceInfo: LeeoFeedbackService.composeDeviceInfo(base: LeeoFeedbackService.baseDeviceInfo(),
+                                                                      extra: lines))
+            } catch {
+                print("⚠️ [LeeoTipJarView.sendNote] 한 마디를 보내지 못했습니다: \(error)")
+            }
+        }
+        withAnimation { noteSent = true }
+        AccessibilityNotification.Announcement(L("한 마디 잘 받았어요. 꼭 읽을게요.", comment: "Tip jar: confirmation after sending a note to the developer")).post()
     }
 
     /// '고마운 사람들' — 응원한 사람이 앱 소개 페이지에 이름을 올릴 수 있다고 알려 준다.
