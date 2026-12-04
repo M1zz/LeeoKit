@@ -48,4 +48,10 @@ final class LeeoRoadmapTests: XCTestCase {
         XCTAssertTrue(LeeoPreview.isOn("p", defaults: defaults))
         XCTAssertEqual(LeeoPreview.key("p"), "leeo.preview.p")
     }
+
+    func test_새_디자인_항목은_스위치가_달리고_내보내면_사라진다() {
+        XCTAssertTrue(LeeoRoadmapItem.newDesign().offersPreview)
+        XCTAssertEqual(LeeoRoadmapItem.newDesign().id, "design.new")
+        XCTAssertFalse(LeeoRoadmapItem.newDesign(status: .shipped("2027.1.1")).offersPreview)
+    }
 }

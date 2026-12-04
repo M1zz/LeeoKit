@@ -89630,6 +89630,290 @@
           }
         }
       }
+    },
+    "새 디자인" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تصميم جديد"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nový vzhled"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyt design"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues Design"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Νέα σχεδίαση"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New design"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo diseño"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uusi ulkoasu"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau design"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desain baru"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuovo design"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいデザイン"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nytt design"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuw ontwerp"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowy wygląd"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo visual"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый дизайн"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ny design"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ดีไซน์ใหม่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni tasarım"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết kế mới"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全新设计"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全新設計"
+          }
+        }
+      }
+    },
+    "화면을 새로 짰어요. 갑자기 바뀌면 낯설 수 있어서, 원하는 분만 먼저 켜 볼 수 있게 했어요." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أعدنا تصميم الشاشات. ولأن التغيير المفاجئ قد يكون مربكًا، يمكنك تفعيله أولًا إن أردت."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obrazovky mají nový vzhled. Náhlá změna může zaskočit, proto si ho zatím můžete zapnout sami."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skærmene har fået nyt design. En pludselig ændring kan virke uvant, så du kan selv slå det til først."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir haben die Ansichten neu gestaltet. Weil eine plötzliche Umstellung ungewohnt sein kann, kannst du sie zuerst selbst einschalten."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ανασχεδιάσαμε τις οθόνες. Επειδή μια ξαφνική αλλαγή μπορεί να ξενίσει, μπορείτε να την ενεργοποιήσετε πρώτα εσείς."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We redesigned the screens. A sudden change can feel unfamiliar, so for now you can turn it on yourself."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hemos rediseñado las pantallas. Como un cambio repentino puede descolocar, por ahora puedes activarlo tú."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Näkymät on suunniteltu uudelleen. Äkillinen muutos voi tuntua oudolta, joten voit ottaa sen ensin itse käyttöön."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous avons repensé les écrans. Un changement soudain peut dérouter, vous pouvez donc l’activer vous-même pour l’instant."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tampilan layar kami rancang ulang. Karena perubahan mendadak bisa terasa asing, untuk sementara kamu bisa menyalakannya sendiri."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbiamo ridisegnato le schermate. Un cambiamento improvviso può spiazzare, quindi per ora puoi attivarlo tu."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画面を新しく作り直しました。急に変わると戸惑うかもしれないので、まずは希望する方だけオンにできるようにしています。"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skjermene har fått nytt design. En brå endring kan føles uvant, så du kan slå det på selv først."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We hebben de schermen opnieuw ontworpen. Een plotselinge verandering kan wennen zijn, dus je kunt het voorlopig zelf aanzetten."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeprojektowaliśmy ekrany. Nagła zmiana może być nieswojo, więc na razie możesz włączyć ją samodzielnie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redesenhamos as telas. Como uma mudança repentina pode causar estranheza, por enquanto você mesmo pode ativar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мы переделали экраны. Резкая перемена может сбить с толку, поэтому пока новый вид можно включить самостоятельно."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vi har gjort om skärmarna. En plötslig förändring kan kännas ovan, så tills vidare kan du slå på den själv."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เราออกแบบหน้าจอใหม่ การเปลี่ยนกะทันหันอาจทำให้ไม่คุ้น จึงให้คุณเลือกเปิดใช้เองก่อนได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekranları yeniden tasarladık. Ani bir değişiklik yabancı gelebileceği için şimdilik kendin açabilirsin."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chúng tôi đã thiết kế lại các màn hình. Thay đổi đột ngột có thể gây bỡ ngỡ, nên hiện tại bạn có thể tự bật trước."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我们重新设计了界面。突然改变可能会不习惯，所以目前可以由你自己先开启。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我們重新設計了畫面。突然改變可能會不習慣，所以目前可以由你自己先開啟。"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

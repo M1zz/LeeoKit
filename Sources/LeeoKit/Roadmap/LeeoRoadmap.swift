@@ -59,6 +59,18 @@ public struct LeeoRoadmapItem: Identifiable, Equatable, Sendable {
     var offersPreview: Bool { preview && status == .building }
 }
 
+public extension LeeoRoadmapItem {
+    /// 화면을 새로 짰을 때 쓰는 항목 — 문구는 LeeoKit 이 모든 언어로 갖고 있다.
+    /// 만들고 있는 동안에는 스위치로 먼저 켜 볼 수 있고, 모두에게 낼 때 `status` 만 `.shipped` 로 바꾼다.
+    static func newDesign(id: String = "design.new", status: Status = .building) -> LeeoRoadmapItem {
+        .init(id: id, status: status,
+              title: L("새 디자인", comment: "Roadmap item: the app's screens were redesigned"),
+              detail: L("화면을 새로 짰어요. 갑자기 바뀌면 낯설 수 있어서, 원하는 분만 먼저 켜 볼 수 있게 했어요.",
+                        comment: "Roadmap item detail: redesign is opt-in first so the change is not sudden"),
+              preview: true)
+    }
+}
+
 // MARK: - 미리 써 보기
 
 /// 만들고 있는 것을 먼저 켜 보는 스위치. 값은 기기에만 있고 기본은 꺼짐이다.
