@@ -14,6 +14,12 @@
 //                detail: NSLocalizedString("지금은 베타예요. 더 안정되게 다듬어 정식으로 열어요.", comment: "Roadmap item detail")),
 //      ]}
 //
+//  **미리 써 보기**: 큰 변화는 한 번에 모두에게 내지 않는다. 만들고 있는 항목에 `preview: true` 를 붙이면
+//  그 줄에 스위치가 생기고(기본 꺼짐), 앱은 `LeeoPreview.isOn("id")` 또는
+//  `@AppStorage(LeeoPreview.key("id"))` 로 새 화면과 지금 화면 중 하나를 고른다.
+//  모두에게 낼 때는 항목을 `.shipped` 로 옮기고 앱에서 그 갈래와 옛 화면을 지운다.
+//  시험 · 스크린샷은 실행 인자 `-leeo.preview.<id> YES` 로 켠다.
+//
 //  설정에서:
 //      NavigationLink(LeeoRoadmapText.entry) { LeeoRoadmapView<MyAppSpec>(onSuggest: { showFeedback = true }) }
 //
@@ -38,12 +44,34 @@ public struct LeeoRoadmapItem: Identifiable, Equatable, Sendable {
     /// 화면에 보이는 이름. 앱이 `NSLocalizedString` 으로 넘긴다.
     public let title: String
     public let detail: String?
+    /// 만들고 있는 동안 사용자가 스위치로 먼저 켜 볼 수 있다. `.building` 일 때만 스위치가 보인다.
+    public let preview: Bool
 
-    public init(id: String, status: Status, title: String, detail: String? = nil) {
+    public init(id: String, status: Status, title: String, detail: String? = nil, preview: Bool = false) {
         self.id = id
         self.status = status
         self.title = title
         self.detail = detail
+        self.preview = preview
+    }
+
+    /// 지금 스위치를 보여 줄 항목인가.
+    var offersPreview: Bool { preview && status == .building }
+}
+
+// MARK: - 미리 써 보기
+
+/// 만들고 있는 것을 먼저 켜 보는 스위치. 값은 기기에만 있고 기본은 꺼짐이다.
+public enum LeeoPreview {
+    /// `@AppStorage` 에 넘길 열쇠. 로드맵 항목의 `id` 를 그대로 쓴다.
+    public static func key(_ id: String) -> String { "leeo.preview." + id }
+
+    public static func isOn(_ id: String, defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: key(id))
+    }
+
+    public static func set(_ id: String, on: Bool, defaults: UserDefaults = .standard) {
+        defaults.set(on, forKey: key(id))
     }
 }
 
@@ -130,6 +158,7 @@ public struct LeeoRoadmapView<Spec: LeeoAppSpec>: View {
                     ForEach(Array(list.enumerated()), id: \.element.id) { index, item in
                         if index > 0 { Divider().padding(.leading, 16) }
                         row(item)
+                        if item.offersPreview { PreviewSwitch(id: item.id) }
                     }
                 }
                 .background(RoundedRectangle(cornerRadius: theme.radiusSm + 4, style: .continuous).fill(theme.surface))
@@ -161,5 +190,31 @@ public struct LeeoRoadmapView<Spec: LeeoAppSpec>: View {
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// 한 항목의 미리 써 보기 스위치.
+private struct PreviewSwitch: View {
+    @Environment(\.leeoStyle) private var theme
+    @AppStorage private var isOn: Bool
+
+    init(id: String) {
+        _isOn = AppStorage(wrappedValue: false, LeeoPreview.key(id))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Toggle(L("미리 써 보기", comment: "Roadmap: switch that turns on a feature still being built"), isOn: $isOn)
+                .font(.body)
+                .foregroundStyle(theme.text)
+                .tint(theme.accent)
+            Text(L("켜면 지금 바로 써 볼 수 있어요. 써 보고 의견을 보내 주세요.",
+                   comment: "Roadmap: explanation under the preview switch"))
+                .font(.footnote)
+                .foregroundStyle(theme.textMuted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 12)
     }
 }
