@@ -60,6 +60,14 @@ final class LeeoSaleTests: XCTestCase {
         XCTAssertTrue(LeeoSale.isDue(now: date(2026, 11, 30, 10), defaults: defaults, calendar: calendar))
     }
 
+    /// UI 시험 · 스크린샷 실행(`-LeeoSaleOff YES`)에서는 배너가 뜨지 않는다.
+    func testOffSwitchSilencesTheBanner() {
+        let defaults = UserDefaults(suiteName: "LeeoSaleTests.\(UUID().uuidString)")!
+        XCTAssertTrue(LeeoSale.isDue(now: date(2026, 11, 27, 9), defaults: defaults, calendar: calendar))
+        defaults.set(true, forKey: LeeoSale.offKey)
+        XCTAssertFalse(LeeoSale.isDue(now: date(2026, 11, 27, 9), defaults: defaults, calendar: calendar))
+    }
+
     func testPercentOff() {
         XCTAssertEqual(LeeoSale.percentOff(regular: 3300, offer: 660), 80)
         XCTAssertEqual(LeeoSale.percentOff(regular: Decimal(string: "0.99")!, offer: Decimal(string: "0.29")!), 70)

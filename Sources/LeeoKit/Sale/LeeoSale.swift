@@ -139,8 +139,13 @@ public enum LeeoSale {
     private static let lastShownKey = "leeo.sale.lastShown"
     private static let snoozeKey = "leeo.sale.snoozedUntil"
 
-    /// 하루에 한 번, "3일 동안 보지 않기" 를 눌렀으면 그동안 쉰다.
+    /// 하루에 한 번, "3일 동안 보지 않기" 를 눌렀으면 그동안 쉰다. `-LeeoSaleOff YES` 로 켠 실행에서는 늘 쉰다.
+    /// UI 시험 · 스크린샷 실행은 `-LeeoSaleOff YES` 로 띄운다 — 켜고 2.5초 뒤 화면을 덮는 배너가
+    /// 단추를 가려 시험이 깨지고(골드위크 "휴가 넣기"), 스토어 그림에도 찍힌다.
+    static let offKey = "LeeoSaleOff"
+
     static func isDue(now: Date, defaults: UserDefaults = .standard, calendar: Calendar = .current) -> Bool {
+        if defaults.bool(forKey: offKey) { return false }
         if let until = defaults.object(forKey: snoozeKey) as? Date, now < until { return false }
         if let last = defaults.object(forKey: lastShownKey) as? Date, calendar.isDate(last, inSameDayAs: now) { return false }
         return true
