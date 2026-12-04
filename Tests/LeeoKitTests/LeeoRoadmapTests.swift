@@ -35,4 +35,17 @@ final class LeeoRoadmapTests: XCTestCase {
     func test_같은_id_는_사전_점검이_잡는다() {
         XCTAssertTrue(LeeoPreflight.audit(RoadmapSpec.self).contains { $0.code == "roadmap.duplicateID" })
     }
+
+    func test_미리_써_보기는_만들고_있을_때만_보이고_기본은_꺼짐() {
+        XCTAssertTrue(LeeoRoadmapItem(id: "p", status: .building, title: "P", preview: true).offersPreview)
+        XCTAssertFalse(LeeoRoadmapItem(id: "p", status: .shipped("1.0"), title: "P", preview: true).offersPreview)
+        XCTAssertFalse(LeeoRoadmapItem(id: "p", status: .building, title: "P").offersPreview)
+
+        let defaults = UserDefaults(suiteName: "LeeoPreviewTests")!
+        defaults.removePersistentDomain(forName: "LeeoPreviewTests")
+        XCTAssertFalse(LeeoPreview.isOn("p", defaults: defaults))
+        LeeoPreview.set("p", on: true, defaults: defaults)
+        XCTAssertTrue(LeeoPreview.isOn("p", defaults: defaults))
+        XCTAssertEqual(LeeoPreview.key("p"), "leeo.preview.p")
+    }
 }
