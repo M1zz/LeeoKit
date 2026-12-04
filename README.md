@@ -791,6 +791,7 @@ App Store '앱 내 이벤트'(세일 카드)는 앱 안으로 들어가는 링�
 - 얼마나 자주: 하루에 한 번. [3일 동안 보지 않기] 를 누르면 사흘 쉰다.
 - LeeoStore 를 쓰지 않는 앱만 상품 ID 를 알려 준다: `LeeoSale.productIDs = StoreKitManager.allIds`
 - `.leeoPaywallLink` 없이 링크를 직접 받는 앱은 루트에 `.leeoSaleBanner { 요금제 열기 }` 한 줄.
+- UI 시험 · 스크린샷은 앱을 `-LeeoSaleOff YES` 로 띄운다(v3.63.1) — 배너가 화면을 덮어 단추를 가리고 그림에 찍힌다.
 
 ## 새 버전 안내 (LeeoUpdate, v3.50) — 무엇이 좋아졌는지 한 번, 강제하지 않고
 
