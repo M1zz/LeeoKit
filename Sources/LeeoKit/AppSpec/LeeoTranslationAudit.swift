@@ -80,8 +80,9 @@ enum LeeoTranslationAudit {
     }
 
     /// 서식 칸의 종류를 자리 순서대로. `%2$@ %1$lld` 와 `%lld %@` 는 같다.
+    /// 퍼센트 뒤에 빈칸이 오면 서식이 아니라 글이다 — "60% of the way" · "60 % des Weges" 를 칸으로 읽지 않는다.
     static func specifiers(_ text: String) -> [String] {
-        let pattern = #"%(?:(\d+)\$)?[-+ 0#']*\d*(?:\.\d+)?(hh|h|ll|l|q|z|t|j)?([@dDiuUxXoOfFeEgGcCsSp])"#
+        let pattern = #"%(?:(\d+)\$)?[-+0#']*\d*(?:\.\d+)?(hh|h|ll|l|q|z|t|j)?([@dDiuUxXoOfFeEgGcCsSp])"#
         guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
         let cleaned = text.replacingOccurrences(of: "%%", with: "")
         let range = NSRange(cleaned.startIndex..., in: cleaned)

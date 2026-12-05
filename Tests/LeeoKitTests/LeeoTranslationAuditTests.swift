@@ -77,5 +77,9 @@ final class LeeoTranslationAuditTests: XCTestCase {
         XCTAssertEqual(LeeoTranslationAudit.specifiers("%2$@ — %1$ld%%"), ["int", "@"])
         XCTAssertEqual(LeeoTranslationAudit.specifiers("%lld · %@ · %.1f"), ["int", "@", "float"])
         XCTAssertEqual(LeeoTranslationAudit.specifiers("100%"), [])
+        // 글 속 퍼센트 — 뒤에 빈칸이 오면 칸이 아니다 (달빛 "60% of the way" 가 오류로 잡혔다)
+        XCTAssertEqual(LeeoTranslationAudit.specifiers("about 60% of the way out"), [])
+        XCTAssertEqual(LeeoTranslationAudit.specifiers("etwa 60 % des Weges"), [])
+        XCTAssertEqual(LeeoTranslationAudit.specifiers("%lld% of %@"), ["int", "@"])
     }
 }
