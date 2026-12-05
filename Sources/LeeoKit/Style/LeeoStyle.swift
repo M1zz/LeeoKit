@@ -99,3 +99,19 @@ public extension Color {
         #endif
     }
 }
+
+// MARK: - 화면 바탕 (visionOS 에서는 칠하지 않는다)
+
+public extension View {
+    /// 화면(창) 바탕을 칠한다. **Vision Pro 에서는 칠하지 않는다** — 창이 유리라, 색을 깔면
+    /// 그 유리가 불투명한 검은 판이 된다(2026-12 이어생각 · 인생맛집에서 실제로 나간 일).
+    /// 목록이면 `scrollContentBackground(.hidden)` 도 함께 한다. 카드 · 칸 같은 안쪽 면에는 쓰지 않는다.
+    @ViewBuilder
+    func leeoPageBackground(_ color: Color) -> some View {
+        #if os(visionOS)
+        self
+        #else
+        scrollContentBackground(.hidden).background(color)
+        #endif
+    }
+}

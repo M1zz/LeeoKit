@@ -160,6 +160,10 @@ public enum LeeoPreflight {
 
         issues += shortcutIssues(in: .main)
 
+        // MARK: 번역 — 빈칸(기준 언어가 섞여 나옴) · 서식 칸 어긋남
+
+        issues += LeeoTranslationAudit.issues(in: .main)
+
         // MARK: 게이트 — 팔 물건은 있는데 살 이유가 없는 상태
 
         if money.hasFreeTier, money.requiresPaywall, !money.gate.hasAnyGate {

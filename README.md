@@ -248,6 +248,10 @@ func testSpecIsSound() {
 `monetization`과 직접 선언한 `paywall`의 모순 · https 아닌 정책 URL · 계정을 만드는데
 삭제 경로 없음 · CloudKit 컨테이너 접두어 오류 · 분석 싱크 없음 · 부트스트랩 미호출.
 
+번역도 본다(v3.66) — 앱 번들에서 서식 칸(`%lld` · `%@`)의 수나 종류가 기준 언어와 다른 줄(`translation.format`, 오류 —
+"96 of 5" 처럼 숫자가 엉뚱한 자리에 들어가거나 앱이 죽는다)과, 번역이 빠져 기준 언어로 나오는 줄(`translation.gaps`, 경고)을
+언어별로 센다. 번역 원본 언어(한국어 키로 쓴 앱이면 한국어)와 기준 언어의 지역판(en-GB)은 빈칸으로 보지 않는다.
+
 ## 완성도 매니페스트 (LeeoManifest)
 
 포트폴리오 완성도 체크리스트 52항목을 코드 선언으로 옮긴 것.
@@ -767,6 +771,9 @@ swift test
 ## 플랫폼
 
 iOS 17+ · macOS 14+ · Mac Catalyst 17+
+
+**visionOS 창 바탕은 칠하지 않는다.** 화면 바탕은 `.leeoPageBackground(Color.paper)` 로 — Vision Pro 에서는 아무것도 하지 않는다.
+`.background(Color…)` 를 창 맨 바깥에 바로 쓰면 유리 창이 불투명한 검은 판이 된다.
 
 ## 요금제 링크 (LeeoPaywallLink, v3.47) — App Store 이벤트에서 바로 요금제로
 
