@@ -74,7 +74,7 @@ final class LeeoShortcutsTests: XCTestCase {
         // 번역 표가 위젯에만 묶여 앱에는 단축어 이름이 없는 경우 — 모든 언어가 빠진다.
         let bundle = try makeApp(shortcuts: true, strings: ["en": [:], "ko": [:], "ja": [:]])
         XCTAssertEqual(LeeoShortcuts.untranslatedTitles(in: bundle), ["Remaining Leave": ["en", "ja", "ko"]])
-        XCTAssertEqual(LeeoPreflight.shortcutIssues(in: bundle).map(\.code), ["shortcuts.untranslated"])
+        XCTAssertEqual(LeeoPreflight.shortcutIssues(in: bundle).errors.map(\.code), ["shortcuts.untranslated"])
     }
 
     func test_기준_언어_하나만_빠진_건_통과한다() throws {
@@ -82,7 +82,7 @@ final class LeeoShortcutsTests: XCTestCase {
         let bundle = try makeApp(shortcuts: true, strings: [
             "en": [:], "ko": ["Remaining Leave": "남은 연차"], "ja": ["Remaining Leave": "残りの有給"]
         ])
-        XCTAssertTrue(LeeoPreflight.shortcutIssues(in: bundle).isEmpty)
+        XCTAssertTrue(LeeoPreflight.shortcutIssues(in: bundle).errors.isEmpty)
     }
 
     func test_Info_plist_언어_목록과_lproj_가_겹쳐도_멈추지_않는다() throws {

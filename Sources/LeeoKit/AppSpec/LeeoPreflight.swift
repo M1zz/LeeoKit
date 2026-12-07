@@ -252,14 +252,69 @@ public enum LeeoPreflight {
                 "Siri · 단축어에 나올 App Shortcuts 가 없습니다. AppShortcutsProvider 를 하나 만드세요 — "
                 + "설정의 'Siri와 단축어' 줄은 LeeoSupportSection 이 저절로 답니다.")]
         }
-        return LeeoShortcuts.untranslatedTitles(in: bundle, shortcuts: shortcuts)
+        let untranslated: [LeeoPreflightIssue] = LeeoShortcuts.untranslatedTitles(in: bundle, shortcuts: shortcuts)
             .sorted { $0.key < $1.key }
             .map { key, languages in
                 .init(.error, "shortcuts.untranslated",
                       "단축어 이름 '\(key)' 이 \(languages.joined(separator: ", ")) 로 번역돼 앱에 묶이지 않았습니다 — "
                       + "단축어 앱에 키가 그대로 나옵니다. 번역 파일(Localizable.xcstrings)이 앱 타겟에 들어 있는지 보세요.")
             }
+        return untranslated + intentGapIssues(metadata: LeeoShortcuts.metadata(in: bundle) ?? [:])
         #endif
+    }
+
+    /// Siri · 단축어로 할 수 있는 일의 빈틈 — 경고만 한다(배포를 막지 않는다).
+    /// 빌드 결과(`extract.actionsdata`)에 적힌 것만 본다. 판단할 칸이 없는 인텐트가 하나라도 있으면 그 점검은 건너뛴다.
+    static func intentGapIssues(metadata root: [String: Any]) -> [LeeoPreflightIssue] {
+        let auto = root["autoShortcuts"] as? [[String: Any]] ?? []
+        let actions = root["actions"] as? [String: [String: Any]] ?? [:]
+        guard !auto.isEmpty else { return [] }
+        var issues: [LeeoPreflightIssue] = []
+
+        // 앱을 여는 인텐트: openAppWhenRun 이 참이거나 OpenIntent(시스템 프로토콜 OpenEntity).
+        func opensApp(_ action: [String: Any]) -> Bool? {
+            if let protocols = action["systemProtocols"] as? [String],
+               protocols.contains(where: { $0.hasSuffix(".OpenEntity") }) { return true }
+            return action["openAppWhenRun"] as? Bool
+        }
+        let shortcutActions = auto.map { ($0["actionIdentifier"] as? String).flatMap { actions[$0] } }
+        if shortcutActions.allSatisfy({ $0.flatMap(opensApp) == true }) {
+            issues.append(.init(.warning, "intents.openOnly",
+                "단축어가 모두 앱을 열기만 합니다 — Siri 에게 말해도 앱 밖에서 끝나는 일이 없습니다. "
+                + "앱을 열지 않고 답하거나 기록하는 인텐트를 하나 더하세요."))
+        }
+
+        // 말 속 고를 칸: `${applicationName}` 말고 `${매개변수}` 가 든 문장.
+        let phrases = auto.flatMap { ($0["phraseTemplates"] as? [[String: Any]] ?? []).compactMap { $0["key"] as? String } }
+        if !phrases.isEmpty, !phrases.contains(where: hasParameterPlaceholder) {
+            issues.append(.init(.warning, "intents.noParameterPhrase",
+                "단축어 문장에 고를 칸(${매개변수})이 없습니다 — \"OO 열어 줘\" 처럼 한 번에 말할 수 없습니다. "
+                + "AppEnum · AppEntity 매개변수를 문장에 넣어 보세요."))
+        }
+
+        // 값 돌려주기: outputType 이 있으면 ReturnsValue — 다음 단축어 동작으로 이어 쓸 수 있다.
+        // 돌려주지 않으면 빌드가 outputType 칸을 아예 빼므로, 결과 칸(outputFlags)이 적힌 인텐트만 판단한다.
+        let outputs: [Bool?] = actions.values.map { action in
+            guard action["outputFlags"] != nil else { return nil }
+            return action["outputType"].map { !($0 is NSNull) } ?? false
+        }
+        if !outputs.isEmpty, outputs.allSatisfy({ $0 == false }) {
+            issues.append(.init(.warning, "intents.noReturnValue",
+                "값을 돌려주는 인텐트가 없습니다 — 단축어 앱에서 결과를 다음 동작으로 이어 쓸 수 없습니다. "
+                + "결과를 ReturnsValue 로도 돌려주세요."))
+        }
+        return issues
+    }
+
+    /// `${applicationName}` 이 아닌 `${…}` 자리가 있는지.
+    static func hasParameterPlaceholder(_ phrase: String) -> Bool {
+        var rest = phrase[...]
+        while let open = rest.range(of: "${") {
+            guard let close = rest[open.upperBound...].firstIndex(of: "}") else { return false }
+            if rest[open.upperBound..<close] != "applicationName" { return true }
+            rest = rest[rest.index(after: close)...]
+        }
+        return false
     }
 
     /// 런타임 사용량까지 함께 본다 — 계약은 맞는데 **실제로 호출하지 않은** 경우를 잡는다.

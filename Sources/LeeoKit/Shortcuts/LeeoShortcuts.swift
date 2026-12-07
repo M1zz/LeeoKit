@@ -11,6 +11,7 @@
 //  - 사전 점검: 단축어가 없거나, 단축어 이름의 번역이 앱에 묶이지 않았으면 `LeeoPreflight` 가 오류로 잡는다.
 //    (단축어 이름은 앱 번들의 `Localizable` 표에서 찾는다. 그 표가 위젯에만 묶여 있으면
 //     단축어 앱에 키 — 보통 영어 — 가 그대로 나온다.)
+//    단축어가 모두 앱을 열기만 하거나, 말에 고를 칸이 없거나, 값을 돌려주는 인텐트가 없으면 경고한다.
 //
 
 import SwiftUI
@@ -34,12 +35,7 @@ public enum LeeoShortcuts {
 
     /// 앱에 묶인 단축어. 빌드 결과(`Metadata.appintents`)가 없거나 비었으면 빈 배열.
     public static func load(from bundle: Bundle = .main) -> [LeeoAppShortcut] {
-        guard let url = bundle.url(forResource: "Metadata", withExtension: "appintents")?
-                .appendingPathComponent("extract.actionsdata"),
-              let data = try? Data(contentsOf: url),
-              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let list = root["autoShortcuts"] as? [[String: Any]]
-        else { return [] }
+        guard let list = metadata(in: bundle)?["autoShortcuts"] as? [[String: Any]] else { return [] }
 
         func key(_ any: Any?) -> String? { (any as? [String: Any])?["key"] as? String }
         return list.compactMap { item in
@@ -48,6 +44,15 @@ public enum LeeoShortcuts {
             return LeeoAppShortcut(id: id, titleKey: title, phraseKeys: phrases,
                                    systemImageName: item["systemImageName"] as? String)
         }
+    }
+
+    /// 빌드가 앱에 묶은 인텐트 메타데이터 원문(`Metadata.appintents/extract.actionsdata`). 없으면 nil.
+    static func metadata(in bundle: Bundle) -> [String: Any]? {
+        guard let url = bundle.url(forResource: "Metadata", withExtension: "appintents")?
+                .appendingPathComponent("extract.actionsdata"),
+              let data = try? Data(contentsOf: url)
+        else { return nil }
+        return try? JSONSerialization.jsonObject(with: data) as? [String: Any]
     }
 
     /// 앱 실행 중 한 번만 읽는다.

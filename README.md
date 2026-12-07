@@ -694,6 +694,11 @@ VoiceOver · 음성 명령 · 다이내믹 타입 · 다크 모드 · 색 없이
 - `shortcuts.untranslated` — 단축어 이름(`shortTitle`)의 번역이 앱에 묶이지 않았다. 단축어 앱에 키(보통 영어)가 그대로 나온다.
   가장 흔한 원인: `Localizable.xcstrings` 가 위젯 타겟에만 들어 있고 앱 타겟에는 빠졌다.
 
+Siri 로 할 수 있는 일의 빈틈은 **경고**로만 알린다(배포를 막지 않는다). 같은 `Metadata.appintents` 를 읽는다:
+- `intents.openOnly` — 단축어가 모두 앱을 열기만 한다(`openAppWhenRun` 또는 `OpenIntent`). 앱 밖에서 끝나는 일이 없다.
+- `intents.noParameterPhrase` — 단축어 문장에 `${applicationName}` 말고 고를 칸(`${매개변수}`)이 하나도 없다.
+- `intents.noReturnValue` — 값을 돌려주는(`ReturnsValue`) 인텐트가 없어 단축어 앱에서 결과를 이어 쓸 수 없다.
+
 Siri 에게 할 말은 `AppShortcuts.xcstrings`(앱 타겟), 단축어 · 인텐트 이름과 Siri 의 대답은 `Localizable.xcstrings`(앱 타겟)에
 앱의 모든 언어로 둔다.
 
