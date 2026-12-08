@@ -35,6 +35,28 @@ final class LeeoCrashLoopGuardTests: XCTestCase {
 
     // MARK: - 순수 규칙
 
+    func testPolicyDoesNotCountMarkerLeftByAnotherBuild() {
+        // 빌드 12 가 켜진 채 업데이트(빌드 13)로 끝났다 — 죽은 것이 아니다.
+        let left = LeeoCrashLoopState(inFlightSession: "A", inFlightBuild: "12")
+        let updated = LeeoCrashLoopPolicy.begin(left, session: "B", build: "13", threshold: 1)
+        XCTAssertEqual(updated.state.unreportedIncomplete, 0)
+        XCTAssertFalse(updated.safeMode)
+        XCTAssertEqual(updated.state.inFlightBuild, "13")
+        // 같은 빌드에서 남은 표식은 여전히 센다.
+        let crashed = LeeoCrashLoopPolicy.begin(updated.state, session: "C", build: "13", threshold: 1)
+        XCTAssertEqual(crashed.state.unreportedIncomplete, 1)
+        XCTAssertTrue(crashed.safeMode)
+    }
+
+    func testGuardIgnoresReinstallBetweenProcesses() {
+        _ = LeeoCrashLoopGuard(name: "keyboard", defaults: defaults, threshold: 1, survivalDelay: 0,
+                               session: "A", build: "7").beginLaunch()
+        let next = LeeoCrashLoopGuard(name: "keyboard", defaults: defaults, threshold: 1, survivalDelay: 0,
+                                      session: "B", build: "8")
+        XCTAssertFalse(next.beginLaunch())
+        XCTAssertEqual(next.unreportedIncompleteLaunches, 0)
+    }
+
     func testPolicyCountsOnlyAnotherSessionsMarker() {
         var s = LeeoCrashLoopState()
         var r = LeeoCrashLoopPolicy.begin(s, session: "A", threshold: 2)

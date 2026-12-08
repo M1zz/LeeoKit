@@ -85,11 +85,16 @@ public struct LeeoCrashLoopState: Equatable, Sendable {
     public var consecutiveIncomplete: Int
     /// 아직 허브로 보내지 않은 "끝나지 못한 실행" 수. 성공해도 줄지 않는다(보낼 때만 준다).
     public var unreportedIncomplete: Int
+    /// 표식을 남긴 실행의 빌드 번호. 다음 시작의 빌드와 다르면 그 실행은 죽은 게 아니라
+    /// 업데이트 · 재설치(Xcode · devicectl 포함)로 내려간 것이라 세지 않는다.
+    public var inFlightBuild: String?
 
-    public init(inFlightSession: String? = nil, consecutiveIncomplete: Int = 0, unreportedIncomplete: Int = 0) {
+    public init(inFlightSession: String? = nil, consecutiveIncomplete: Int = 0, unreportedIncomplete: Int = 0,
+                inFlightBuild: String? = nil) {
         self.inFlightSession = inFlightSession
         self.consecutiveIncomplete = consecutiveIncomplete
         self.unreportedIncomplete = unreportedIncomplete
+        self.inFlightBuild = inFlightBuild
     }
 }
 
@@ -100,14 +105,19 @@ public enum LeeoCrashLoopPolicy {
     ///
     /// 같은 세션이 다시 부르면(키보드는 한 프로세스 안에서 뷰 컨트롤러를 여러 번 만든다)
     /// 직전 실행이 죽은 게 아니므로 세지 않는다. 그 경우도 문턱은 다시 판정한다.
-    public static func begin(_ state: LeeoCrashLoopState, session: String,
+    ///
+    /// `build` 를 주면, 남은 표식이 다른 빌드의 것일 때 세지 않는다 — 업데이트 · 재설치는
+    /// 켜져 있던 프로세스를 끝내지만 앱이 죽은 것은 아니다.
+    public static func begin(_ state: LeeoCrashLoopState, session: String, build: String? = nil,
                              threshold: Int) -> (state: LeeoCrashLoopState, safeMode: Bool) {
         var next = state
-        if let prior = state.inFlightSession, prior != session {
+        let replaced = build != nil && state.inFlightBuild != nil && state.inFlightBuild != build
+        if let prior = state.inFlightSession, prior != session, !replaced {
             next.consecutiveIncomplete += 1
             next.unreportedIncomplete += 1
         }
         next.inFlightSession = session
+        next.inFlightBuild = build
         return (next, next.consecutiveIncomplete >= max(1, threshold))
     }
 
@@ -119,6 +129,7 @@ public enum LeeoCrashLoopPolicy {
         var next = state
         if state.inFlightSession == nil || state.inFlightSession == session {
             next.inFlightSession = nil
+            next.inFlightBuild = nil
         }
         next.consecutiveIncomplete = 0
         return next
@@ -130,7 +141,7 @@ extension LeeoCrashLoopPolicy {
     /// 직전에 죽은 기록은 사실이고, 이번 실행이 끝까지 간 것도 아니다.
     static func withdraw(_ state: LeeoCrashLoopState, session: String) -> LeeoCrashLoopState {
         var next = state
-        if state.inFlightSession == session { next.inFlightSession = nil }
+        if state.inFlightSession == session { next.inFlightSession = nil; next.inFlightBuild = nil }
         return next
     }
 }
@@ -158,6 +169,8 @@ public final class LeeoCrashLoopGuard: @unchecked Sendable {
 
     private let defaults: UserDefaults
     private let session: String
+    /// 이 실행의 빌드 번호(CFBundleVersion). 익스텐션과 본 앱은 같이 오른다.
+    private let build: String?
     /// iOS 가 미리 띄운 실행인가. 그렇다면 표식은 실제로 켜질 때 남긴다.
     private let isPrewarm: Bool
     private let lock = NSLock()
@@ -174,17 +187,19 @@ public final class LeeoCrashLoopGuard: @unchecked Sendable {
         self.threshold = threshold
         self.survivalDelay = survivalDelay
         self.session = Self.processSession
+        self.build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
         self.isPrewarm = ProcessInfo.processInfo.environment["ActivePrewarm"] == "1"
     }
 
     /// 테스트용. 서로 다른 프로세스를 세션 값으로 흉내 낸다.
     init(name: String, defaults: UserDefaults, threshold: Int, survivalDelay: TimeInterval,
-         session: String, isPrewarm: Bool = false) {
+         session: String, build: String? = nil, isPrewarm: Bool = false) {
         self.name = name
         self.defaults = defaults
         self.threshold = threshold
         self.survivalDelay = survivalDelay
         self.session = session
+        self.build = build
         self.isPrewarm = isPrewarm
     }
 
@@ -219,7 +234,7 @@ public final class LeeoCrashLoopGuard: @unchecked Sendable {
         if isPrewarm {
             // 판정은 지금 한다(화면을 고르는 데 필요하다). 표식은 실제로 켜질 때.
             lock.lock()
-            safeMode = LeeoCrashLoopPolicy.begin(load(), session: session, threshold: threshold).safeMode
+            safeMode = LeeoCrashLoopPolicy.begin(load(), session: session, build: build, threshold: threshold).safeMode
             lock.unlock()
         } else {
             commitLaunch()
@@ -232,7 +247,7 @@ public final class LeeoCrashLoopGuard: @unchecked Sendable {
     /// 실제로 켜졌다. 표식을 남기고, 직전 실행의 표식이 남아 있었으면 센다.
     func commitLaunch() {
         lock.lock(); defer { lock.unlock() }
-        let result = LeeoCrashLoopPolicy.begin(load(), session: session, threshold: threshold)
+        let result = LeeoCrashLoopPolicy.begin(load(), session: session, build: build, threshold: threshold)
         store(result.state)
         safeMode = result.safeMode
         if result.state.consecutiveIncomplete > 0 {
@@ -366,12 +381,14 @@ public final class LeeoCrashLoopGuard: @unchecked Sendable {
     private var sessionKey: String { "leeo.crashloop.\(name).session" }
     private var consecutiveKey: String { "leeo.crashloop.\(name).consecutive" }
     private var unreportedKey: String { "leeo.crashloop.\(name).unreported" }
+    private var buildKey: String { "leeo.crashloop.\(name).build" }
 
     private func load() -> LeeoCrashLoopState {
         LeeoCrashLoopState(
             inFlightSession: defaults.string(forKey: sessionKey),
             consecutiveIncomplete: defaults.integer(forKey: consecutiveKey),
-            unreportedIncomplete: defaults.integer(forKey: unreportedKey))
+            unreportedIncomplete: defaults.integer(forKey: unreportedKey),
+            inFlightBuild: defaults.string(forKey: buildKey))
     }
 
     private func store(_ state: LeeoCrashLoopState) {
@@ -380,6 +397,7 @@ public final class LeeoCrashLoopGuard: @unchecked Sendable {
         } else {
             defaults.removeObject(forKey: sessionKey)
         }
+        defaults.set(state.inFlightBuild, forKey: buildKey)
         defaults.set(state.consecutiveIncomplete, forKey: consecutiveKey)
         defaults.set(state.unreportedIncomplete, forKey: unreportedKey)
         // ⚠️ 디스크까지 밀어 넣는다. 바로 다음 줄에서 죽을 수도 있는 값이라, 시스템이
