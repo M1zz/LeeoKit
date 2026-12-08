@@ -65,6 +65,19 @@ final class LeeoShortcutsTests: XCTestCase {
         XCTAssertEqual(LeeoShortcuts.phrase(list[0], appName: "Goldweek", in: bundle), "Goldweek en")
     }
 
+    func test_고를_칸이_있는_문장보다_칸_없는_문장을_보인다() {
+        let shortcut = LeeoAppShortcut(id: "WhereIntent", titleKey: "Where",
+                                       phraseKeys: ["${applicationName} where is ${member}", "${applicationName} where are they"],
+                                       systemImageName: nil)
+        XCTAssertEqual(LeeoShortcuts.phrase(shortcut, appName: "Compass", in: Bundle(for: Self.self)), "Compass where are they")
+    }
+
+    func test_모든_문장에_칸이_있으면_칸을_말줄임표로_보인다() {
+        let shortcut = LeeoAppShortcut(id: "OpenIntent", titleKey: "Open",
+                                       phraseKeys: ["${applicationName} show ${target}"], systemImageName: nil)
+        XCTAssertEqual(LeeoShortcuts.phrase(shortcut, appName: "Compass", in: Bundle(for: Self.self)), "Compass show …")
+    }
+
     func test_단축어가_없으면_사전_점검이_잡는다() throws {
         let bundle = try makeApp(shortcuts: false, strings: [:])
         XCTAssertEqual(LeeoPreflight.shortcutIssues(in: bundle).map(\.code), ["shortcuts.missing"])

@@ -63,11 +63,17 @@ public enum LeeoShortcuts {
         bundle.localizedString(forKey: shortcut.titleKey, value: shortcut.titleKey, table: nil)
     }
 
-    /// 지금 언어로 Siri 에게 할 첫 문장. 앱 이름을 채워 넣는다.
+    /// 지금 언어로 Siri 에게 할 문장 하나. 앱 이름을 채워 넣는다.
+    ///
+    /// `${member}` 같은 고를 칸은 Siri 가 듣고 채우는 자리라 글로는 보여 줄 것이 없다. 그래서 칸 없이
+    /// 끝까지 말이 되는 문장을 먼저 고르고, 모든 문장에 칸이 있으면 첫 문장의 칸을 "…" 로 보인다.
     public static func phrase(_ shortcut: LeeoAppShortcut, appName: String, in bundle: Bundle = .main) -> String? {
-        guard let key = shortcut.phraseKeys.first else { return nil }
-        return bundle.localizedString(forKey: key, value: key, table: "AppShortcuts")
-            .replacingOccurrences(of: "${applicationName}", with: appName)
+        let lines = shortcut.phraseKeys.map { key in
+            bundle.localizedString(forKey: key, value: key, table: "AppShortcuts")
+                .replacingOccurrences(of: "${applicationName}", with: appName)
+        }
+        if let whole = lines.first(where: { !$0.contains("${") }) { return whole }
+        return lines.first?.replacingOccurrences(of: #"\$\{[^}]*\}"#, with: "…", options: .regularExpression)
     }
 
     /// 단축어 이름의 번역이 빠진 언어. 키마다 `[언어]`.
