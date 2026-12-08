@@ -127,6 +127,8 @@ struct LeeoCelebrationHost: ViewModifier {
             .leeoUpdateBanner()
             // 무언가를 해낸 직후, 2주에 한 번 — 함께 쓰기 좋은 내 앱 하나 (LeeoCrossPromo).
             .modifier(LeeoCrossPromoHost())
+            // 두 번째 실행부터, 본 적 없는 단축어가 있으면 Siri 에게 할 말을 아래쪽 카드로 한 번 (LeeoSiriIntro).
+            .leeoSiriIntro(appName: appName)
     }
 }
 
