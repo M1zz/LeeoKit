@@ -818,6 +818,20 @@ App Store '앱 내 이벤트'(세일 카드)는 앱 안으로 들어가는 링�
 - 글은 iTunes 조회(`lookup?bundleId=`)의 `releaseNotes` — 배포 때 `RELEASE_NOTES.md` 에서 올라간 그 글이다.
 - 다른 자리에 붙이려면 `.leeoUpdateBanner()`.
 
+## 큰 글씨 따라가기 (leeoFont, v3.69) — 고정 크기 글자도 설정을 따라
+
+`.font(.system(size: 17))` 는 설정 ▸ 손쉬운 사용 ▸ 더 큰 텍스트를 따라가지 않는다. 디자인이 정한 크기는 지키면서 따라가게:
+
+```swift
+Text("오늘").leeoFont(size: 17, weight: .semibold)            // 기본 크기에서는 지금과 같다
+Text("12,000원").leeoFont(size: 28, weight: .bold, design: .rounded)
+Text("메모").leeoFont(size: 15, relativeTo: .body)             // 커지는 정도를 직접 정할 때
+```
+
+- 크기에 가장 가까운 글꼴 스타일(17 → body, 34 → largeTitle …)만큼 함께 커진다(`@ScaledMetric`).
+- 장식용 큰 숫자 · 아이콘처럼 커지면 화면이 깨지는 것은 고정 크기로 둔다.
+- 숙성도 점검의 "큰 글씨 따라가기" 칸은 앱 코드의 `@ScaledMetric` · `relativeTo:` · `.dynamicTypeSize` 를 본다 — 이 도우미를 쓰면 앱 코드에 `relativeTo:` 가 없어도 동작은 같다.
+
 ## 앱 안에서 언어 고르기 (LeeoLanguageLink, v3.52)
 
 기기는 영어인데 이 앱만 한국어로 쓰고 싶은 사람을 위한 설정 한 줄. 앱 언어가 둘 이상일 때만 그린다.
