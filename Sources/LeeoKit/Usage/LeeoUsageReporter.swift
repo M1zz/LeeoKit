@@ -50,6 +50,9 @@ public final class LeeoUsageReporter: @unchecked Sendable {
 
     /// 허브가 "그날 앱을 열었다"로 읽는 이벤트 이름. 모든 앱이 같은 말을 써야 허브가 알아본다.
     public static let appOpenEvent = "app_open"
+    /// 핵심 행동 이벤트의 머리 — `core_action:<행동>`. 허브는 이것으로 "첫날 핵심 기능을 써 봤나" 를 센다.
+    /// 앱은 `LeeoAnalyticsCenter.track(.coreAction("capture"))` 로 보낸다. 하루 한 번만 나간다.
+    public static let coreActionPrefix = "core_action:"
 
     /// - Parameter sendsDailyAppOpen: `app_open` 자동 전송 여부. 기본 켬.
     public init(config: LeeoFeedbackConfig, appName: String,
@@ -89,6 +92,11 @@ public final class LeeoUsageReporter: @unchecked Sendable {
     /// 마지막으로 `app_open` 을 보낸(보내려고 잡은) 시각. 컨테이너·앱마다 따로 둔다.
     var lastAppOpenKey: String {
         "leeo.usage.lastAppOpenAt.\(config.containerIdentifier).\(config.appIdentifier ?? "-")"
+    }
+
+    /// 핵심 행동 하나(`core_action:capture`)를 마지막으로 보낸 시각. 행동마다 따로 둔다.
+    func lastCoreActionKey(_ name: String) -> String {
+        "leeo.usage.lastCoreActionAt.\(config.containerIdentifier).\(config.appIdentifier ?? "-").\(name)"
     }
 
     // MARK: - 환경값
@@ -229,6 +237,10 @@ public final class LeeoUsageReporter: @unchecked Sendable {
         if name == Self.appOpenEvent {
             return await logDailyAppOpen(occurredAt: occurredAt, now: Date())
         }
+        // 핵심 행동은 "그날 했나" 만 허브가 센다 — 찍을 때마다 레코드를 쓰지 않고 하루 한 번.
+        if name.hasPrefix(Self.coreActionPrefix) {
+            return await logDaily(name, key: lastCoreActionKey(name), occurredAt: occurredAt, now: Date())
+        }
         return await send(name, occurredAt: occurredAt)
     }
 
@@ -282,23 +294,32 @@ public final class LeeoUsageReporter: @unchecked Sendable {
     /// 거의 동시에 들어온다. 보낸 뒤에 찍으면 셋 다 관문을 통과해 같은 날 세 건이 된다.
     /// 대신 전송이 실패하면 `releaseDailyAppOpen` 으로 되돌려 다음 활성화에 다시 시도한다.
     func claimDailyAppOpen(now: Date, calendar: Calendar = .current) -> (claimed: Bool, previous: Date?) {
+        claimDaily(key: lastAppOpenKey, now: now, calendar: calendar)
+    }
+
+    func releaseDailyAppOpen(claimedAt now: Date, previous: Date?) {
+        releaseDaily(key: lastAppOpenKey, claimedAt: now, previous: previous)
+    }
+
+    /// 도장 하나(`key`)로 오늘 몫을 잡는다. `app_open` 과 핵심 행동이 같은 규칙을 쓴다.
+    func claimDaily(key: String, now: Date, calendar: Calendar = .current) -> (claimed: Bool, previous: Date?) {
         Self.appOpenLock.lock(); defer { Self.appOpenLock.unlock() }
-        let last = defaults.object(forKey: lastAppOpenKey) as? Date
+        let last = defaults.object(forKey: key) as? Date
         guard Self.shouldSendDailyAppOpen(lastSent: last, now: now, calendar: calendar) else {
             return (false, last)
         }
-        defaults.set(now, forKey: lastAppOpenKey)
+        defaults.set(now, forKey: key)
         return (true, last)
     }
 
     /// 잡아 둔 오늘 몫을 되돌린다. 그 사이 다른 호출이 새 도장을 찍었으면 건드리지 않는다.
-    func releaseDailyAppOpen(claimedAt now: Date, previous: Date?) {
+    func releaseDaily(key: String, claimedAt now: Date, previous: Date?) {
         Self.appOpenLock.lock(); defer { Self.appOpenLock.unlock() }
-        guard (defaults.object(forKey: lastAppOpenKey) as? Date) == now else { return }
+        guard (defaults.object(forKey: key) as? Date) == now else { return }
         if let previous {
-            defaults.set(previous, forKey: lastAppOpenKey)
+            defaults.set(previous, forKey: key)
         } else {
-            defaults.removeObject(forKey: lastAppOpenKey)
+            defaults.removeObject(forKey: key)
         }
     }
 
@@ -322,11 +343,16 @@ public final class LeeoUsageReporter: @unchecked Sendable {
     /// 관문은 언제나 **지금**의 날짜로 판정한다. 지난 날짜의 `occurredAt` 으로 `app_open` 을
     /// 보내는 소급은 그대로 기록되지만 오늘 몫으로 친다(그런 호출을 하는 앱은 아직 없다).
     private func logDailyAppOpen(occurredAt: Date?, now: Date) async -> Bool {
-        let claim = claimDailyAppOpen(now: now)
+        await logDaily(Self.appOpenEvent, key: lastAppOpenKey, occurredAt: occurredAt, now: now)
+    }
+
+    /// 오늘 아직 안 보냈으면 보낸다. 보내기 전에 도장을 잡고, 못 보냈으면 되돌린다.
+    private func logDaily(_ name: String, key: String, occurredAt: Date?, now: Date) async -> Bool {
+        let claim = claimDaily(key: key, now: now)
         guard claim.claimed else { return true }
-        let sent = await send(Self.appOpenEvent, occurredAt: occurredAt)
+        let sent = await send(name, occurredAt: occurredAt)
         if !sent {
-            releaseDailyAppOpen(claimedAt: now, previous: claim.previous)
+            releaseDaily(key: key, claimedAt: now, previous: claim.previous)
         }
         return sent
     }

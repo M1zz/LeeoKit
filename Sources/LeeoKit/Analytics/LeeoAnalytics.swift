@@ -146,6 +146,22 @@ public struct LeeoUsageAnalytics: LeeoAnalytics {
     }
 }
 
+// MARK: - 핵심 행동
+
+public extension LeeoEvent {
+    /// 이 앱이 해 주는 일을 사용자가 실제로 한 순간 — 장표스냅의 촬영, 인생맛집의 식당 저장.
+    ///
+    /// 허브는 이것으로 "새로 온 사람이 첫날 핵심 기능까지 갔나" 를 센다. 화면을 연 것 · 결제 화면 ·
+    /// 온보딩을 본 것은 핵심 행동이 아니다. 앱마다 하나나 둘, 그 앱을 깐 이유가 되는 행동에만 단다.
+    /// 같은 행동은 하루 한 번만 나가니(`LeeoUsageReporter.coreActionPrefix`) 자주 불러도 된다.
+    ///
+    /// 열거형에 새 경우를 더하지 않고 `.custom` 으로 만든다 — `LeeoEvent` 를 빠짐없이 switch 하는
+    /// 앱(욕망의 무지개 `UsageAnalytics`)이 LeeoKit 을 올리다 깨지지 않게.
+    static func coreAction(_ action: String) -> LeeoEvent {
+        .custom(name: LeeoUsageReporter.coreActionPrefix + action, parameters: ["action": action])
+    }
+}
+
 // MARK: - 전역 접근점
 
 /// LeeoKit 내부 컴포넌트가 이벤트를 발화할 때 쓰는 창구.
