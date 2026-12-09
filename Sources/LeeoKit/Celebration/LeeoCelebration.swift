@@ -123,6 +123,8 @@ struct LeeoCelebrationHost: ViewModifier {
                 }
             }
             .animation(.easeInOut(duration: 0.25), value: center.current)
+            // 개발자가 피드백 허브에서 쓴 공지가 있으면 가운데 카드로 한 번 (LeeoNotice).
+            .modifier(LeeoNoticeHost())
             // 새 버전이 나왔으면 무엇이 좋아졌는지 아래쪽 카드로 한 번 (LeeoUpdate).
             .leeoUpdateBanner()
             // 무언가를 해낸 직후, 2주에 한 번 — 함께 쓰기 좋은 내 앱 하나 (LeeoCrossPromo).

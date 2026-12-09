@@ -24,7 +24,8 @@
 //    4. 사용현황 스냅샷  → CloudKit (분석 싱크가 꽂혀 있을 때만)
 //       + 하루 한 번 app_open (앱이 앞으로 올 때, 같은 조건)
 //    5. 원격 플래그 갱신 → 캐시 (읽기는 언제나 네트워크 없이)
-//    6. 프리플라이트 감사 → DEBUG 콘솔에만
+//    6. 개발자 공지      → 컨테이너만 알려 둔다 (카드는 `.leeoCelebrations`)
+//    7. 프리플라이트 감사 → DEBUG 콘솔에만
 //
 
 import Foundation
@@ -109,7 +110,10 @@ public enum LeeoKit {
             mutate { $0.usageReporting = true }
         }
 
-        // 5. 계약 감사 — DEBUG 에서만 출력된다.
+        // 5. 개발자 공지 — 피드백과 같은 컨테이너를 알려 둔다. 읽기와 카드는 `.leeoCelebrations` 가 한다.
+        if cloud { LeeoNotices.configure(Spec.feedback) }
+
+        // 6. 계약 감사 — DEBUG 에서만 출력된다.
         if preflight {
             LeeoPreflight.report(spec, engagement: engagement)
         }
