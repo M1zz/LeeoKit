@@ -51,4 +51,18 @@ final class LeeoCelebrationTests: XCTestCase {
     func test_콘페티_색_묶음은_여럿이다() {
         XCTAssertGreaterThanOrEqual(LeeoConfetti.palettes(accent: .blue).count, 4)
     }
+
+    func test_콘페티는_두세_번_나눠_터지고_모양이_섞인다() {
+        for _ in 0..<20 {
+            let particles = LeeoConfetti.bursts(accent: .blue)
+            let pops = Set(particles.map { "\($0.origin.x),\($0.origin.y)" })
+            XCTAssertTrue((2...3).contains(pops.count))
+            XCTAssertGreaterThanOrEqual(Set(particles.map { "\($0.piece)" }).count, 3)
+            XCTAssertTrue(particles.allSatisfy { $0.vy < 0.4 }, "위쪽으로 터진다")
+        }
+    }
+
+    func test_동작_줄이기면_날아다니지_않는다() {
+        XCTAssertTrue(LeeoConfetti.twinkles(accent: .blue).allSatisfy { $0.vx == 0 && $0.vy == 0 })
+    }
 }

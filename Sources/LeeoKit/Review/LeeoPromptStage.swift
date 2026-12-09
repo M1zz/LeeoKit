@@ -29,6 +29,8 @@ public final class LeeoPromptStage {
     /// 지금 떠 있는 것.
     public private(set) var showing: String?
     private var askedThisLaunch = false
+    /// 이번 실행에 무엇이든 하나라도 사용자 앞에 섰는가(자리를 받은 것 + `note` 로 알린 것).
+    public private(set) var anythingThisLaunch = false
 
     init() {}
 
@@ -40,7 +42,14 @@ public final class LeeoPromptStage {
             askedThisLaunch = true
         }
         showing = id
+        anythingThisLaunch = true
         return true
+    }
+
+    /// 자리를 받지 않고 뜨는 것(축하 · 페이월 · 시스템 리뷰 창)이 떴다고 알린다.
+    /// 응원 부탁(`LeeoSupportAsk`)은 이번 실행에 아무것도 뜨지 않았을 때만 묻는다.
+    public func note(_ id: String) {
+        anythingThisLaunch = true
     }
 
     /// 걷혔다. 잡은 쪽만 놓을 수 있다.
@@ -52,5 +61,6 @@ public final class LeeoPromptStage {
     func reset() {
         showing = nil
         askedThisLaunch = false
+        anythingThisLaunch = false
     }
 }

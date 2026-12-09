@@ -102,6 +102,7 @@ public enum LeeoReviewRequest {
     ) -> Bool {
         guard shouldRequest(policy: policy, engagement: engagement) else { return false }
         markRequested(engagement: engagement)
+        LeeoPromptStage.shared.note("review")
         requestReview()
         return true
     }

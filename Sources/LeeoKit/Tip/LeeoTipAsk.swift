@@ -49,10 +49,18 @@ public enum LeeoTipAskPolicy {
                             lastAskedAt: Date?, lastTipAt: Date?, laters: Int,
                             optedOut: Bool = false,
                             now: Date) -> LeeoTipMoment? {
-        guard !optedOut, laters < maxLaters else { return nil }
-        if let lastTipAt, now.timeIntervalSince(lastTipAt) < days(quietDaysAfterTip) { return nil }
-        if let lastAskedAt, now.timeIntervalSince(lastAskedAt) < days(quietDaysAfterAsk) { return nil }
+        guard mayAsk(lastAskedAt: lastAskedAt, lastTipAt: lastTipAt, laters: laters, optedOut: optedOut, now: now)
+        else { return nil }
         return reached.first { !seen.contains($0.id) }
+    }
+
+    /// 그 사람에게 지금 부탁해도 되는가 — 60일 · 180일 · '다음에' 세 번 · '다시 보지 않기'.
+    public static func mayAsk(lastAskedAt: Date?, lastTipAt: Date?, laters: Int,
+                              optedOut: Bool, now: Date) -> Bool {
+        guard !optedOut, laters < maxLaters else { return false }
+        if let lastTipAt, now.timeIntervalSince(lastTipAt) < days(quietDaysAfterTip) { return false }
+        if let lastAskedAt, now.timeIntervalSince(lastAskedAt) < days(quietDaysAfterAsk) { return false }
+        return true
     }
 
     private static func days(_ n: Int) -> TimeInterval { TimeInterval(n) * 24 * 60 * 60 }
@@ -73,25 +81,57 @@ public extension LeeoTipJar {
     /// 카드를 보여 줬다. 함께 넘어선 순간은 모두 쓴 것으로 친다(작은 순간이 나중에 다시 묻지 않게).
     func markAsked(covering reached: [LeeoTipMoment], now: Date = Date()) {
         defaults.set(Array(askSeen.union(reached.map(\.id))), forKey: askSeenKey)
-        defaults.set(now, forKey: askLastKey)
+        askRecord.markAsked(now: now)
     }
 
     /// '다음에'. 세 번이면 다시는 묻지 않는다.
-    func declineAsk() {
-        defaults.set(askLaters + 1, forKey: askLatersKey)
-    }
+    func declineAsk() { askRecord.decline() }
 
     /// '다시 보지 않기'. 그때부터 다시는 묻지 않는다(팁 화면은 설정에서 그대로 열린다).
-    func optOutOfAsks() {
-        defaults.set(true, forKey: askNeverKey)
-    }
+    func optOutOfAsks() { askRecord.optOut() }
 
     /// '다시 보지 않기' 를 눌렀는가.
-    var optedOutOfAsks: Bool { defaults.bool(forKey: askNeverKey) }
+    var optedOutOfAsks: Bool { askRecord.optedOut }
 
     internal var askSeen: Set<String> { Set(defaults.stringArray(forKey: askSeenKey) ?? []) }
-    internal var lastAskedAt: Date? { defaults.object(forKey: askLastKey) as? Date }
-    internal var askLaters: Int { defaults.integer(forKey: askLatersKey) }
+    internal var lastAskedAt: Date? { askRecord.lastAskedAt }
+    internal var askLaters: Int { askRecord.laters }
+}
+
+// MARK: - 기록 (팁 엔진과 저절로 묻는 부탁이 함께 쓴다)
+
+/// 부탁을 언제 했고 어떻게 답했는지. 열쇠 이름은 팁 엔진이 쓰던 것 그대로다 — 앱이 직접 띄우는 부탁(`.leeoTipAsk`)과
+/// LeeoKit 이 저절로 묻는 부탁(`LeeoSupportAsk`)이 같은 기록을 보므로 두 번 묻지 않는다.
+struct LeeoSupportAskRecord {
+    let defaults: UserDefaults
+    /// 팁 엔진이면 첫 팁 상품 ID, 팁이 없는 앱이면 "support".
+    let namespace: String
+
+    private func key(_ name: String) -> String { "leeo.tips.ask.\(name).\(namespace)" }
+
+    var lastAskedAt: Date? { defaults.object(forKey: key("last")) as? Date }
+    var laters: Int { defaults.integer(forKey: key("laters")) }
+    var optedOut: Bool { defaults.bool(forKey: key("never")) }
+    var lastTipAt: Date? { defaults.object(forKey: "leeo.tips.last." + namespace) as? Date }
+
+    func markAsked(now: Date = Date()) { defaults.set(now, forKey: key("last")) }
+    func decline() { defaults.set(laters + 1, forKey: key("laters")) }
+    func optOut() { defaults.set(true, forKey: key("never")) }
+
+    func mayAsk(now: Date) -> Bool {
+        LeeoTipAskPolicy.mayAsk(lastAskedAt: lastAskedAt, lastTipAt: lastTipAt, laters: laters,
+                                optedOut: optedOut, now: now)
+    }
+}
+
+// MARK: - 왜 부탁하는가 (한 줄)
+
+enum LeeoSupportWords {
+    /// 페이월 · 부탁 카드 · 팁 화면에 같은 말로 선다.
+    static var why: String {
+        L("혼자서 더 나은 하루를 바라며 이 앱을 만들고, 이 일로 생계를 꾸려요. 구입과 팁이 다음 업데이트를 만듭니다.",
+          comment: "Support line on the paywall, tip ask and tip jar: a solo developer builds this app hoping to make days better and makes a living from it; purchases and tips build the next update")
+    }
 }
 
 // MARK: - 카드
@@ -119,18 +159,12 @@ public struct LeeoTipAskCard: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "heart.fill")
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(theme.accent)
-                    .frame(width: 40, height: 40)
-                    .background(Circle().fill(theme.accent.opacity(0.14)))
-                    .accessibilityHidden(true)
+                LeeoHeartMark(size: 40)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(moment.message)
                         .font(.body.weight(.semibold))
                         .foregroundStyle(theme.text)
-                    Text(L("혼자 만들고 고쳐 가는 앱이에요. 앞으로도 계속 다듬을 수 있게 조금만 힘을 보태 주시겠어요?",
-                           comment: "Tip ask card: asks for support so the developer can keep maintaining the app"))
+                    Text(LeeoSupportWords.why)
                         .font(.body)
                         .foregroundStyle(theme.textMuted)
                 }
@@ -158,7 +192,7 @@ public struct LeeoTipAskCard: View {
                 }
                 .buttonStyle(.plain)
             }
-            LeeoTipAskNeverButton(tipJar: tipJar, onDone: onLater)
+            LeeoTipAskNeverButton(record: tipJar.askRecord, onDone: onLater)
                 .frame(maxWidth: .infinity)
         }
         .padding(16)
@@ -170,13 +204,13 @@ public struct LeeoTipAskCard: View {
 
 /// 카드와 창 맨 아래의 작은 단추. 누르면 다시는 묻지 않는다.
 struct LeeoTipAskNeverButton: View {
-    @ObservedObject var tipJar: LeeoTipJar
+    let record: LeeoSupportAskRecord
     let onDone: () -> Void
     @Environment(\.leeoStyle) private var theme
 
     var body: some View {
         Button {
-            tipJar.optOutOfAsks()
+            record.optOut()
             onDone()
         } label: {
             Text(L("앞으로 이 메시지 보지 않기", comment: "Tip ask: never show this request again"))
@@ -205,71 +239,51 @@ public struct LeeoTipAskSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.purchase) private var purchaseAction
     private let moment: LeeoTipMoment
+    /// 창이 아니라 카드로 얹을 때(`LeeoSupportAsk`) 닫는 방법. 없으면 창을 닫는다.
+    private let onClose: (() -> Void)?
     @State private var answered = false
 
     public init(tipJar: LeeoTipJar, moment: LeeoTipMoment) {
+        self.init(tipJar: tipJar, moment: moment, onClose: nil)
+    }
+
+    init(tipJar: LeeoTipJar, moment: LeeoTipMoment, onClose: (() -> Void)?) {
         self.tipJar = tipJar
         self.moment = moment
+        self.onClose = onClose
+    }
+
+    private func close() {
+        if let onClose { onClose() } else { dismiss() }
     }
 
     public var body: some View {
         VStack(spacing: 20) {
-            Image(systemName: tipJar.justTipped ? "heart.circle.fill" : "heart.fill")
-                .font(.system(size: 34, weight: .semibold))
-                .foregroundStyle(theme.accent)
-                .frame(width: 64, height: 64)
-                .background(Circle().fill(theme.accent.opacity(0.14)))
-                .accessibilityHidden(true)
-            if tipJar.justTipped { thanks } else { ask }
+            LeeoHeartMark(size: 64)
+            if tipJar.justTipped && onClose == nil {
+                thanks
+            } else {
+                LeeoSupportAskBody(headline: moment.message, record: tipJar.askRecord,
+                                   onAnswered: { answered = true }, close: close) {
+                    tips
+                    if let error = tipJar.lastError {
+                        Text(error).font(.footnote).foregroundStyle(.red)
+                    }
+                }
+            }
         }
         .padding(.horizontal, 24)
         .padding(.top, 28)
         .padding(.bottom, 16)
         .frame(maxWidth: .infinity)
         .task { await tipJar.loadProducts() }
+        // 카드로 얹었으면 고맙다는 말은 축하 카드(`LeeoCelebration`)가 한다 — 같은 말을 두 번 하지 않는다.
+        .onChange(of: tipJar.justTipped) { _, tipped in
+            if tipped, onClose != nil { answered = true; close() }
+        }
         .onDisappear {
             if !answered && !tipJar.justTipped { tipJar.declineAsk() }
             tipJar.justTipped = false
-        }
-    }
-
-    private var ask: some View {
-        VStack(spacing: 18) {
-            VStack(spacing: 8) {
-                Text(moment.message)
-                    .font(.title3.weight(.bold))
-                    .foregroundStyle(theme.text)
-                Text(L("혼자 만드는 앱이에요. 작은 응원도 큰 힘이 되고, 더 좋은 앱을 만드는 데 그대로 쓰여요. 기능은 그대로예요.",
-                       comment: "Tip ask sheet: a solo developer asks for a small tip; it helps a lot and goes into making the app better. Nothing is locked"))
-                    .font(.body)
-                    .foregroundStyle(theme.textMuted)
-            }
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-
-            tips
-
-            if let error = tipJar.lastError {
-                Text(error).font(.footnote).foregroundStyle(.red)
-            }
-
-            VStack(spacing: 2) {
-                Button {
-                    answered = true
-                    tipJar.declineAsk()
-                    dismiss()
-                } label: {
-                    Text(L("다음에", comment: "Tip ask card: not now"))
-                        .font(.body.weight(.medium))
-                        .foregroundStyle(theme.textMuted)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.plain)
-                LeeoTipAskNeverButton(tipJar: tipJar) {
-                    answered = true
-                    dismiss()
-                }
-            }
         }
     }
 
@@ -340,7 +354,90 @@ public struct LeeoTipAskSheet: View {
         }
     }
 }
+#endif
 
+// MARK: - 부탁의 몸통 (팁 · 구입이 같이 쓴다)
+
+/// 숫자 한 줄 → 왜 부탁하는지 → 고를 것(팁 또는 요금제 단추) → '다음에' · '앞으로 이 메시지 보지 않기'.
+struct LeeoSupportAskBody<Offer: View>: View {
+    let headline: String
+    let record: LeeoSupportAskRecord
+    let onAnswered: () -> Void
+    let close: () -> Void
+    @ViewBuilder let offer: () -> Offer
+    @Environment(\.leeoStyle) private var theme
+
+    var body: some View {
+        VStack(spacing: 18) {
+            VStack(spacing: 8) {
+                Text(headline)
+                    .font(.title3.weight(.bold))
+                    .foregroundStyle(theme.text)
+                Text(LeeoSupportWords.why)
+                    .font(.body)
+                    .foregroundStyle(theme.textMuted)
+            }
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+
+            offer()
+
+            VStack(spacing: 2) {
+                Button {
+                    onAnswered()
+                    record.decline()
+                    close()
+                } label: {
+                    Text(L("다음에", comment: "Tip ask card: not now"))
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(theme.textMuted)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                LeeoTipAskNeverButton(record: record) {
+                    onAnswered()
+                    close()
+                }
+            }
+        }
+    }
+}
+
+/// 팁이 없거나 아직 유료가 아닌 사람에게 — 같은 부탁에 '요금제 보기' 단추 하나.
+struct LeeoPurchaseAskView: View {
+    let headline: String
+    let record: LeeoSupportAskRecord
+    let onPlans: () -> Void
+    let onClose: () -> Void
+    @Environment(\.leeoStyle) private var theme
+    @State private var answered = false
+
+    var body: some View {
+        VStack(spacing: 20) {
+            LeeoHeartMark(size: 64)
+            LeeoSupportAskBody(headline: headline, record: record, onAnswered: { answered = true }, close: onClose) {
+                Button {
+                    answered = true
+                    onPlans()
+                } label: {
+                    Text(L("요금제 보기", comment: "Support ask: button that opens the app's plans (paywall)"))
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 50)
+                        .background(Capsule().fill(theme.accent))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 28)
+        .padding(.bottom, 16)
+        // 답 없이 닫혔으면 '다음에' 로 친다(팁 창과 같다).
+        .onDisappear { if !answered { record.decline() } }
+    }
+}
+
+#if canImport(StoreKit)
 // MARK: - 창을 띄우는 한 줄
 
 public extension View {

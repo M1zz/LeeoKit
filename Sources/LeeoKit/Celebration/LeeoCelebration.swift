@@ -8,7 +8,7 @@
 //  - 방금 팁(도네이션)을 보냈다                       → 콘페티 + "감사합니다! 보내 주신 응원으로 계속 다듬을게요."
 //
 //  이미 유료인 사람이 업데이트 · 새 기기 · 복원으로 다시 열었을 때는 띄우지 않는다 — 그건 새로 낸 게 아니다.
-//  콘페티는 띄울 때마다 색 묶음 · 모양이 무작위로 바뀌고, 천천히 부드럽게 내린다(`LeeoConfetti`).
+//  콘페티는 띄울 때마다 색 · 모양 · 터지는 자리가 무작위로 바뀌어 두세 번 팡팡 터진다(`LeeoConfetti`).
 //
 //  판정은 `LeeoStore`(결제) · `LeeoTipJar`(팁)가 알아서 한다. 앱이 할 일은 루트 화면에 한 줄뿐이다:
 //
@@ -34,10 +34,11 @@ public enum LeeoCelebrationMoment: Equatable, Sendable {
         }
     }
 
-    var symbol: String {
+    /// 머리 그림 — 유료가 되면 별, 응원에는 하트.
+    var mark: LeeoDrawnMark.Kind {
         switch self {
-        case .upgraded: return "sparkles"
-        case .donated: return "heart.fill"
+        case .upgraded: return .star
+        case .donated: return .heart
         }
     }
 
@@ -76,6 +77,7 @@ public final class LeeoCelebration: ObservableObject {
     private func show(_ moment: LeeoCelebrationMoment) {
         if let current, current.rank > moment.rank { return }
         current = moment
+        LeeoPromptStage.shared.note("celebration")
     }
 
     /// 유료 등급을 알려 준다. `LeeoStore` 를 쓰면 저절로 불린다 — 자체 스토어를 쓰는 앱만 권한을 다시 읽은 뒤 부른다.
@@ -131,12 +133,17 @@ struct LeeoCelebrationHost: ViewModifier {
             .modifier(LeeoCrossPromoHost())
             // 두 번째 실행부터, 본 적 없는 단축어가 있으면 Siri 에게 할 말을 아래쪽 카드로 한 번 (LeeoSiriIntro).
             .leeoSiriIntro(appName: appName)
+            // 잘 쓰는 사람에게, 무언가를 해낸 순간 드물게 — 혼자 만드는 사람의 응원 부탁 (LeeoSupportAsk).
+            .modifier(LeeoSupportAskHost())
     }
 }
 
 struct LeeoCelebrationView: View {
     let moment: LeeoCelebrationMoment
     let onClose: () -> Void
+    /// 미리 보기 · 스크린샷용 — 콘페티를 이 시각(초)에 멈춘다.
+    var confettiFrozenAt: Double? = nil
+    @State private var markShown = false
     @Environment(\.leeoStyle) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -147,19 +154,11 @@ struct LeeoCelebrationView: View {
                 .onTapGesture(perform: onClose)
                 .accessibilityHidden(true)
 
-            if !reduceMotion {
-                LeeoConfetti(accent: theme.accent)
-                    .ignoresSafeArea()
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
-
             VStack(spacing: 14) {
-                Image(systemName: moment.symbol)
-                    .font(.system(size: 46, weight: .regular))
-                    .foregroundStyle(theme.accent.gradient)
-                    .symbolRenderingMode(.hierarchical)
-                    .accessibilityHidden(true)
+                LeeoDrawnMark(kind: moment.mark, size: 92)
+                    .scaleEffect(markShown || reduceMotion || confettiFrozenAt != nil ? 1 : 0.4)
+                    .opacity(markShown || reduceMotion || confettiFrozenAt != nil ? 1 : 0)
+                    .padding(.bottom, 2)
                 Text(moment.title)
                     .font(.title.bold())
                     .foregroundStyle(theme.text)
@@ -188,8 +187,15 @@ struct LeeoCelebrationView: View {
             .padding(24)
             .accessibilityElement(children: .contain)
             .accessibilityAddTraits(.isModal)
+
+            // 카드 위로 팡팡 — 매번 다르게. 동작 줄이기면 제자리에서 반짝이기만. 누름은 카드로 지나간다.
+            LeeoConfetti(accent: theme.accent, reduceMotion: reduceMotion, frozenAt: confettiFrozenAt)
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
         .onAppear {
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.55).delay(0.1)) { markShown = true }
             AccessibilityNotification.Announcement(([moment.title] + moment.lines).joined(separator: " ")).post()
             #if canImport(UIKit) && !os(visionOS)
             HapticManager.shared.success()
@@ -198,89 +204,23 @@ struct LeeoCelebrationView: View {
     }
 }
 
-// MARK: - 콘페티
-
-/// 부드럽고 고급스러운 콘페티. 띄울 때마다 색 묶음 하나와 모양 섞임이 무작위로 정해진다 —
-/// 샴페인 골드 · 파스텔 · 앱 색 톤 · 보석색. 리본 · 동그라미 · 둥근 조각 · 반짝임이 천천히 흔들리며 내리고,
-/// 종이가 뒤집히듯 앞뒤로 돈다. 마지막 삼 할에서 서서히 사라진다.
-struct LeeoConfetti: View {
-    let accent: Color
-
-    enum Shape: CaseIterable { case ribbon, disc, chip, sparkle }
-
-    struct Particle {
-        let x: Double, delay: Double, fall: Double, sway: Double, swaySpeed: Double
-        let flip: Double, turn: Double, size: Double, color: Color, shape: Shape
-    }
-
-    static let duration = 4.8
-    @State private var start = Date()
-    @State private var particles: [Particle] = []
-
-    /// 색 묶음 — 하나를 무작위로 고른다. 채도를 낮춰 들뜨지 않게.
-    static func palettes(accent: Color) -> [[Color]] {
-        [
-            // 샴페인 골드
-            [Color(red: 0.86, green: 0.72, blue: 0.45), Color(red: 0.95, green: 0.88, blue: 0.70),
-             Color(red: 0.98, green: 0.96, blue: 0.90), Color(red: 0.80, green: 0.60, blue: 0.52)],
-            // 파스텔
-            [Color(red: 0.98, green: 0.78, blue: 0.82), Color(red: 0.80, green: 0.78, blue: 0.96),
-             Color(red: 0.74, green: 0.91, blue: 0.86), Color(red: 0.99, green: 0.86, blue: 0.74), Color(red: 0.76, green: 0.87, blue: 0.98)],
-            // 앱 색 톤
-            [accent, accent.opacity(0.7), accent.opacity(0.45), .white.opacity(0.9), Color(red: 0.90, green: 0.78, blue: 0.52)],
-            // 보석색
-            [Color(red: 0.16, green: 0.50, blue: 0.42), Color(red: 0.20, green: 0.33, blue: 0.62),
-             Color(red: 0.62, green: 0.20, blue: 0.32), Color(red: 0.86, green: 0.72, blue: 0.45)],
-        ]
-    }
-
-    var body: some View {
-        TimelineView(.animation(paused: Date().timeIntervalSince(start) > Self.duration + 0.5)) { timeline in
-            Canvas { context, size in
-                let t = timeline.date.timeIntervalSince(start)
-                let sparkle = context.resolve(Image(systemName: "sparkle"))
-                for p in particles {
-                    let life = (t - p.delay) / (Self.duration - p.delay)
-                    guard life > 0, life < 1 else { continue }
-                    // 처음엔 빠르게, 갈수록 천천히 — 공기에 받치듯.
-                    let eased = 1 - pow(1 - life, 1.6)
-                    var ctx = context
-                    ctx.opacity = life > 0.7 ? (1 - life) / 0.3 : min(1, life * 6)
-                    let y = -24 + eased * (size.height * 0.95 + 48) * p.fall
-                    let x = p.x * size.width + sin(life * .pi * 2 * p.swaySpeed) * p.sway
-                    ctx.translateBy(x: x, y: y)
-                    ctx.rotate(by: .radians(life * p.turn))
-                    // 앞뒤로 뒤집힌다 — 폭이 cos 로 줄었다 늘었다.
-                    ctx.scaleBy(x: max(0.15, abs(cos(life * .pi * p.flip))), y: 1)
-                    switch p.shape {
-                    case .ribbon:
-                        let rect = CGRect(x: -p.size * 0.18, y: -p.size, width: p.size * 0.36, height: p.size * 2)
-                        ctx.fill(Path(roundedRect: rect, cornerRadius: p.size * 0.18), with: .color(p.color))
-                    case .disc:
-                        ctx.fill(Path(ellipseIn: CGRect(x: -p.size / 2, y: -p.size / 2, width: p.size, height: p.size)), with: .color(p.color))
-                    case .chip:
-                        let rect = CGRect(x: -p.size / 2, y: -p.size * 0.3, width: p.size, height: p.size * 0.6)
-                        ctx.fill(Path(roundedRect: rect, cornerRadius: p.size * 0.15), with: .color(p.color))
-                    case .sparkle:
-                        ctx.scaleBy(x: p.size / 16, y: p.size / 16)
-                        ctx.addFilter(.colorMultiply(p.color))
-                        ctx.draw(sparkle, at: .zero)
-                    }
-                }
-            }
-        }
-        .onAppear {
-            start = Date()
-            let palette = Self.palettes(accent: accent).randomElement()!
-            // 모양 섞임도 매번 다르다 — 두세 가지를 골라 그 안에서 뿌린다.
-            let shapes = Array(Shape.allCases.shuffled().prefix(Int.random(in: 2...3)))
-            particles = (0..<Int.random(in: 60...80)).map { _ in
-                Particle(x: .random(in: 0...1), delay: .random(in: 0...1.2),
-                         fall: .random(in: 0.85...1.1), sway: .random(in: 14...42), swaySpeed: .random(in: 0.6...1.4),
-                         flip: .random(in: 2...5), turn: .random(in: -4...4), size: .random(in: 6...11),
-                         color: palette.randomElement()!, shape: shapes.randomElement()!)
-            }
-        }
-    }
+#if DEBUG
+#Preview("축하 — 유료") {
+    LeeoCelebrationView(moment: .upgraded(tier: "Pro"), onClose: {})
 }
+
+#Preview("감사 — 팁") {
+    LeeoCelebrationView(moment: .donated, onClose: {})
+        .preferredColorScheme(.dark)
+}
+
+#Preview("머리 그림") {
+    HStack(spacing: 24) {
+        LeeoDrawnMark(kind: .heart, size: 92)
+        LeeoDrawnMark(kind: .star, size: 92)
+        LeeoHeartMark(size: 40)
+    }
+    .padding()
+}
+#endif
 #endif

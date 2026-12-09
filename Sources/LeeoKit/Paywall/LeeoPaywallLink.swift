@@ -42,6 +42,12 @@ public enum LeeoPaywallLink {
 
     static let openNotification = Notification.Name("leeo.paywallLink.open")
 
+    /// `.leeoPaywallLink` 가 붙은 화면이 지금 떠 있는 수. 0 이면 `open()` 을 받을 곳이 없다.
+    @MainActor static var listeners = 0
+
+    /// `open()` 을 받을 화면이 있는가 — 응원 부탁(`LeeoSupportAsk`)이 '요금제 보기' 를 내밀지 정한다.
+    @MainActor public static var canOpen: Bool { listeners > 0 }
+
     /// 요금제 화면을 여는 링크인가 — 스킴은 따지지 않는다(앱마다 다르고, 앱에 들어온 이상 그 앱의 것이다).
     public static func opensPaywall(_ url: URL) -> Bool {
         url.host?.lowercased() == host
@@ -65,6 +71,8 @@ public extension View {
         .onReceive(NotificationCenter.default.publisher(for: LeeoPaywallLink.openNotification)) { _ in
             isPresented.wrappedValue = true
         }
+        .onAppear { LeeoPaywallLink.listeners += 1 }
+        .onDisappear { LeeoPaywallLink.listeners -= 1 }
         .leeoSaleBanner()
     }
 }
@@ -82,6 +90,8 @@ struct LeeoPaywallLinkHost<Paywall: View>: ViewModifier {
                 isPresented = true
             }
             .sheet(isPresented: $isPresented) { paywall() }
+            .onAppear { LeeoPaywallLink.listeners += 1 }
+            .onDisappear { LeeoPaywallLink.listeners -= 1 }
             .leeoSaleBanner()
     }
 }

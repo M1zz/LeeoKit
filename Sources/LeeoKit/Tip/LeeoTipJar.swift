@@ -79,9 +79,8 @@ public final class LeeoTipJar: ObservableObject {
     private let seenKey: String
     private let lastTipKey: String
     let askSeenKey: String
-    let askLastKey: String
-    let askLatersKey: String
-    let askNeverKey: String
+    /// 부탁 기록(언제 물었나 · '다음에' · '다시 보지 않기'). 저절로 묻는 부탁(`LeeoSupportAsk`)과 같은 기록을 쓴다.
+    let askRecord: LeeoSupportAskRecord
 
     public init(config: LeeoTipJarConfig, defaults: UserDefaults = .standard,
                 bundleID: String = Bundle.main.bundleIdentifier ?? "") {
@@ -95,9 +94,7 @@ public final class LeeoTipJar: ObservableObject {
         seenKey = "leeo.tips.seen." + ns
         lastTipKey = "leeo.tips.last." + ns
         askSeenKey = "leeo.tips.ask.seen." + ns
-        askLastKey = "leeo.tips.ask.last." + ns
-        askLatersKey = "leeo.tips.ask.laters." + ns
-        askNeverKey = "leeo.tips.ask.never." + ns
+        askRecord = LeeoSupportAskRecord(defaults: defaults, namespace: ns)
         tipCount = defaults.integer(forKey: countKey)
         points = 0
         // 장부가 생기기 전에 센 팁은 칸을 몰라 작은 칸으로 친다. 기기마다 따로 센 것이라 기기 이름을 붙인다.
@@ -108,6 +105,18 @@ public final class LeeoTipJar: ObservableObject {
             }, forKey: ledgerKey)
         }
         refreshPoints()
+        Self.live.append(Weak(self))
+    }
+
+    // MARK: 앱이 만든 팁 엔진들
+
+    private struct Weak { weak var jar: LeeoTipJar?; init(_ j: LeeoTipJar) { jar = j } }
+    private static var live: [Weak] = []
+
+    /// 이 앱이 만들어 둔 팁 엔진 전부(살아 있는 것). 저절로 묻는 부탁(`LeeoSupportAsk`)이 앱 코드 밖에서 찾는다.
+    static var all: [LeeoTipJar] {
+        live.removeAll { $0.jar == nil }
+        return live.compactMap(\.jar)
     }
 
     // MARK: 후원 단계
@@ -177,7 +186,7 @@ public final class LeeoTipJar: ObservableObject {
     public var hasTipped: Bool { tipCount > 0 }
 
     /// 마지막으로 낸 때. 낸 사람에게는 한동안 다시 부탁하지 않는다(`LeeoTipAskPolicy`).
-    public var lastTipAt: Date? { defaults.object(forKey: lastTipKey) as? Date }
+    public var lastTipAt: Date? { askRecord.lastTipAt }
 
     // MARK: 기록
 

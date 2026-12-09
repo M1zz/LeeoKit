@@ -57506,154 +57506,6 @@
         }
       }
     },
-    "이미 모든 기능을 쓰고 계신다면, 여기서 조금 더 응원할 수 있어요. 혼자 만드는 앱이라 한 번 한 번이 다음 업데이트를 만드는 힘이 돼요." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إذا كنت تستخدم كل الميزات بالفعل، يمكنك تقديم دعم إضافي هنا. شخص واحد يطوّر هذا التطبيق، وكل مساهمة تذهب إلى التحديث القادم."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pokud už používáte všechny funkce, můžete tu přispět trochu víc. Tuto aplikaci dělá jeden člověk, takže každý příspěvek se promění v další aktualizaci."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hvis du allerede bruger alle funktioner, kan du give lidt ekstra her. Én person laver denne app, så hvert bidrag bliver til næste opdatering."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wenn du schon alle Funktionen nutzt, kannst du hier etwas mehr geben. Eine Person entwickelt diese App, jede Unterstützung fließt ins nächste Update."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Αν χρησιμοποιείς ήδη όλες τις λειτουργίες, μπορείς να στηρίξεις λίγο ακόμα εδώ. Την εφαρμογή τη φτιάχνει ένας άνθρωπος, οπότε κάθε στήριξη γίνεται η επόμενη ενημέρωση."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "If you already use every feature, you can give a little more here. One person builds this app, so every tip goes into the next update."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si ya usas todas las funciones, aquí puedes apoyar un poco más. Una sola persona hace esta app, así que cada aporte se convierte en la próxima actualización."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jos käytät jo kaikkia ominaisuuksia, voit tukea täällä vähän enemmän. Sovellusta tekee yksi ihminen, joten jokainen tuki muuttuu seuraavaksi päivitykseksi."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si vous utilisez déjà toutes les fonctionnalités, vous pouvez donner un peu plus ici. Une seule personne développe cette app, chaque soutien finance la prochaine mise à jour."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jika Anda sudah memakai semua fitur, di sini Anda bisa mendukung sedikit lebih. App ini dibuat oleh satu orang, jadi setiap dukungan menjadi pembaruan berikutnya."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se usi già tutte le funzioni, qui puoi dare un po' di più. Questa app la fa una persona sola, ogni contributo diventa il prossimo aggiornamento."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すでにすべての機能をお使いなら、ここでもう少し応援できます。ひとりで作っているアプリなので、一回一回が次のアップデートの力になります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이미 모든 기능을 쓰고 계신다면, 여기서 조금 더 응원할 수 있어요. 혼자 만드는 앱이라 한 번 한 번이 다음 업데이트를 만드는 힘이 돼요."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hvis du allerede bruker alle funksjonene, kan du gi litt ekstra her. Én person lager denne appen, så hvert bidrag blir neste oppdatering."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gebruik je al alle functies, dan kun je hier wat extra steunen. Eén persoon maakt deze app, dus elke bijdrage gaat naar de volgende update."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeśli korzystasz już ze wszystkich funkcji, możesz tu wesprzeć trochę bardziej. Tę aplikację tworzy jedna osoba, więc każde wsparcie zamienia się w kolejną aktualizację."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se você já usa todos os recursos, pode apoiar um pouco mais aqui. Uma só pessoa faz este app, então cada apoio vira a próxima atualização."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Если вы уже пользуетесь всеми функциями, здесь можно поддержать чуть больше. Приложение делает один человек, и каждая поддержка помогает выпустить следующее обновление."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Om du redan använder alla funktioner kan du ge lite extra här. En person gör den här appen, så varje bidrag blir nästa uppdatering."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ถ้าคุณใช้ทุกฟีเจอร์อยู่แล้ว ก็สนับสนุนเพิ่มอีกนิดได้ที่นี่ แอปนี้ทำโดยคนคนเดียว ทุกการสนับสนุนจะกลายเป็นอัปเดตถัดไป"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tüm özellikleri zaten kullanıyorsanız burada biraz daha destek olabilirsiniz. Bu uygulamayı tek kişi geliştiriyor, her destek bir sonraki güncellemeye dönüşüyor."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nếu bạn đã dùng mọi tính năng, bạn có thể ủng hộ thêm một chút ở đây. Ứng dụng do một người làm, mỗi lần ủng hộ sẽ thành bản cập nhật tiếp theo."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "如果你已经在用全部功能，可以在这里多支持一点。这个 App 由一个人开发，每一次支持都会化作下一次更新。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "如果你已經在用全部功能，可以在這裡多支持一點。這個 App 由一個人開發，每一次支持都會化作下一次更新。"
-          }
-        }
-      }
-    },
     "이용약관" : {
       "localizations" : {
         "ar" : {
@@ -72352,154 +72204,6 @@
         }
       }
     },
-    "혼자 만들고 고쳐 가는 앱이에요. 앞으로도 계속 다듬을 수 있게 조금만 힘을 보태 주시겠어요?" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "شخص واحد يطوّر هذا التطبيق ويصلحه. هل تقدّم دعمًا بسيطًا ليواصل التحسّن؟"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tuto aplikaci tvoří a udržuje jeden člověk. Podpoříte ji trochu, aby se mohla dál zlepšovat?"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Én person laver og vedligeholder denne app. Vil du give lidt støtte, så den kan blive ved med at blive bedre?"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine Person entwickelt und pflegt diese App. Magst du ein wenig unterstützen, damit sie weiter besser wird?"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Αυτή την εφαρμογή τη φτιάχνει και τη συντηρεί ένας άνθρωπος. Θα έδινες λίγη στήριξη για να συνεχίσει να βελτιώνεται;"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One person builds and fixes this app. Would you lend a little support so it can keep getting better?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una sola persona hace y mantiene esta app. ¿Nos das un poco de apoyo para que siga mejorando?"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tätä sovellusta tekee ja ylläpitää yksi ihminen. Haluaisitko tukea vähän, jotta se voi parantua edelleen?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une seule personne crée et entretient cette app. Voulez-vous donner un petit coup de pouce pour qu'elle continue de s'améliorer ?"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App ini dibuat dan dirawat oleh satu orang. Maukah Anda memberi sedikit dukungan agar terus makin baik?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questa app la crea e la cura una persona sola. Ti va di dare un piccolo aiuto perché continui a migliorare?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ひとりで作って直しているアプリです。これからも磨き続けられるよう、少しだけ力を貸していただけませんか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "혼자 만들고 고쳐 가는 앱이에요. 앞으로도 계속 다듬을 수 있게 조금만 힘을 보태 주시겠어요?"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Én person lager og vedlikeholder denne appen. Vil du gi litt støtte så den kan fortsette å bli bedre?"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eén persoon maakt en onderhoudt deze app. Wil je een beetje steunen zodat hij steeds beter wordt?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tę aplikację tworzy i utrzymuje jedna osoba. Czy możesz trochę wesprzeć, by dalej była coraz lepsza?"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uma só pessoa cria e mantém este app. Que tal dar um pouco de apoio para ele continuar melhorando?"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Это приложение делает и чинит один человек. Поддержите немного, чтобы оно и дальше становилось лучше?"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En person gör och underhåller den här appen. Vill du ge lite stöd så att den kan fortsätta bli bättre?"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "แอปนี้สร้างและดูแลโดยคนคนเดียว ช่วยสนับสนุนสักนิดเพื่อให้พัฒนาต่อไปได้ไหม"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu uygulamayı tek bir kişi geliştirip bakımını yapıyor. Gelişmeye devam etmesi için biraz destek olur musunuz?"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ứng dụng này do một người làm và sửa. Bạn có muốn góp chút sức để nó tiếp tục tốt hơn không?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这个 App 由一个人开发和维护。愿意出一点力，让它能继续变得更好吗？"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這個 App 由一個人開發和維護。願意出一點力，讓它能繼續變得更好嗎？"
-          }
-        }
-      }
-    },
     "혼자 쓰기보다, 이어 쓸 때" : {
       "localizations" : {
         "ar" : {
@@ -74873,155 +74577,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不再顯示此訊息"
-          }
-        }
-      }
-    },
-    "혼자 만드는 앱이에요. 작은 응원도 큰 힘이 되고, 더 좋은 앱을 만드는 데 그대로 쓰여요. 기능은 그대로예요." : {
-      "comment" : "Tip ask sheet: a solo developer asks for a small tip; it helps a lot and goes into making the app better. Nothing is locked",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "أطوّر هذا التطبيق وحدي. حتى الدعم البسيط يساعد كثيرًا، ويذهب كله إلى تحسين التطبيق. لا يُقفل أي شيء."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tuhle aplikaci dělám sám. I malá podpora hodně pomůže a celá jde na její zlepšování. Nic se nezamyká."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeg laver denne app alene. Selv en lille støtte hjælper meget og går helt til at gøre appen bedre. Intet bliver låst."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ich entwickle diese App allein. Schon ein kleines Trinkgeld hilft sehr und fließt ganz in die Verbesserung. Es wird nichts gesperrt."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Φτιάχνω αυτή την εφαρμογή μόνος μου. Ακόμα και μια μικρή στήριξη βοηθά πολύ και πηγαίνει ολόκληρη στο να γίνει καλύτερη. Δεν κλειδώνει τίποτα."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I make this app on my own. Even a small tip helps a lot, and all of it goes into making the app better. Nothing gets locked."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hago esta app yo solo. Incluso un pequeño apoyo ayuda mucho y va todo a mejorarla. No se bloquea nada."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teen tätä sovellusta yksin. Pienikin tuki auttaa paljon ja menee kokonaan sovelluksen parantamiseen. Mitään ei lukita."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je développe cette app seul. Même un petit soutien aide beaucoup et sert entièrement à l'améliorer. Rien n'est bloqué."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saya membuat aplikasi ini sendirian. Dukungan kecil pun sangat membantu dan seluruhnya dipakai untuk membuatnya lebih baik. Tidak ada fitur yang dikunci."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sviluppo questa app da solo. Anche un piccolo sostegno aiuta tanto e va tutto nel migliorarla. Non si blocca nulla."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ひとりで作っているアプリです。小さな応援も大きな力になり、もっと良いアプリにするために使います。機能はそのままです。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "혼자 만드는 앱이에요. 작은 응원도 큰 힘이 되고, 더 좋은 앱을 만드는 데 그대로 쓰여요. 기능은 그대로예요."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeg lager denne appen alene. Selv en liten støtte hjelper mye og går i sin helhet til å gjøre appen bedre. Ingenting blir låst."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ik maak deze app in mijn eentje. Zelfs een kleine bijdrage helpt enorm en gaat helemaal naar het beter maken van de app. Er wordt niets vergrendeld."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tworzę tę aplikację sam. Nawet małe wsparcie bardzo pomaga i w całości idzie na jej ulepszanie. Nic nie zostaje zablokowane."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eu faço este app sozinho. Até um apoio pequeno ajuda muito e vai todo para deixá-lo melhor. Nada fica bloqueado."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Я делаю это приложение один. Даже небольшая поддержка очень помогает и целиком идёт на то, чтобы сделать его лучше. Ничего не блокируется."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jag gör den här appen ensam. Även ett litet bidrag hjälper mycket och går helt till att göra appen bättre. Inget låses."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "แอปนี้ทำคนเดียว การสนับสนุนเล็กน้อยก็เป็นกำลังใจมาก และจะนำไปพัฒนาแอปให้ดีขึ้นทั้งหมด ฟีเจอร์ยังเหมือนเดิม"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu uygulamayı tek başıma geliştiriyorum. Küçük bir destek bile çok işe yarar ve tamamı uygulamayı iyileştirmeye gider. Hiçbir şey kilitlenmez."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mình làm ứng dụng này một mình. Một chút ủng hộ cũng là động lực lớn và sẽ dùng hết để làm ứng dụng tốt hơn. Không tính năng nào bị khóa."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这是我一个人开发的 App。一点支持也是很大的鼓励，会全部用来把它做得更好。功能不会因此改变。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這是我一個人開發的 App。一點支持也是很大的鼓勵，會全部用來把它做得更好。功能不會因此改變。"
           }
         }
       }
@@ -90955,6 +90510,456 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "好"
+          }
+        }
+      }
+    },
+    "혼자서 더 나은 하루를 바라며 이 앱을 만들고, 이 일로 생계를 꾸려요. 구입과 팁이 다음 업데이트를 만듭니다." : {
+      "comment" : "Support line on the paywall, tip ask and tip jar: a solo developer builds this app hoping to make days better and makes a living from it; purchases and tips build the next update",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أصنع هذا التطبيق بمفردي، على أمل أن أجعل أيامك أفضل قليلًا، ومنه أكسب رزقي. كل شراء وكل إكرامية يصنعان التحديث القادم."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuhle aplikaci dělám sám a doufám, že vám trochu zpříjemní dny. Živím se tím. Nákupy a spropitné tvoří další aktualizaci."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeg laver denne app alene i håb om at gøre dine dage lidt bedre, og det er sådan, jeg tjener til livet. Køb og drikkepenge bliver til næste opdatering."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich entwickle diese App allein, damit deine Tage ein bisschen besser werden – und ich lebe davon. Käufe und Trinkgelder machen das nächste Update möglich."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Φτιάχνω αυτή την εφαρμογή μόνος, με την ελπίδα να κάνω τις μέρες σου λίγο καλύτερες, και από αυτό ζω. Οι αγορές και τα φιλοδωρήματα φτιάχνουν την επόμενη ενημέρωση."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I make this app on my own, hoping to make your days a little better, and it's how I make a living. Purchases and tips build the next update."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hago esta app yo solo, con la esperanza de que tus días sean un poco mejores, y de esto vivo. Las compras y las propinas hacen posible la próxima actualización."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teen tätä sovellusta yksin toivoen, että päiväsi olisivat vähän parempia, ja elätän itseni sillä. Ostot ja tipit tekevät seuraavan päivityksen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je crée cette app seul, en espérant rendre vos journées un peu meilleures, et c'est mon gagne-pain. Les achats et les pourboires font la prochaine mise à jour."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saya membuat aplikasi ini sendirian, berharap hari-harimu jadi sedikit lebih baik, dan dari sinilah saya mencari nafkah. Pembelian dan tip membangun pembaruan berikutnya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creo questa app da solo, sperando di rendere le tue giornate un po' migliori, ed è il mio lavoro. Acquisti e mance costruiscono il prossimo aggiornamento."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "よりよい毎日のために、ひとりでこのアプリを作り、これで生計を立てています。購入やチップが次のアップデートになります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "혼자서 더 나은 하루를 바라며 이 앱을 만들고, 이 일로 생계를 꾸려요. 구입과 팁이 다음 업데이트를 만듭니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeg lager denne appen alene, i håp om å gjøre dagene dine litt bedre, og det er slik jeg tjener til livets opphold. Kjøp og tips blir til neste oppdatering."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ik maak deze app in mijn eentje, in de hoop je dagen wat beter te maken, en ik leef ervan. Aankopen en fooien maken de volgende update mogelijk."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tworzę tę aplikację sam, z nadzieją, że twoje dni będą choć trochę lepsze, i z tego żyję. Zakupy i napiwki tworzą kolejną aktualizację."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eu faço este app sozinho, na esperança de deixar seus dias um pouco melhores, e é assim que me sustento. Compras e gorjetas constroem a próxima atualização."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Я делаю это приложение один, чтобы ваши дни стали чуть лучше, и этим зарабатываю на жизнь. Покупки и чаевые превращаются в следующее обновление."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jag gör den här appen på egen hand, i hopp om att göra dina dagar lite bättre, och det är så jag försörjer mig. Köp och dricks blir nästa uppdatering."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ผมทำแอปนี้คนเดียว ด้วยความหวังว่าจะทำให้วันของคุณดีขึ้นอีกนิด และนี่คืออาชีพที่เลี้ยงชีพผม การซื้อและทิปของคุณคือการอัปเดตครั้งถัดไป"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu uygulamayı günlerin biraz daha iyi geçsin diye tek başıma yapıyorum ve geçimimi bundan sağlıyorum. Satın almalar ve bahşişler bir sonraki güncellemeyi mümkün kılıyor."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mình tự làm ứng dụng này một mình, mong ngày của bạn tốt hơn một chút, và đây cũng là cách mình kiếm sống. Mỗi lần mua và tiền tip sẽ thành bản cập nhật tiếp theo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我一个人做这个应用，希望让你的每一天好一点，也靠它维持生计。你的购买和打赏，会变成下一次更新。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我一個人做這個 App，希望讓你的每一天好一點，也靠它維持生計。你的購買和小費，會變成下一次更新。"
+          }
+        }
+      }
+    },
+    "함께한 지 %d일째예요" : {
+      "comment" : "Support ask: headline, how many days this person has used the app. %d = days",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d يومًا معًا"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spolu už %d dní"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d dage sammen"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seit %d Tagen dabei"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d μέρες μαζί"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d days together"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d días juntos"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d päivää yhdessä"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d jours ensemble"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d hari bersama"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d giorni insieme"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一緒に過ごして%d日目"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "함께한 지 %d일째예요"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d dager sammen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al %d dagen samen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Już %d dni razem"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d dias juntos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вместе уже %d дн."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d dagar tillsammans"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อยู่ด้วยกันมา %d วันแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d gündür birlikteyiz"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã %d ngày bên nhau"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已经一起走过 %d 天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已經一起走過 %d 天"
+          }
+        }
+      }
+    },
+    "요금제 보기" : {
+      "comment" : "Support ask: button that opens the app's plans (paywall)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض الخطط"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobrazit tarify"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se abonnementer"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarife ansehen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δες τα πλάνα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See Plans"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver planes"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katso tilaukset"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir les offres"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lihat Paket"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vedi i piani"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プランを見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "요금제 보기"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se abonnementer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bekijk abonnementen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobacz plany"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver planos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Посмотреть тарифы"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se abonnemang"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ดูแพ็กเกจ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planları gör"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xem các gói"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看方案"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看方案"
           }
         }
       }

@@ -109,6 +109,7 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
         .task {
             // 노출 자체가 퍼널의 시작점 — 앱이 따로 기록할 필요 없다.
             LeeoAnalyticsCenter.track(.paywallShown(reason: analyticsReason))
+            LeeoPromptStage.shared.note("paywall")
             guard hasConfig, store.config.autoLoad else { return }
             await store.loadProducts()
             selectDefault()
@@ -287,6 +288,13 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
 
     private var footer: some View {
         VStack(spacing: 12) {
+            // 혼자 만드는 사람의 한 줄 — 작게, 구매 단추 바로 아래 자리에.
+            Text(LeeoSupportWords.why)
+                .font(.footnote)
+                .foregroundStyle(theme.textMuted)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+
             Button {
                 Task { await store.restore() }
             } label: {

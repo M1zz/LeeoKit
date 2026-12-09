@@ -197,8 +197,7 @@ public struct LeeoTipJarView<Spec: LeeoAppSpec>: View {
             Text(tipJar.hasTipped
                  ? L("혼자 만드는 앱이라 보내 주신 응원을 하나하나 다 보고 있어요. 다음 업데이트로 꼭 보답할게요.",
                      comment: "Tip jar: short letter from the developer right after tipping")
-                 : L("이미 모든 기능을 쓰고 계신다면, 여기서 조금 더 응원할 수 있어요. 혼자 만드는 앱이라 한 번 한 번이 다음 업데이트를 만드는 힘이 돼요.",
-                     comment: "Tip jar: explanation for people who already have everything"))
+                 : LeeoSupportWords.why)
                 .font(.body)
                 .foregroundStyle(theme.textMuted)
                 .multilineTextAlignment(.center)
