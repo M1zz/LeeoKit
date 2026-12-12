@@ -73,6 +73,21 @@ public final class LeeoEngagement: @unchecked Sendable {
     /// 긍정 행동이 막 기록됐다. 부른 스레드에서 온다.
     public static let significantEventNotification = Notification.Name("LeeoEngagement.significantEvent")
 
+    /// 핵심 행동(`LeeoEvent.coreAction`)을 한 누적 횟수. 서버로는 하루 한 번만 나가지만 여기는 할 때마다 센다.
+    public var coreActionCount: Int { defaults.integer(forKey: key("coreActionCount")) }
+
+    /// `LeeoAnalyticsCenter` 가 핵심 행동을 보낼 때 부른다. 앱이 따로 부를 일은 없다.
+    @discardableResult
+    public func registerCoreAction() -> Int {
+        let n = coreActionCount + 1
+        defaults.set(n, forKey: key("coreActionCount"))
+        NotificationCenter.default.post(name: Self.coreActionNotification, object: self)
+        return n
+    }
+
+    /// 핵심 행동이 막 기록됐다 — 인터뷰 설문(`LeeoInterview`)이 이 순간을 기다린다. 부른 스레드에서 온다.
+    public static let coreActionNotification = Notification.Name("LeeoEngagement.coreAction")
+
     // MARK: - 프롬프트 쿨다운/버전 기록 (LeeoReviewRequest 가 사용)
 
     func lastPromptDate(_ id: String) -> Date? { defaults.object(forKey: key("lastPrompt.\(id)")) as? Date }
@@ -97,6 +112,10 @@ public final class LeeoEngagement: @unchecked Sendable {
     // 한 문장 의견 기록 (LeeoVoice 가 사용) — 같은 저장소 · 같은 접두어라 reset() 이 함께 지운다.
     func voiceValue(_ k: String) -> Any? { defaults.object(forKey: key("voice.\(k)")) }
     func setVoiceValue(_ v: Any?, _ k: String) { defaults.set(v, forKey: key("voice.\(k)")) }
+
+    // 인터뷰 설문 기록 (LeeoInterview 가 사용) — 같은 저장소 · 같은 접두어라 reset() 이 함께 지운다.
+    func interviewValue(_ k: String) -> Any? { defaults.object(forKey: key("interview.\(k)")) }
+    func setInterviewValue(_ v: Any?, _ k: String) { defaults.set(v, forKey: key("interview.\(k)")) }
 
     /// 테스트/디버그용 — 모든 기록 초기화.
     public func reset() {

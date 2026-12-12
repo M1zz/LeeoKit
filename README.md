@@ -866,6 +866,18 @@ App Store '앱 내 이벤트'(세일 카드)는 앱 안으로 들어가는 링�
 - 해낸 일을 세지 않는 앱(`registerSignificantEvent` 를 안 부르는 앱)에는 뜨지 않는다 — 도움이 됐다는 신호가 없다.
 - 같은 한 줄이 페이월(구매 단추 아래) · 팁 화면 · 부탁 카드에 선다(`LeeoSupportWords.why`). 분석 이벤트 `support_ask_shown`(kind: tip · purchase).
 
+## 인터뷰 설문 (LeeoInterview, v3.73) — 오래 쓴 사람에게 한 번, 짧게 묻고 인터뷰를 청한다
+
+루트 화면에 `.leeoInterviewSurvey(Spec.self)` 한 줄. 처음 쓴 지 7일이 지났고 핵심 행동(`.coreAction`)을 3번 이상 한 사람에게
+(핵심 행동을 보내지 않는 앱이면 5번 이상 켠 사람) **핵심 행동 직후 한 번** 시트로 묻는다 — 어떻게 알게 됐는지(고르기) ·
+어떤 일에 쓰는지(한 줄) · "15분 이야기 나눠 주실 수 있나요?" 에 좋다면 연락처(이메일 · 메신저 ID). 판단은 기기 안에서만,
+설치마다 한 번이라 닫아도 · 버전이 바뀌어도 다시 묻지 않는다. 핵심 행동은 `LeeoAnalyticsCenter` 를 거치면 기기 안에서도
+센다(`LeeoEngagement.coreActionCount`). 답은 피드백 허브로 — `type` 이 연락처가 있으면 `interview`, 없으면 `survey`, 연락처는
+원래 있던 `contactEmail` 칸, `deviceInfo` 에 `알게 된 곳:` · `설치:` · `핵심 행동:` 줄. 새 필드가 없어 스키마 배포가 필요 없다.
+끄거나 문구를 바꾸려면 Spec 에 `static var interview: LeeoInterviewConfig { .init(useQuestion: "…") }` (`.off` 로 끔).
+확인할 때는 실행 환경변수 `LEEO_INTERVIEW_FORCE=1` — 조건 없이 켤 때 바로 뜬다. 연락처를 받으므로 그 앱의 App Store
+개인정보 라벨에 '연락처 정보 — 이메일 주소(개발자 연락용, 사용자와 연결)' 를 더한다.
+
 ## 큰 글씨 따라가기 (leeoFont, v3.69) — 고정 크기 글자도 설정을 따라
 
 `.font(.system(size: 17))` 는 설정 ▸ 손쉬운 사용 ▸ 더 큰 텍스트를 따라가지 않는다. 디자인이 정한 크기는 지키면서 따라가게:

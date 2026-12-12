@@ -95,12 +95,16 @@ public protocol LeeoAppSpec {
 
     /// 내 데이터는 어디에 — 이 기기에만 있는 것 · 내 iCloud 에 가는 것 (→ LeeoDataPromiseView).
     static var dataPromise: LeeoDataPromise { get }
+
+    /// 오래 쓴 사람에게 한 번 묻는 짧은 설문 · 인터뷰 제안 (→ LeeoInterview). 끄거나 문구만 바꾼다.
+    static var interview: LeeoInterviewConfig { get }
 }
 
 public extension LeeoAppSpec {
     static var appGroups: [String] { [] }
     static var vaultUsesICloud: Bool { true }
     static var dataPromise: LeeoDataPromise { LeeoDataPromise() }
+    static var interview: LeeoInterviewConfig { LeeoInterviewConfig() }
     /// 기본값 — 현지화된 번들 표시 이름, 없으면 `appName`.
     static var displayName: String { LeeoAppDisplayName.resolve(fallback: appName) }
 

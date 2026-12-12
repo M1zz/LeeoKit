@@ -188,6 +188,10 @@ public enum LeeoAnalyticsCenter {
         lock.lock()
         let current = sink
         lock.unlock()
+        // 핵심 행동은 기기 안에서도 센다 — 서버로는 하루 한 번이지만 "오래 쓴 사람" 은 횟수로 가린다.
+        if event.name.hasPrefix(LeeoUsageReporter.coreActionPrefix) {
+            LeeoEngagement.shared.registerCoreAction()
+        }
         current.track(event)
     }
 }
