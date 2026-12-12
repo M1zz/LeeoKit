@@ -139,7 +139,8 @@ public final class LeeoDiagnostics: NSObject, MXMetricManagerSubscriber {
     /// 허브가 묻는 것은 "이 버전이 앞 버전보다 느린가" 라, 버전마다 설치 하나의 한 장이면 된다.
     /// 앞에 1분도 안 떠 있던 날이나 두 버전이 섞인 날은 건너뛰고 다음 날 것을 쓴다.
     public func didReceive(_ payloads: [MXMetricPayload]) {
-        guard let config, isEnabled?() ?? true else { return }
+        // 성능 묶음도 개발자의 부탁이다 — 껐으면 보내지 않는다 (→ LeeoDataPromise "끄면 아무것도 보내지 않아요").
+        guard let config, isEnabled?() ?? true, LeeoImprovementData.isOn else { return }
         let sentKey = "leeo.metrics.sentVersion"
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "-"
         guard UserDefaults.standard.string(forKey: sentKey) != version else { return }
