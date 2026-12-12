@@ -66,6 +66,28 @@ public extension View {
     }
 }
 
+// MARK: - 화면 위에 뜨는 카드의 바탕
+
+/// 화면 아래에 잠깐 뜨는 카드(Siri 소개 · 새 버전 · 함께 쓰기)의 바탕.
+///
+/// **불투명하다.** 반투명 재질은 아래 화면이 비쳐, 무엇 위에 뜨느냐에 따라 글씨 대비가 달라진다 —
+/// 손쉬운 사용 점검이 앱마다 다르게 걸렸다. 떠 있다는 것은 그림자와 가는 테두리가 말한다.
+struct LeeoFloatingCard: ViewModifier {
+    @Environment(\.leeoStyle) private var theme
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
+        content
+            .background(shape.fill(theme.surface))
+            .overlay(shape.strokeBorder(theme.text.opacity(0.08), lineWidth: 1))
+            .shadow(color: .black.opacity(0.15), radius: 16, y: 6)
+    }
+}
+
+extension View {
+    func leeoFloatingCard() -> some View { modifier(LeeoFloatingCard()) }
+}
+
 // MARK: - 크로스 플랫폼 시스템 색 (iOS/Catalyst ↔ macOS)
 
 public extension Color {

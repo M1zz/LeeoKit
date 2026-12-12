@@ -123,8 +123,7 @@ struct LeeoUpdateCard: View {
         }
         .padding(14)
         .frame(maxWidth: 520)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.regularMaterial))
-        .shadow(color: .black.opacity(0.15), radius: 16, y: 6)
+        .leeoFloatingCard()
         .accessibilityElement(children: .contain)
     }
 }

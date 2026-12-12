@@ -50,8 +50,8 @@ struct LeeoSiriIntroHost: ViewModifier {
     @State private var phrases: [String] = []
     @State private var showingAll = false
 
-    /// 손대지 않으면 이만큼 뒤에 걷힌다. 문장을 읽을 틈을 둔다.
-    private static let visibleFor: Duration = .seconds(20)
+    /// 손대지 않으면 이만큼 뒤에 걷힌다. 문장을 읽을 틈은 두되, 아래쪽 단추를 오래 가리지 않는다.
+    private static let visibleFor: Duration = .seconds(12)
 
     /// Siri 가 알아듣는 이름은 지금 언어의 홈 화면 이름이다.
     private var spokenName: String { LeeoAppDisplayName.resolve(fallback: appName) }
@@ -128,7 +128,8 @@ struct LeeoSiriIntroCard: View {
                 Text(L("앱을 열지 않아도 돼요. 단축어 앱에서도 쓸 수 있어요.",
                        comment: "Siri intro card: one line under the phrases"))
                     .font(.caption)
-                    .foregroundStyle(theme.textMuted)
+                    // 작은 글씨라 `textMuted` 로는 대비가 모자란다 — 본문 색을 조금만 물린다.
+                    .foregroundStyle(theme.text.opacity(0.8))
                     .fixedSize(horizontal: false, vertical: true)
                 Button(action: onShowAll) {
                     Text(L("모두 보기", comment: "Siri intro card: button that opens the full list of Siri phrases"))
@@ -153,8 +154,7 @@ struct LeeoSiriIntroCard: View {
         }
         .padding(14)
         .frame(maxWidth: 520)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.regularMaterial))
-        .shadow(color: .black.opacity(0.15), radius: 16, y: 6)
+        .leeoFloatingCard()
         .accessibilityElement(children: .contain)
     }
 }
