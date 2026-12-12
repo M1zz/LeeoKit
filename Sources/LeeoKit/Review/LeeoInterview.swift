@@ -29,11 +29,15 @@ public struct LeeoInterviewConfig: Sendable {
     public var useQuestion: String?
     /// "15분 이야기 나눠 주실 수 있나요?" 대신 청할 말. nil 이면 기본 문구.
     public var invite: String?
+    /// 인터뷰 보상 안내 — 이 앱 평생 이용권, 이미 샀으면 개발자의 다른 앱 하나.
+    /// 팔 것이 없는 무료 앱은 false (평생 이용권이 뜻이 없다). 보상은 인터뷰 뒤 개발자가 직접 보낸다.
+    public var offersReward: Bool
 
-    public init(isEnabled: Bool = true, useQuestion: String? = nil, invite: String? = nil) {
+    public init(isEnabled: Bool = true, useQuestion: String? = nil, invite: String? = nil, offersReward: Bool = true) {
         self.isEnabled = isEnabled
         self.useQuestion = useQuestion
         self.invite = invite
+        self.offersReward = offersReward
     }
 
     public static let off = LeeoInterviewConfig(isEnabled: false)
@@ -56,6 +60,55 @@ public enum LeeoInterviewSource: String, CaseIterable, Identifiable, Sendable {
         case .web:              return L("웹 · 블로그", comment: "Interview source: web or blog")
         case .other:            return L("기타", comment: "Feedback type: other")
         }
+    }
+}
+
+/// 인터뷰 연락 방법. 메신저 ID 만으로는 어디로 연락할지 모르므로 고르게 한다.
+public enum LeeoInterviewChannel: String, CaseIterable, Identifiable, Sendable {
+    case email, kakao, line, whatsapp, telegram, wechat, other
+
+    public var id: String { rawValue }
+
+    /// 메신저 이름은 고유명사라 번역하지 않는다.
+    public var title: String {
+        switch self {
+        case .email:    return L("이메일", comment: "Feedback contact: email")
+        case .kakao:    return "KakaoTalk"
+        case .line:     return "LINE"
+        case .whatsapp: return "WhatsApp"
+        case .telegram: return "Telegram"
+        case .wechat:   return "WeChat"
+        case .other:    return L("기타", comment: "Feedback type: other")
+        }
+    }
+
+    var placeholder: String {
+        switch self {
+        case .email: return "name@example.com"
+        case .other: return L("이메일 또는 메신저 ID", comment: "Interview: contact field placeholder (email or messenger ID)")
+        default:     return "\(title) ID"
+        }
+    }
+
+    /// 그 나라에서 많이 쓰는 메신저를 앞에. 이메일은 늘 맨 앞, 기타는 맨 뒤.
+    static func ordered(region: String?) -> [LeeoInterviewChannel] {
+        let first: [LeeoInterviewChannel]
+        switch region {
+        case "KR":             first = [.kakao]
+        case "JP", "TW", "TH": first = [.line]
+        case "CN":             first = [.wechat]
+        case "RU", "UA", "IR": first = [.telegram]
+        default:               first = []
+        }
+        let rest: [LeeoInterviewChannel] = [.whatsapp, .telegram, .line, .kakao, .wechat].filter { !first.contains($0) }
+        return [.email] + first + rest + [.other]
+    }
+
+    /// 허브가 읽는 연락처 — 이메일은 그대로, 메신저는 "WhatsApp: id".
+    func contact(_ value: String) -> String {
+        let v = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !v.isEmpty else { return "" }
+        return self == .email || self == .other ? v : "\(title): \(v)"
     }
 }
 
@@ -145,6 +198,8 @@ struct LeeoInterviewSheet<Spec: LeeoAppSpec>: View {
     @State private var use = ""
     @State private var wantsInterview = false
     @State private var contact = ""
+    @State private var channel: LeeoInterviewChannel = .email
+    private let channels = LeeoInterviewChannel.ordered(region: Locale.current.region?.identifier)
     @State private var sent = false
     @State private var submitted = false
 
@@ -245,13 +300,26 @@ struct LeeoInterviewSheet<Spec: LeeoAppSpec>: View {
             Text(L("연락처를 남기시면 개발자가 직접 연락드려요.", comment: "Interview: leave a contact and the developer reaches out"))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
+            if config.offersReward {
+                Label(L("인터뷰해 주시면 이 앱 평생 이용권을 드려요. 이미 구매하셨다면 개발자의 다른 앱 하나를 드려요.",
+                        comment: "Interview reward: lifetime access to this app for an interview; if already purchased, one of the developer's other apps instead"),
+                      systemImage: "gift.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.tint)
+            }
             Toggle(L("좋아요, 이야기할게요", comment: "Interview: yes, I'll talk"), isOn: $wantsInterview.animation(.snappy))
                 .font(.subheadline.weight(.semibold))
             if wantsInterview {
-                TextField(L("이메일 또는 메신저 ID", comment: "Interview: contact field placeholder (email or messenger ID)"), text: $contact)
+                Picker(L("연락 방법", comment: "Interview: how should the developer contact you (email, KakaoTalk, LINE …)"), selection: $channel) {
+                    ForEach(channels) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.menu)
+                .font(.subheadline)
+                TextField(channel.placeholder, text: $contact)
                     .autocorrectionDisabled()
                     #if os(iOS) || os(visionOS)
-                    .textContentType(.emailAddress)
+                    .textContentType(channel == .email ? .emailAddress : nil)
+                    .keyboardType(channel == .email ? .emailAddress : .default)
                     .textInputAutocapitalization(.never)
                     #endif
                     .padding(14)
@@ -296,10 +364,12 @@ struct LeeoInterviewSheet<Spec: LeeoAppSpec>: View {
     private func submit() {
         guard !submitted else { return }
         submitted = true
-        let contact = wantsInterview ? trimmedContact : ""
+        let contact = wantsInterview ? channel.contact(contact) : ""
         let type = LeeoInterview.recordType(contact: contact)
         let message = LeeoInterview.message(source: source, use: use, useQuestion: useQuestion)
-        let lines = LeeoInterview.contextLines(source: source, engagement: engagement)
+        var lines = LeeoInterview.contextLines(source: source, engagement: engagement)
+        if !contact.isEmpty { lines.append("연락 방법: \(channel.rawValue)") }
+        if !contact.isEmpty, config.offersReward { lines.append("보상 안내: 평생 이용권 · 구매자는 다른 앱") }
         LeeoAnalyticsCenter.track(.custom(name: "interview_sent:\(type)", parameters: [:]))
         Task.detached {
             do {

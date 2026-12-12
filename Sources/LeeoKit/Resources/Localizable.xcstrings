@@ -93063,6 +93063,306 @@
           }
         }
       }
+    },
+    "연락 방법" : {
+      "comment" : "Interview: how should the developer contact you (email, KakaoTalk, LINE …)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "طريقة التواصل"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Způsob kontaktu"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontakt via"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontakt über"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τρόπος επικοινωνίας"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact via"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contacto por"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yhteystapa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me contacter par"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hubungi lewat"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contatto tramite"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連絡方法"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연락 방법"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontakt via"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact via"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sposób kontaktu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contato por"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Способ связи"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontakt via"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ช่องทางติดต่อ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İletişim yolu"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liên hệ qua"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "联系方式"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聯絡方式"
+          }
+        }
+      }
+    },
+    "인터뷰해 주시면 이 앱 평생 이용권을 드려요. 이미 구매하셨다면 개발자의 다른 앱 하나를 드려요." : {
+      "comment" : "Interview reward: lifetime access to this app for an interview; if already purchased, one of the developer's other apps instead",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شارك في المقابلة واحصل على وصول مدى الحياة إلى هذا التطبيق. اشتريته بالفعل؟ اختر تطبيقًا آخر من تطبيقات المطوّر بدلًا منه."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za rozhovor dostanete doživotní přístup k této aplikaci. Už jste zaplatili? Vyberte si místo toho jinou aplikaci od vývojáře."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deltag i interviewet, og få livstidsadgang til appen. Har du allerede betalt? Så vælg en af udviklerens andre apps."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für das Interview bekommst du lebenslangen Zugang zu dieser App. Schon gekauft? Dann such dir eine andere App des Entwicklers aus."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κάντε τη συνέντευξη και πάρτε πρόσβαση εφ' όρου ζωής σε αυτή την εφαρμογή. Την έχετε ήδη αγοράσει; Διαλέξτε μια άλλη εφαρμογή του δημιουργού."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do the interview and get lifetime access to this app. Already paid? Pick one of the developer's other apps instead."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por la entrevista te damos acceso de por vida a esta app. ¿Ya la compraste? Elige otra de las apps del desarrollador."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haastattelusta saat elinikäisen käyttöoikeuden tähän sovellukseen. Oletko jo ostanut sen? Valitse sen sijaan jokin kehittäjän toinen sovellus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En échange de l’entretien, profitez de cette app à vie. Déjà acheté ? Choisissez plutôt une autre app du développeur."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikut wawancara dan dapatkan akses seumur hidup ke aplikasi ini. Sudah membeli? Pilih salah satu aplikasi lain dari pengembang."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partecipa all’intervista e ricevi l’accesso a vita a questa app. L’hai già acquistata? Scegli un’altra app dello sviluppatore."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インタビューにご協力いただくと、このアプリを永久にご利用いただけます。購入済みの方には、開発者の別のアプリを1つお贈りします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인터뷰해 주시면 이 앱 평생 이용권을 드려요. 이미 구매하셨다면 개발자의 다른 앱 하나를 드려요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bli med på intervjuet og få livstidstilgang til appen. Har du allerede betalt? Velg en av utviklerens andre apper i stedet."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doe mee aan het interview en krijg levenslang toegang tot deze app. Al betaald? Kies dan een andere app van de ontwikkelaar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za rozmowę dostaniesz dożywotni dostęp do tej aplikacji. Masz ją już kupioną? Wybierz inną aplikację od tego samego twórcy."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Participe da entrevista e ganhe acesso vitalício a este app. Já comprou? Escolha outro app do desenvolvedor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За интервью — пожизненный доступ к этому приложению. Уже купили? Выберите любое другое приложение разработчика."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ställ upp på intervjun och få livstidsåtkomst till appen. Har du redan betalat? Välj en av utvecklarens andra appar i stället."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ร่วมสัมภาษณ์แล้วรับสิทธิ์ใช้แอปนี้ตลอดชีพ ถ้าซื้อแล้ว เลือกแอปอื่นของนักพัฒนาได้หนึ่งแอป"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görüşmeye katılın, bu uygulamaya ömür boyu erişim kazanın. Zaten satın aldınız mı? Geliştiricinin başka bir uygulamasını seçin."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tham gia phỏng vấn để nhận quyền dùng ứng dụng này trọn đời. Đã mua rồi? Hãy chọn một ứng dụng khác của nhà phát triển."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参加访谈即可永久使用本应用。已经购买过？可改选开发者的另一款应用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "參加訪談即可永久使用本 App。已經購買過？可改選開發者的另一款 App。"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

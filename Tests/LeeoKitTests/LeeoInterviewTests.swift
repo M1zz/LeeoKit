@@ -98,4 +98,29 @@ final class LeeoInterviewTests: XCTestCase {
         XCTAssertEqual(lines.first, "알게 된 곳: friend")
         XCTAssertTrue(lines.contains("핵심 행동: 4"))
     }
+
+    // MARK: 연락 방법
+
+    func testChannelsPutRegionMessengerRightAfterEmail() {
+        XCTAssertEqual(LeeoInterviewChannel.ordered(region: "KR").prefix(2), [.email, .kakao])
+        XCTAssertEqual(LeeoInterviewChannel.ordered(region: "JP").prefix(2), [.email, .line])
+        XCTAssertEqual(LeeoInterviewChannel.ordered(region: "CN").prefix(2), [.email, .wechat])
+        for region in ["KR", "US", nil] {
+            let list = LeeoInterviewChannel.ordered(region: region)
+            XCTAssertEqual(Set(list), Set(LeeoInterviewChannel.allCases), "\(region ?? "nil") 에 빠진 방법")
+            XCTAssertEqual(list.count, LeeoInterviewChannel.allCases.count)
+            XCTAssertEqual(list.last, .other)
+        }
+    }
+
+    func testMessengerContactNamesThePlatform() {
+        XCTAssertEqual(LeeoInterviewChannel.kakao.contact("  leeo  "), "KakaoTalk: leeo")
+        XCTAssertEqual(LeeoInterviewChannel.email.contact("a@b.com"), "a@b.com")
+        XCTAssertEqual(LeeoInterviewChannel.whatsapp.contact("   "), "")
+    }
+
+    func testRewardIsOfferedByDefaultAndCanBeTurnedOff() {
+        XCTAssertTrue(LeeoInterviewConfig().offersReward)
+        XCTAssertFalse(LeeoInterviewConfig(offersReward: false).offersReward)
+    }
 }
