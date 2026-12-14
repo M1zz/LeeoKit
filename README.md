@@ -878,6 +878,21 @@ App Store '앱 내 이벤트'(세일 카드)는 앱 안으로 들어가는 링�
 확인할 때는 실행 환경변수 `LEEO_INTERVIEW_FORCE=1` — 조건 없이 켤 때 바로 뜬다. 연락처를 받으므로 그 앱의 App Store
 개인정보 라벨에 '연락처 정보 — 이메일 주소(개발자 연락용, 사용자와 연결)' 를 더한다.
 
+## 베타 테스터 (LeeoBeta, v3.74) — TestFlight 공개 링크로 앱 안에서 모집
+
+계약에 링크 하나를 적으면 설정의 지원 칸(`LeeoSupportSection`)에 줄이 저절로 선다.
+
+```swift
+static let beta: LeeoBetaConfig? = LeeoBetaConfig(
+    testFlightURL: URL(string: "https://testflight.apple.com/join/XXXXXXXX")!)
+```
+
+- App Store 빌드: 의견을 보낸 적이 있거나 10번 넘게 연 사람에게만 "베타 테스터 되기" 줄이 보인다. 화면은 하는 일 → 받는 것 → 주의 → TestFlight로 참여 순서로, "다음에 할게요" 를 누르면 다시 안 보인다.
+- TestFlight 빌드(`AppTransaction.environment == .sandbox`): 모집 대신 "베타 테스터" 줄과 배지, 이번 과제가 어디 있고 어떻게 알리는지.
+- 테스트 빌드의 인앱 구매는 샌드박스라 유료 기능이 저절로 무료다. 따로 열어 주지 않는다.
+- 운영 규칙: https://m1zz.github.io/portfolio-github-pages/beta/ (2주 주기 · 과제 1개 · 두 주기 연속 보고 없으면 쉬는 중 · 6주기면 평생 이용권). App Store 리뷰 · 별점은 조건에도 보상에도 넣지 않는다.
+- 다른 자리에 두려면 `LeeoBetaInviteView(config:)` · `LeeoBetaTesterView(config:)` · `LeeoBetaBadge()` 를 직접 쓴다.
+
 ## 큰 글씨 따라가기 (leeoFont, v3.69) — 고정 크기 글자도 설정을 따라
 
 `.font(.system(size: 17))` 는 설정 ▸ 손쉬운 사용 ▸ 더 큰 텍스트를 따라가지 않는다. 디자인이 정한 크기는 지키면서 따라가게:

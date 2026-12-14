@@ -54,6 +54,8 @@ public struct LeeoSupportSection<Spec: LeeoAppSpec>: View {
                   systemImage: "envelope.badge")
         }
         LeeoSentFeedbackRow<Spec>()
+        // 베타 테스터 — 계약에 TestFlight 링크가 있으면. 테스트 빌드면 테스터 안내, 아니면 조건이 맞는 사람에게만 모집.
+        LeeoBetaRow<Spec>()
         // 리뷰 남기기 — appStoreID 가 있으면 작성 페이지로, 없으면 시스템 평점 프롬프트
         Button {
             if let id = Spec.appStoreID, let url = LeeoReviewRequest.writeReviewURL(appStoreID: id) {
