@@ -5,7 +5,7 @@
 - [x] `invitesScreenshot` 모든 유형 true, 문의 · 기타용 칸 이름 · 안내(새 문자열 2개 24개 언어)
 - [x] `LeeoFeedbackConfig.acceptsScreenshots` 기본 true — 사진 필드가 없는 컨테이너는 `submit` 이 사진만 빼고 다시 보내므로 글은 늘 간다. README · BUG_CATEGORIES 고침
 - [x] `swift test` 415개 통과
-- [ ] 커밋 · 태그 v3.75.0
+- [x] 커밋 · 태그 v3.75.0
 - [ ] macOS 피드백 화면에는 아직 사진 칸이 없다(`#if canImport(UIKit)`)
 
 ## 베타 테스터 모집 (2026-12-14)
