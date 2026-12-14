@@ -1,5 +1,15 @@
 # LeeoKit todo
 
+## 베타 테스터 모집 (2026-12-14)
+- [x] `LeeoBetaConfig` (계약 `beta`), 모집 조건 순수 함수 `LeeoBeta.invites`, TestFlight 빌드 판별(`bootstrap` 이 미리 묻는다)
+- [x] 지원 칸에 `LeeoBetaRow` — 모집 화면 · 테스터 안내 · 배지, 새 문자열 21개 23개 언어, 시험 6개
+- [x] 조건이 맞는 사람에게 한 번 가운데 카드로 제안(`LeeoBetaInviteHost`)
+- [x] 먼저 꺼내는 카드 꼴 통일(`LeeoPromptCard`): Siri 소개 · 새 버전 · 앱 추천을 아래 작은 카드에서 가운데 카드로, 공지 · 축하 · 응원 부탁도 같은 틀 · 글씨(.title2 / .body, 버튼 50pt)
+- [ ] 실기기에서 카드 하나씩 확인(아이폰 · 아이패드 · 맥 · 큰 글씨)
+- [ ] PR 머지 · 태그 v3.74.0
+- [ ] 앱마다 TestFlight 공개 링크를 만들어 `beta` 에 적기 (시범 앱 하나부터)
+- [ ] 실기기: App Store 빌드에서 모집 줄, TestFlight 빌드에서 테스터 줄이 서는지
+
 ## 선물 받기를 App Store 오퍼 코드로 — 3.1.1 리젝 대응 1단계 (2026-11-05)
 
 > 계기: 소모성 선물 상품 → LeeoKit 코드 → 받는 앱이 코드로 Pro 를 연다. 심사가 "자체 방법으로 기능을 연다"(3.1.1)로 거듭 리젝.

@@ -53,24 +53,22 @@ struct LeeoCrossPromoHost: ViewModifier {
     @State private var storePage: LeeoStorePage?
     @State private var busy = false
 
-    /// 손대지 않으면 이만큼 뒤에 걷힌다.
-    private static let visibleFor: Duration = .seconds(15)
     /// 앱이 성공을 알리는 화면(체크 표시 · 토스트)이 먼저 지나가게.
     private static let settleDelay: Duration = .seconds(1.5)
 
     func body(content: Content) -> some View {
         content
-            .overlay(alignment: .bottom) {
+            .overlay {
                 if let offer {
-                    LeeoCrossPromoCard(listing: offer.listing,
-                                       onOpen: { open(offer) },
-                                       onClose: { close(offer) })
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 12)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                    LeeoPromptScrim(onDismiss: { close(offer) }) {
+                        LeeoCrossPromoCard(listing: offer.listing,
+                                           onOpen: { open(offer) },
+                                           onClose: { close(offer) })
+                    }
+                    .leeoPromptTransition()
                 }
             }
-            .animation(.spring(duration: 0.4), value: offer)
+            .animation(LeeoPromptAnimation.present, value: offer)
             .onChange(of: offer) { _, now in if now == nil { LeeoPromptStage.shared.end("crossPromo") } }
             .leeoStorePage($storePage)
             .task { await LeeoCrossPromoCatalog.refresh() }
@@ -110,8 +108,6 @@ struct LeeoCrossPromoHost: ViewModifier {
             history.markShown(app.id)
             track("cross_promo_shown", app)
             offer = shown
-            try? await Task.sleep(for: Self.visibleFor)
-            if offer == shown { offer = nil }
             return
         }
     }
@@ -137,62 +133,32 @@ struct LeeoCrossPromoCard: View {
     let listing: LeeoCrossPromoListing
     let onOpen: () -> Void
     let onClose: () -> Void
-    @Environment(\.leeoStyle) private var theme
 
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
+        LeeoPromptCard(
+            eyebrow: LeeoCrossPromoText.title,
+            title: listing.name,
+            message: LeeoCrossPromoText.sameMaker,
+            primary: LeeoCrossPromoText.view,
+            primaryAction: onOpen,
+            secondary: LeeoCrossPromoText.close,
+            secondaryAction: onClose
+        ) {
             icon
-            VStack(alignment: .leading, spacing: 2) {
-                Text(LeeoCrossPromoText.title)
-                    .font(.caption)
-                    .foregroundStyle(theme.textMuted)
-                Text(listing.name)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(theme.text)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(LeeoCrossPromoText.sameMaker)
-                    .font(.caption2)
-                    .foregroundStyle(theme.textMuted)
-            }
-            Spacer(minLength: 0)
-            Button(action: onOpen) {
-                Text(LeeoCrossPromoText.view)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 36)
-                    .background(Capsule().fill(theme.accent))
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(String(format: LeeoCrossPromoText.viewLabelFormat, listing.name))
-            Button(action: onClose) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(theme.textMuted)
-                    .frame(width: 32, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(LeeoCrossPromoText.close)
         }
-        .padding(.vertical, 10)
-        .padding(.leading, 12)
-        .padding(.trailing, 4)
-        .frame(maxWidth: 520)
-        .leeoFloatingCard()
-        .accessibilityElement(children: .contain)
+        .accessibilityHint(String(format: LeeoCrossPromoText.viewLabelFormat, listing.name))
     }
 
     private var icon: some View {
-        AsyncImage(url: listing.iconURL) { image in
+        let size = LeeoPromptMetrics.iconSize
+        return AsyncImage(url: listing.iconURL) { image in
             image.resizable().interpolation(.high)
         } placeholder: {
             Color.secondary.opacity(0.15)
         }
-        .frame(width: 48, height: 48)
-        .clipShape(RoundedRectangle(cornerRadius: 48 * 0.225, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 48 * 0.225, style: .continuous)
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: size * 0.225, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: size * 0.225, style: .continuous)
             .strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5))
         .accessibilityHidden(true)
     }

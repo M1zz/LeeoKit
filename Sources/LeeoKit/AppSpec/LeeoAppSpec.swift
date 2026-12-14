@@ -98,6 +98,9 @@ public protocol LeeoAppSpec {
 
     /// 오래 쓴 사람에게 한 번 묻는 짧은 설문 · 인터뷰 제안 (→ LeeoInterview). 끄거나 문구만 바꾼다.
     static var interview: LeeoInterviewConfig { get }
+
+    /// 베타 테스터 모집 — TestFlight 공개 링크 (→ LeeoBeta). 없으면 모집 줄이 서지 않는다.
+    static var beta: LeeoBetaConfig? { get }
 }
 
 public extension LeeoAppSpec {
@@ -105,6 +108,8 @@ public extension LeeoAppSpec {
     static var vaultUsesICloud: Bool { true }
     static var dataPromise: LeeoDataPromise { LeeoDataPromise() }
     static var interview: LeeoInterviewConfig { LeeoInterviewConfig() }
+    /// 기본값 — 모집하지 않는다.
+    static var beta: LeeoBetaConfig? { nil }
     /// 기본값 — 현지화된 번들 표시 이름, 없으면 `appName`.
     static var displayName: String { LeeoAppDisplayName.resolve(fallback: appName) }
 

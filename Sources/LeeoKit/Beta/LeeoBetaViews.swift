@@ -1,0 +1,246 @@
+//
+//  LeeoBetaViews.swift
+//  LeeoKit
+//
+//  베타 테스터 화면 — 모집(App Store 빌드)과 테스터 안내(TestFlight 빌드).
+//  `LeeoSupportSection` 이 계약에 `beta` 가 있으면 `LeeoBetaRow` 를 저절로 세운다.
+//
+//  모집 화면은 받는 것보다 **하는 일을 먼저** 적는다 — 권한만 보고 들어오는 사람을 거른다.
+//
+
+#if !os(watchOS)
+import SwiftUI
+
+/// 설정 지원 칸의 한 줄. 테스트 빌드면 "베타 테스터" 안내, 아니면 조건이 맞는 사람에게만 모집.
+public struct LeeoBetaRow<Spec: LeeoAppSpec>: View {
+    @State private var isBeta: Bool
+    @State private var invites: Bool
+
+    /// ⚠️ 무엇을 보일지 **처음 그릴 때** 정한다. 아무것도 안 그리는 뷰의 `.task` 는 돌지 않는다.
+    ///    테스트 빌드인지는 `bootstrap` 이 미리 물어 둔다(`LeeoBeta.knownBetaBuild`).
+    public init() {
+        let beta = LeeoBeta.knownBetaBuild ?? false
+        _isBeta = State(initialValue: beta)
+        _invites = State(initialValue: LeeoBeta.invites(
+            config: Spec.beta, isBetaBuild: beta, dismissed: LeeoBeta.isInviteDismissed,
+            hasSentFeedback: !LeeoFeedbackService(spec: Spec.self).sentFeedback.isEmpty,
+            launchCount: LeeoEngagement.shared.launchCount))
+    }
+
+    public var body: some View {
+        if let config = Spec.beta {
+            if isBeta {
+                NavigationLink(destination: LeeoBetaTesterView(config: config)) {
+                    HStack {
+                        Label(LeeoBetaText.tester, systemImage: "testtube.2")
+                        Spacer()
+                        LeeoBetaBadge()
+                    }
+                }
+            } else if invites {
+                NavigationLink(destination: LeeoBetaInviteView(config: config) { invites = false }) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Label(LeeoBetaText.become, systemImage: "testtube.2")
+                        Text(LeeoBetaText.pitch)
+                            .font(.body)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .task {
+                    // 미리 묻기 전에 그렸으면 여기서 다시 — 테스트 빌드면 모집 대신 테스터 줄.
+                    if await LeeoBeta.isBetaBuild() { isBeta = true }
+                }
+            }
+        }
+    }
+}
+
+/// 베타 테스터 제안 — 조건이 맞는 사람에게 한 번, 다른 카드와 같은 가운데 카드로.
+/// 묻는 것(`.ask`)이라 이번 실행에 이미 무언가 물었거나 떠 있으면 다음 실행으로 미룬다.
+struct LeeoBetaInviteHost: ViewModifier {
+    @State private var config: LeeoBetaConfig?
+    @Environment(\.openURL) private var openURL
+    private static let stageID = "betaInvite"
+
+    func body(content: Content) -> some View {
+        content
+            .overlay {
+                if let config {
+                    LeeoPromptScrim(onDismiss: { self.config = nil }) {
+                        LeeoBetaInviteCard(onJoin: { openURL(config.testFlightURL); self.config = nil },
+                                           onLater: { self.config = nil })
+                    }
+                    .leeoPromptTransition()
+                }
+            }
+            .animation(LeeoPromptAnimation.present, value: config)
+            .onChange(of: config) { _, now in if now == nil { LeeoPromptStage.shared.end(Self.stageID) } }
+            .task { await check() }
+    }
+
+    @MainActor
+    private func check() async {
+        let defaults = UserDefaults.standard
+        guard let registration = LeeoBeta.registration, !defaults.bool(forKey: LeeoBeta.offeredKey),
+              LeeoEngagement.shared.launchCount > 1 else { return }
+        // 공지 · 새 버전 · 축하가 먼저 뜰 틈을 준다.
+        try? await Task.sleep(for: .seconds(6))
+        for _ in 0..<30 where LeeoCelebration.shared.current != nil {
+            try? await Task.sleep(for: .seconds(1))
+        }
+        let isBeta = await LeeoBeta.isBetaBuild()
+        guard LeeoBeta.invites(config: registration.config, isBetaBuild: isBeta,
+                               dismissed: LeeoBeta.isInviteDismissed,
+                               hasSentFeedback: registration.hasSentFeedback(),
+                               launchCount: LeeoEngagement.shared.launchCount),
+              LeeoPromptStage.shared.begin(Self.stageID, .ask) else { return }
+        defaults.set(true, forKey: LeeoBeta.offeredKey)
+        config = registration.config
+    }
+}
+
+struct LeeoBetaInviteCard: View {
+    let onJoin: () -> Void
+    let onLater: () -> Void
+
+    var body: some View {
+        LeeoPromptCard(
+            eyebrow: LeeoBetaText.tester, eyebrowSymbol: "testtube.2",
+            title: LeeoBetaText.pitch,
+            primary: LeeoBetaText.join, primaryAction: onJoin,
+            secondary: LeeoBetaText.later, secondaryAction: onLater
+        ) {
+            LeeoPromptAppIcon()
+        } rows: {
+            LeeoPromptRow(symbol: "camera.viewfinder", text: LeeoBetaText.dutyReport)
+            LeeoPromptRow(symbol: "lock.open", text: LeeoBetaText.benefitFree)
+            LeeoPromptRow(symbol: "graduationcap", text: LeeoBetaText.benefitGraduate)
+        }
+    }
+}
+
+/// 테스트 빌드에서 붙는 작은 배지.
+public struct LeeoBetaBadge: View {
+    public init() {}
+    public var body: some View {
+        Text(LeeoBetaText.badge)
+            .font(.body.weight(.semibold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 2)
+            .background(Capsule().fill(Color.orange))
+    }
+}
+
+/// 모집 화면 — 하는 일 → 받는 것 → 주의 → 참여.
+public struct LeeoBetaInviteView: View {
+    private let config: LeeoBetaConfig
+    private let onDismiss: () -> Void
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+
+    public init(config: LeeoBetaConfig, onDismiss: @escaping () -> Void = {}) {
+        self.config = config
+        self.onDismiss = onDismiss
+    }
+
+    public var body: some View {
+        List {
+            Section {
+                Text(LeeoBetaText.pitch).font(.body)
+            }
+            Section(LeeoBetaText.duties) {
+                Label(LeeoBetaText.dutyTask, systemImage: "checklist")
+                Label(LeeoBetaText.dutyReport, systemImage: "camera.viewfinder")
+                Label(LeeoBetaText.oneLineIsFine, systemImage: "text.bubble")
+                Label(LeeoBetaText.resting, systemImage: "moon.zzz")
+            }
+            Section(LeeoBetaText.benefits) {
+                Label(LeeoBetaText.benefitFree, systemImage: "lock.open")
+                Label(LeeoBetaText.benefitEarly, systemImage: "sparkles")
+                Label(LeeoBetaText.benefitGraduate, systemImage: "graduationcap")
+            }
+            Section {
+                Label(LeeoBetaText.caution, systemImage: "exclamationmark.triangle")
+                    .foregroundStyle(.orange)
+            }
+            Section {
+                Button {
+                    openURL(config.testFlightURL)
+                } label: {
+                    Label(LeeoBetaText.join, systemImage: "arrow.up.forward.app")
+                        .font(.headline)
+                }
+                Link(destination: config.rulesURL) {
+                    Label(LeeoBetaText.rules, systemImage: "doc.text")
+                }
+                Button(role: .cancel) {
+                    LeeoBeta.isInviteDismissed = true
+                    onDismiss()
+                    dismiss()
+                } label: {
+                    Text(LeeoBetaText.later)
+                }
+            }
+        }
+        .navigationTitle(LeeoBetaText.become)
+    }
+}
+
+/// 테스트 빌드의 안내 — 이번 과제가 어디 있고 어떻게 알리는지.
+public struct LeeoBetaTesterView: View {
+    private let config: LeeoBetaConfig
+
+    public init(config: LeeoBetaConfig) { self.config = config }
+
+    public var body: some View {
+        List {
+            Section {
+                HStack {
+                    Text(LeeoBetaText.thanks).font(.headline)
+                    Spacer()
+                    LeeoBetaBadge()
+                }
+            }
+            Section(LeeoBetaText.howToReport) {
+                Label(LeeoBetaText.whereTask, systemImage: "checklist")
+                Label(LeeoBetaText.screenshot, systemImage: "camera.viewfinder")
+                Label(LeeoBetaText.oneLineIsFine, systemImage: "text.bubble")
+                Label(LeeoBetaText.resting, systemImage: "moon.zzz")
+            }
+            Section {
+                Label(LeeoBetaText.caution, systemImage: "exclamationmark.triangle")
+                    .foregroundStyle(.orange)
+                Link(destination: config.rulesURL) {
+                    Label(LeeoBetaText.rules, systemImage: "doc.text")
+                }
+            }
+        }
+        .navigationTitle(LeeoBetaText.tester)
+    }
+}
+
+enum LeeoBetaText {
+    static var become: String { L("베타 테스터 되기", comment: "Beta: invite row and screen title") }
+    static var pitch: String { L("새 기능을 먼저 써 보고 같이 만들어 주세요", comment: "Beta: invite one-line pitch") }
+    static var tester: String { L("베타 테스터", comment: "Beta: tester row and screen title") }
+    static var badge: String { L("베타", comment: "Beta: small badge on the tester row (one short word)") }
+    static var duties: String { L("하는 일", comment: "Beta: section header, what the tester does") }
+    static var dutyTask: String { L("새 버전이 나오면 TestFlight 앱의 '테스트할 내용'을 해 봅니다", comment: "Beta duty: do the What to Test task") }
+    static var dutyReport: String { L("2주에 한 번, 스크린샷을 찍어 짧게 알려 줍니다", comment: "Beta duty: report every two weeks") }
+    static var oneLineIsFine: String { L("'문제 없었어요' 한 줄도 좋은 보고예요", comment: "Beta: a one-line 'no problems' report counts") }
+    static var resting: String { L("두 주기 연속 보고가 없으면 쉬는 중이 되고, 언제든 다시 돌아올 수 있어요", comment: "Beta: inactive testers rest and can return") }
+    static var benefits: String { L("받는 것", comment: "Beta: section header, what the tester gets") }
+    static var benefitFree: String { L("테스트 버전에서는 모든 유료 기능을 무료로 씁니다", comment: "Beta benefit: paid features free in TestFlight") }
+    static var benefitEarly: String { L("새 기능을 누구보다 먼저 봅니다", comment: "Beta benefit: early access") }
+    static var benefitGraduate: String { L("6번의 테스트 주기를 함께하면 App Store 버전 평생 이용권을 드려요", comment: "Beta benefit: lifetime pass after six cycles") }
+    static var caution: String { L("테스트 버전은 불안정할 수 있어요. 중요한 데이터는 미리 백업해 두세요.", comment: "Beta: caution about unstable builds") }
+    static var join: String { L("TestFlight로 참여하기", comment: "Beta: open the TestFlight public link") }
+    static var rules: String { L("운영 규칙 보기", comment: "Beta: open the program rules page") }
+    static var later: String { L("다음에 할게요", comment: "Beta: dismiss the invite") }
+    static var thanks: String { L("고마워요! 지금 테스트 버전을 쓰고 계세요", comment: "Beta: tester screen header in a TestFlight build") }
+    static var howToReport: String { L("보고하는 법", comment: "Beta: section header, how to report") }
+    static var whereTask: String { L("이번 과제는 TestFlight 앱의 '테스트할 내용'에 있어요", comment: "Beta: where this cycle's task is") }
+    static var screenshot: String { L("스크린샷을 찍으면 바로 TestFlight 피드백을 보낼 수 있어요", comment: "Beta: screenshot to send TestFlight feedback") }
+}
+#endif

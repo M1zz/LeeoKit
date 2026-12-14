@@ -85,21 +85,21 @@ struct LeeoSupportAskHost: ViewModifier {
             .overlay {
                 if let offer {
                     ZStack {
-                        Color.black.opacity(0.3)
+                        Color.black.opacity(LeeoPromptMetrics.scrim)
                             .ignoresSafeArea()
                             .onTapGesture { close() }   // 답 없이 닫으면 '다음에' (카드가 사라질 때 적는다)
                             .accessibilityHidden(true)
                         card(offer)
-                            .frame(maxWidth: 400)
+                            .frame(maxWidth: LeeoPromptMetrics.maxWidth)
                             .background(LeeoSupportCardBackground())
                             .padding(24)
                             .accessibilityElement(children: .contain)
                             .accessibilityAddTraits(.isModal)
                     }
-                    .transition(.opacity)
+                    .leeoPromptTransition()
                 }
             }
-            .animation(.easeInOut(duration: 0.25), value: offer)
+            .animation(LeeoPromptAnimation.present, value: offer)
             .onChange(of: offer) { _, now in if now == nil { LeeoPromptStage.shared.end(Self.stageID) } }
             .onReceive(NotificationCenter.default.publisher(for: LeeoEngagement.significantEventNotification)) { _ in
                 Task { @MainActor in await present() }

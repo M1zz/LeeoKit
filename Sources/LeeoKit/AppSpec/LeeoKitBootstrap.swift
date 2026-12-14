@@ -113,7 +113,11 @@ public enum LeeoKit {
         // 5. 개발자 공지 — 피드백과 같은 컨테이너를 알려 둔다. 읽기와 카드는 `.leeoCelebrations` 가 한다.
         if cloud { LeeoNotices.configure(Spec.feedback) }
 
-        // 6. 계약 감사 — DEBUG 에서만 출력된다.
+        // 6. 베타 테스터 — 테스트 빌드인지 미리 물어 둔다. 설정의 모집 · 테스터 줄이 처음 그릴 때 바로 읽는다.
+        LeeoBeta.register(spec)
+        if Spec.beta != nil, cloud { Task { _ = await LeeoBeta.isBetaBuild() } }
+
+        // 7. 계약 감사 — DEBUG 에서만 출력된다.
         if preflight {
             LeeoPreflight.report(spec, engagement: engagement)
         }

@@ -824,7 +824,7 @@ App Store '앱 내 이벤트'(세일 카드)는 앱 안으로 들어가는 링�
 ## 새 버전 안내 (LeeoUpdate, v3.50) — 무엇이 좋아졌는지 한 번, 강제하지 않고 (새 기능 알림)
 
 `.leeoCelebrations` 를 붙인 앱은 할 일이 없다. App Store 에 깔린 것보다 새 버전이 있으면
-화면 아래 작은 카드로 "새 버전이 나왔어요 · 버전 X에서 좋아진 점" 과 릴리즈 노트 앞 세 줄, [업데이트] 를 보여 준다.
+가운데 카드(`LeeoPromptCard`)로 "새 버전이 나왔어요 · 버전 X에서 좋아진 점" 과 릴리즈 노트 앞 세 줄, [업데이트] 를 보여 준다.
 
 - **업데이트한 뒤 처음 열었을 때도** 같은 카드로 "업데이트했어요 · 버전 X에서 좋아진 점" 을 한 번(v3.69).
   자동 업데이트로 올라간 사람은 앞의 카드를 볼 틈이 없어 무엇이 바뀌었는지 모른다. [업데이트] 단추는 없고,
@@ -878,6 +878,33 @@ App Store '앱 내 이벤트'(세일 카드)는 앱 안으로 들어가는 링�
 확인할 때는 실행 환경변수 `LEEO_INTERVIEW_FORCE=1` — 조건 없이 켤 때 바로 뜬다. 연락처를 받으므로 그 앱의 App Store
 개인정보 라벨에 '연락처 정보 — 이메일 주소(개발자 연락용, 사용자와 연결)' 를 더한다.
 
+## 앱이 먼저 꺼내는 카드는 한 가지 꼴 (LeeoPromptCard, v3.74)
+
+공지 · 새 버전 · Siri 소개 · 앱 추천 · 베타 테스터 제안 · 축하 · 응원 부탁이 모두 같은 가운데 카드로 뜬다.
+예전에는 Siri 소개 · 새 버전 · 앱 추천이 화면 아래의 작은 카드(footnote · caption 글씨, 12~15초 뒤 저절로 걷힘)였고,
+축하 · 공지는 가운데 큰 카드라 크기와 글씨가 제각각이었다.
+
+- 어두운 바탕 + 가운데 카드(최대 폭 380, 안쪽 24). 바깥을 누르거나 버튼으로 닫는다. 저절로 걷히지 않는다.
+- 머리 그림 64pt → 머리말(.body 굵게, 강조색) → 제목(.title2 굵게) → 본문(.body) → 그림 줄(.body) → 주 버튼 50pt · 보조 버튼 44pt.
+- 한 번에 하나만 — 띄우기 전에 `LeeoPromptStage` 에서 자리를 받는다. 묻는 것(앱 추천 · 응원 부탁 · 베타 제안)은 켤 때 하나까지.
+- 카드에서 다른 시트(Siri 모두 보기 · 요금제)로 갈 때는 카드가 걷힌 뒤에 시트를 올린다 — 겹쳐 뜨지 않게.
+
+## 베타 테스터 (LeeoBeta, v3.74) — TestFlight 공개 링크로 앱 안에서 모집
+
+계약에 링크 하나를 적으면 설정의 지원 칸(`LeeoSupportSection`)에 줄이 저절로 선다.
+
+```swift
+static let beta: LeeoBetaConfig? = LeeoBetaConfig(
+    testFlightURL: URL(string: "https://testflight.apple.com/join/XXXXXXXX")!)
+```
+
+- 같은 사람에게 두 번째 실행부터 **한 번** 가운데 카드로 제안한다(`LeeoBetaInviteHost`, `.leeoCelebrations` 가 붙인다). 닫아도 설정 줄은 남는다.
+- App Store 빌드: 의견을 보낸 적이 있거나 10번 넘게 연 사람에게만 "베타 테스터 되기" 줄이 보인다. 화면은 하는 일 → 받는 것 → 주의 → TestFlight로 참여 순서로, "다음에 할게요" 를 누르면 다시 안 보인다.
+- TestFlight 빌드(`AppTransaction.environment == .sandbox`): 모집 대신 "베타 테스터" 줄과 배지, 이번 과제가 어디 있고 어떻게 알리는지.
+- 테스트 빌드의 인앱 구매는 샌드박스라 유료 기능이 저절로 무료다. 따로 열어 주지 않는다.
+- 운영 규칙: https://m1zz.github.io/portfolio-github-pages/beta/ (2주 주기 · 과제 1개 · 두 주기 연속 보고 없으면 쉬는 중 · 6주기면 평생 이용권). App Store 리뷰 · 별점은 조건에도 보상에도 넣지 않는다.
+- 다른 자리에 두려면 `LeeoBetaInviteView(config:)` · `LeeoBetaTesterView(config:)` · `LeeoBetaBadge()` 를 직접 쓴다.
+
 ## 큰 글씨 따라가기 (leeoFont, v3.69) — 고정 크기 글자도 설정을 따라
 
 `.font(.system(size: 17))` 는 설정 ▸ 손쉬운 사용 ▸ 더 큰 텍스트를 따라가지 않는다. 디자인이 정한 크기는 지키면서 따라가게:
@@ -911,7 +938,7 @@ LeeoLanguageLink()
 ## 내 앱끼리 서로 알리기 (LeeoCrossPromo, v3.56) — 해낸 직후, 2주에 한 번, 한 장
 
 `.leeoCelebrations` 를 붙였고 `LeeoEngagement.shared.registerSignificantEvent()` 를 부르는 앱은 **할 일이 없다.**
-사용자가 무언가를 해낸 직후(긍정 행동 기록) 화면 아래 작은 카드로 짝지은 앱 **하나**를 보여 준다:
+사용자가 무언가를 해낸 직후(긍정 행동 기록) 가운데 카드(`LeeoPromptCard`)로 짝지은 앱 **하나**를 보여 준다:
 "이 앱과 함께 쓰기 좋은 앱 · <스토어 이름> · 같은 개발자가 만들었어요 · [보기] [×]".
 
 - 언제: 실행 5회 · 설치 3일이 지난 뒤, 마지막으로 띄운 지 14일이 지났을 때(`LeeoCrossPromoPolicy`). 손대지 않으면 15초 뒤 걷힌다.
@@ -924,7 +951,7 @@ LeeoLanguageLink()
 - `registerSignificantEvent()` 를 부르지 않는 앱에는 뜨지 않는다 — 해낸 순간을 모르면 권하지 않는다.
 
 **왜 새 modifier 가 아니라 `.leeoCelebrations` 안인가**: 서른 개 넘는 앱이 이미 루트 화면에 그 한 줄을 달고 있고,
-새 버전 카드(`LeeoUpdate`)도 같은 자리에서 뜬다. 같은 자리에 두면 LeeoKit 만 올려도 모든 앱이 받고, 아래쪽 카드끼리 겹치지 않게
+새 버전 카드(`LeeoUpdate`)도 같은 자리에서 뜬다. 같은 자리에 두면 LeeoKit 만 올려도 모든 앱이 받고, 카드끼리 겹치지 않게
 한 곳에서 순서를 맞춘다. 따로 붙이는 modifier 를 두지 않은 것도 같은 이유다 — 두 번 달리면 두 번 뜬다.
 
 ### 짝 고치기 · 앱 더하기 — `family-apps.json`

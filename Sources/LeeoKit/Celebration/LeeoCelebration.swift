@@ -135,6 +135,8 @@ struct LeeoCelebrationHost: ViewModifier {
             .leeoSiriIntro(appName: appName)
             // 잘 쓰는 사람에게, 무언가를 해낸 순간 드물게 — 혼자 만드는 사람의 응원 부탁 (LeeoSupportAsk).
             .modifier(LeeoSupportAskHost())
+            // 의견을 보냈거나 자주 여는 사람에게 한 번 — 베타 테스터 제안 (LeeoBeta).
+            .modifier(LeeoBetaInviteHost())
     }
 }
 
@@ -149,39 +151,33 @@ struct LeeoCelebrationView: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.35)
+            Color.black.opacity(LeeoPromptMetrics.scrim)
                 .ignoresSafeArea()
                 .onTapGesture(perform: onClose)
                 .accessibilityHidden(true)
 
             VStack(spacing: 14) {
-                LeeoDrawnMark(kind: moment.mark, size: 92)
+                LeeoDrawnMark(kind: moment.mark, size: 80)
                     .scaleEffect(markShown || reduceMotion || confettiFrozenAt != nil ? 1 : 0.4)
                     .opacity(markShown || reduceMotion || confettiFrozenAt != nil ? 1 : 0)
                     .padding(.bottom, 2)
                 Text(moment.title)
-                    .font(.title.bold())
+                    .font(.title2.bold())
                     .foregroundStyle(theme.text)
                 ForEach(Array(moment.lines.enumerated()), id: \.offset) { index, line in
                     Text(line)
-                        .font(index == 0 ? .title3.weight(.semibold) : .body)
+                        .font(index == 0 ? .body.weight(.semibold) : .body)
                         .foregroundStyle(index == 0 ? theme.text : theme.textMuted)
                 }
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
-                Button(action: onClose) {
-                    Text(L("좋아요", comment: "Celebration: close button"))
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(RoundedRectangle(cornerRadius: theme.radiusSm + 4, style: .continuous).fill(theme.accent))
-                }
-                .buttonStyle(.plain)
-                .padding(.top, 6)
+                LeeoPromptButton(title: L("좋아요", comment: "Celebration: close button"), filled: true, action: onClose)
+                    .padding(.top, 4)
             }
-            .padding(28)
-            .frame(maxWidth: 340)
+            // 다른 카드와 같은 틀(`LeeoPromptMetrics`).
+            .padding(LeeoPromptMetrics.padding)
+            .frame(maxWidth: LeeoPromptMetrics.maxWidth)
             .background(RoundedRectangle(cornerRadius: theme.radiusLg, style: .continuous).fill(theme.surface))
             .shadow(color: .black.opacity(0.2), radius: 24, y: 8)
             .padding(24)
