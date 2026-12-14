@@ -66,7 +66,9 @@ final class LeeoFeedbackPromptTests: XCTestCase {
     func testScreenshotInvitationByType() {
         XCTAssertTrue(LeeoFeedbackType.bug.invitesScreenshot)
         XCTAssertTrue(LeeoFeedbackType.improvement.invitesScreenshot)
-        XCTAssertFalse(LeeoFeedbackType.question.invitesScreenshot)
+        // 문의 · 기타도 "이 화면에서 이게 뭐예요" 가 많다 — 모든 유형이 받는다.
+        XCTAssertTrue(LeeoFeedbackType.question.invitesScreenshot)
+        XCTAssertTrue(LeeoFeedbackType.other.invitesScreenshot)
         // 제안도 화면 한 장이 "어디의 무엇" 을 말해 준다.
         XCTAssertTrue(LeeoFeedbackType.feature.invitesScreenshot)
     }

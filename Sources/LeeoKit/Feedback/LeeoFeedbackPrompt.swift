@@ -115,14 +115,14 @@ public extension LeeoFeedbackType {
         }
     }
 
-    /// 사진을 함께 받으면 좋은 유형인가. 증상은 글보다 화면 한 장이 빠르다.
+    /// 사진을 함께 받으면 좋은 유형인가. **모든 유형이 받는다** (v3.75).
     ///
-    /// ⚠️ 제안도 받는다. "빈칸을 세로로" 같은 요청은 **어느 화면의 무엇**인지가 글로는 잘 안 닿는다.
-    ///    화면 한 장이면 묻지 않아도 된다.
+    /// 증상은 글보다 화면 한 장이 빠르고, "빈칸을 세로로" 같은 제안은 **어느 화면의 무엇**인지가
+    /// 글로는 잘 안 닿는다. 문의 · 기타도 "이 화면에서 이게 뭐예요" 가 많아 사진이 낫다는 사용자 요청이 있었다.
+    /// 유형별로 끄고 싶어질 때를 위해 칸은 남겨 둔다.
     var invitesScreenshot: Bool {
         switch self {
-        case .bug, .improvement, .feature: return true
-        case .question, .other: return false
+        case .bug, .improvement, .feature, .question, .other: return true
         }
     }
 
@@ -131,7 +131,9 @@ public extension LeeoFeedbackType {
         switch self {
         case .feature, .improvement:
             return L("참고 화면 (선택)", comment: "Screenshot section label: feature")
-        default:
+        case .question, .other:
+            return L("사진 (선택)", comment: "Screenshot section label: question or other")
+        case .bug:
             return L("증상 사진 (선택)", comment: "Screenshot section label")
         }
     }
@@ -141,7 +143,10 @@ public extension LeeoFeedbackType {
         case .feature, .improvement:
             return L("바꾸고 싶은 화면을 찍어 붙여 주시면 어디를 말씀하시는지 바로 알 수 있어요.",
                      comment: "Screenshot section hint: feature")
-        default:
+        case .question, .other:
+            return L("글로 설명하기 어려우면 화면이나 사진을 붙여 주세요. 보고 바로 알 수 있어요.",
+                     comment: "Screenshot section hint: question or other")
+        case .bug:
             return L("화면 한 장이 글보다 빠릅니다. 스크린샷을 붙여 주시면 훨씬 정확하게 고칠 수 있어요.",
                      comment: "Screenshot section hint")
         }

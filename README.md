@@ -344,16 +344,17 @@ LeeoFeedbackInboxView<MyAppSpec>()     // 개발자 인박스
 필수 칸이 비면 보내기가 잠긴다. 유형을 옮겨 다녀도 적어 둔 답은 지워지지 않고,
 보낼 때는 **그 유형의 칸만** 나간다.
 
-### 증상 사진 (v3.9, 앱이 켜야 동작)
+### 피드백 사진 (v3.9, v3.75 부터 기본으로 켜짐)
 
 ```swift
 static let feedback = LeeoFeedbackConfig(
     containerIdentifier: "iCloud.com.example.MyApp",
-    acceptsScreenshots: true   // 기본 false
+    acceptsScreenshots: false  // 사진을 받지 않을 앱만. 기본 true (v3.75 전에는 false)
 )
 ```
 
-- 버그·개선 제안에서만 사진 칸이 뜬다. 최대 3장, 긴 변 1400px JPEG 로 줄여 올린다
+- **모든 유형**(버그 · 기능 제안 · 개선 제안 · 문의 · 기타)에 사진 칸이 뜬다(v3.75 — 전에는 버그 · 제안만). 최대 3장, 긴 변 1400px JPEG 로 줄여 올린다
+- 사진 필드(`screenshot1~3`)가 없는 컨테이너라도 글은 간다 — 사진만 빼고 한 번 더 보낸다. 그래서 기본을 켰다
 - 인박스가 썸네일로 보여 준다(`FeedbackRecord.screenshotURLs`)
 - 메일 폴백은 첨부로 함께 가고, mailto 폴백은 못 보내므로 본문에 그 사실을 적는다
 - ⚠️ **켜기 전에** Dashboard 에 `screenshot1` · `screenshot2` · `screenshot3` (Asset) 필드를
@@ -642,7 +643,7 @@ Dashboard 에서 앱(컨테이너)마다 한 번:
 
 - `LeeoFeedbackView(extraInfo:)`: 자동 첨부 정보에 앱이 줄을 덧붙인다(보낸 곳, 상태). 기존 `deviceInfo` 필드에 담으므로 스키마를 건드리지 않는다.
 - 자동 첨부 첫 줄이 `App 5.1.7 (21) | iPhone17,2 | iOS 26.1` (빌드 번호 · 기종 식별자).
-- 기능 제안도 사진을 받고(`acceptsScreenshots` 를 켠 앱), 세 번째 선택 질문 "지금은 어떻게 하고 계세요?" 가 붙는다.
+- 기능 제안도 사진을 받고, 세 번째 선택 질문 "지금은 어떻게 하고 계세요?" 가 붙는다.
 - 사진과 함께 저장이 실패하면 사진만 빼고 한 번 더 보낸다. 사진 필드가 배포되지 않아도 글은 간다.
 
 ## 아이폰 듀오 (Fold, v3.21)

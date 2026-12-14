@@ -28,7 +28,7 @@ category: purchase                            ← 분류 (번역하지 않음, �
 [storefront] country=THA canPay=on
 ```
 
-사진은 `screenshot1~3` 에 온다(앱이 `acceptsScreenshots` 를 켠 경우만).
+사진은 `screenshot1~3` 에 온다(`acceptsScreenshots` — v3.75 부터 기본으로 켜짐).
 
 > 진단 한 줄이 `timeout` 이면 3초 안에 답이 없었던 것이다. 그 값은 **모르는 것**이지 비어 있는 것이 아니다.
 
@@ -198,7 +198,7 @@ LeeoFeedbackView<MyAppSpec>(categoryInfo: { category in
 - 동기화 · 알림 · 위젯 분류: `capabilities` 에서 `.cloudSync` · `.pushNotifications` · `.widgets` 를 **해당 없음**으로 선언한 앱에서만 빠진다. 선언하지 않았으면 보인다.
 - 직접 고르려면 `LeeoFeedbackView(bugCategories: [...])`, 분류를 아예 안 물으려면 `bugCategories: []`.
 
-**사진을 받으려면** `LeeoFeedbackConfig(acceptsScreenshots: true)` 와 Dashboard 의 `screenshot1~3` (Asset) 필드 배포가 필요하다.
+**사진을 받으려면** Dashboard 의 `screenshot1~3` (Asset) 필드 배포가 필요하다(공용 허브에는 있다). `acceptsScreenshots` 는 v3.75 부터 기본 `true`.
 꺼 두면 분류의 사진 안내도 보이지 않는다. 결제 분류는 **구입 내역 사진이 판정의 절반**이라 켜 두는 것을 권한다.
 
 ## 진단이 읽지 않는 것
