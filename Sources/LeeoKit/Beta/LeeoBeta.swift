@@ -90,6 +90,24 @@ public enum LeeoBeta {
     private final class Cache: @unchecked Sendable { var value: Bool? }
     private static let cache = Cache()
 
+    // MARK: 제안 모달 (`LeeoBetaInviteHost`)
+
+    /// `bootstrap` 이 계약에서 적어 둔다 — 화면 쪽 호스트는 계약 타입을 모른다.
+    struct Registration: @unchecked Sendable {
+        let config: LeeoBetaConfig
+        let hasSentFeedback: () -> Bool
+    }
+    nonisolated(unsafe) static var registration: Registration?
+
+    static func register<Spec: LeeoAppSpec>(_ spec: Spec.Type) {
+        guard let config = Spec.beta else { registration = nil; return }
+        registration = Registration(config: config,
+                                    hasSentFeedback: { !LeeoFeedbackService(spec: Spec.self).sentFeedback.isEmpty })
+    }
+
+    /// 제안 모달은 한 번만 — 닫아도 설정의 모집 줄은 남는다.
+    static let offeredKey = "leeo.beta.inviteOffered"
+
     // MARK: 모집을 접었는가
 
     static let dismissedKey = "leeo.beta.inviteDismissed"

@@ -214,7 +214,7 @@ struct LeeoTipAskNeverButton: View {
             onDone()
         } label: {
             Text(L("앞으로 이 메시지 보지 않기", comment: "Tip ask: never show this request again"))
-                .font(.footnote)
+                .font(.body)
                 .foregroundStyle(theme.textMuted)
                 .underline()
                 .frame(minHeight: 32)
@@ -267,7 +267,7 @@ public struct LeeoTipAskSheet: View {
                                    onAnswered: { answered = true }, close: close) {
                     tips
                     if let error = tipJar.lastError {
-                        Text(error).font(.footnote).foregroundStyle(.red)
+                        Text(error).font(.body).foregroundStyle(.red)
                     }
                 }
             }
@@ -305,13 +305,13 @@ public struct LeeoTipAskSheet: View {
                                 .font(.title3.weight(.semibold))
                                 .foregroundStyle(theme.accent)
                             Text(tier.title)
-                                .font(.footnote.weight(.semibold))
+                                .font(.body.weight(.semibold))
                                 .foregroundStyle(theme.text)
                                 .lineLimit(2)
                                 .minimumScaleFactor(0.8)
                                 .multilineTextAlignment(.center)
                             Text(product.displayPrice)
-                                .font(.subheadline.weight(.bold))
+                                .font(.body.weight(.bold))
                                 .foregroundStyle(theme.accent)
                                 .monospacedDigit()
                         }
@@ -334,7 +334,7 @@ public struct LeeoTipAskSheet: View {
         VStack(spacing: 18) {
             VStack(spacing: 8) {
                 Text(L("정말 고마워요", comment: "Tip ask sheet: thanks after a tip"))
-                    .font(.title3.weight(.bold))
+                    .font(.title2.bold())
                     .foregroundStyle(theme.text)
                 Text(L("보내 주신 응원으로 계속 다듬을게요.", comment: "Tip ask sheet: thanks body, the developer will keep improving the app"))
                     .font(.body)
@@ -371,7 +371,7 @@ struct LeeoSupportAskBody<Offer: View>: View {
         VStack(spacing: 18) {
             VStack(spacing: 8) {
                 Text(headline)
-                    .font(.title3.weight(.bold))
+                    .font(.title2.bold())
                     .foregroundStyle(theme.text)
                 Text(LeeoSupportWords.why)
                     .font(.body)

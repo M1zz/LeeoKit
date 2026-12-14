@@ -55,6 +55,70 @@ public struct LeeoBetaRow<Spec: LeeoAppSpec>: View {
     }
 }
 
+/// 베타 테스터 제안 — 조건이 맞는 사람에게 한 번, 다른 카드와 같은 가운데 카드로.
+/// 묻는 것(`.ask`)이라 이번 실행에 이미 무언가 물었거나 떠 있으면 다음 실행으로 미룬다.
+struct LeeoBetaInviteHost: ViewModifier {
+    @State private var config: LeeoBetaConfig?
+    @Environment(\.openURL) private var openURL
+    private static let stageID = "betaInvite"
+
+    func body(content: Content) -> some View {
+        content
+            .overlay {
+                if let config {
+                    LeeoPromptScrim(onDismiss: { self.config = nil }) {
+                        LeeoBetaInviteCard(onJoin: { openURL(config.testFlightURL); self.config = nil },
+                                           onLater: { self.config = nil })
+                    }
+                    .leeoPromptTransition()
+                }
+            }
+            .animation(LeeoPromptAnimation.present, value: config)
+            .onChange(of: config) { _, now in if now == nil { LeeoPromptStage.shared.end(Self.stageID) } }
+            .task { await check() }
+    }
+
+    @MainActor
+    private func check() async {
+        let defaults = UserDefaults.standard
+        guard let registration = LeeoBeta.registration, !defaults.bool(forKey: LeeoBeta.offeredKey),
+              LeeoEngagement.shared.launchCount > 1 else { return }
+        // 공지 · 새 버전 · 축하가 먼저 뜰 틈을 준다.
+        try? await Task.sleep(for: .seconds(6))
+        for _ in 0..<30 where LeeoCelebration.shared.current != nil {
+            try? await Task.sleep(for: .seconds(1))
+        }
+        let isBeta = await LeeoBeta.isBetaBuild()
+        guard LeeoBeta.invites(config: registration.config, isBetaBuild: isBeta,
+                               dismissed: LeeoBeta.isInviteDismissed,
+                               hasSentFeedback: registration.hasSentFeedback(),
+                               launchCount: LeeoEngagement.shared.launchCount),
+              LeeoPromptStage.shared.begin(Self.stageID, .ask) else { return }
+        defaults.set(true, forKey: LeeoBeta.offeredKey)
+        config = registration.config
+    }
+}
+
+struct LeeoBetaInviteCard: View {
+    let onJoin: () -> Void
+    let onLater: () -> Void
+
+    var body: some View {
+        LeeoPromptCard(
+            eyebrow: LeeoBetaText.tester, eyebrowSymbol: "testtube.2",
+            title: LeeoBetaText.pitch,
+            primary: LeeoBetaText.join, primaryAction: onJoin,
+            secondary: LeeoBetaText.later, secondaryAction: onLater
+        ) {
+            LeeoPromptAppIcon()
+        } rows: {
+            LeeoPromptRow(symbol: "camera.viewfinder", text: LeeoBetaText.dutyReport)
+            LeeoPromptRow(symbol: "lock.open", text: LeeoBetaText.benefitFree)
+            LeeoPromptRow(symbol: "graduationcap", text: LeeoBetaText.benefitGraduate)
+        }
+    }
+}
+
 /// 테스트 빌드에서 붙는 작은 배지.
 public struct LeeoBetaBadge: View {
     public init() {}

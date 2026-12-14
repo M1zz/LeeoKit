@@ -50,25 +50,22 @@ struct LeeoSiriIntroHost: ViewModifier {
     @State private var phrases: [String] = []
     @State private var showingAll = false
 
-    /// 손대지 않으면 이만큼 뒤에 걷힌다. 문장을 읽을 틈은 두되, 아래쪽 단추를 오래 가리지 않는다.
-    private static let visibleFor: Duration = .seconds(12)
-
     /// Siri 가 알아듣는 이름은 지금 언어의 홈 화면 이름이다.
     private var spokenName: String { LeeoAppDisplayName.resolve(fallback: appName) }
 
     func body(content: Content) -> some View {
         content
-            .overlay(alignment: .bottom) {
+            .overlay {
                 if !phrases.isEmpty {
-                    LeeoSiriIntroCard(phrases: phrases,
-                                      onShowAll: { showingAll = true; phrases = [] },
-                                      onClose: { phrases = [] })
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 12)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                    LeeoPromptScrim(onDismiss: { phrases = [] }) {
+                        LeeoSiriIntroCard(phrases: phrases,
+                                          onShowAll: { phrases = []; openAllAfterClose() },
+                                          onClose: { phrases = [] })
+                    }
+                    .leeoPromptTransition()
                 }
             }
-            .animation(.spring(duration: 0.4), value: phrases)
+            .animation(LeeoPromptAnimation.present, value: phrases)
             .sheet(isPresented: $showingAll) {
                 NavigationStack {
                     LeeoShortcutsView(appName: spokenName)
@@ -81,6 +78,14 @@ struct LeeoSiriIntroHost: ViewModifier {
             }
             .task { await check() }
             .onChange(of: phrases) { _, now in if now.isEmpty { LeeoPromptStage.shared.end("siriIntro") } }
+    }
+
+    /// 카드가 걷힌 뒤에 목록 시트를 올린다 — 둘이 겹쳐 뜨지 않게.
+    private func openAllAfterClose() {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(350))
+            showingAll = true
+        }
     }
 
     @MainActor
@@ -99,10 +104,7 @@ struct LeeoSiriIntroHost: ViewModifier {
         // 다른 것이 떠 있으면 이번엔 넘긴다 — 아직 안 보였으니 다음 실행에 다시 뜬다.
         guard LeeoPromptStage.shared.begin("siriIntro", .notice) else { return }
         LeeoSiriIntro.markSeen(LeeoShortcuts.current, in: defaults)
-        let shown = Array(lines)
-        phrases = shown
-        try? await Task.sleep(for: Self.visibleFor)
-        if phrases == shown { phrases = [] }
+        phrases = Array(lines)
     }
 }
 
@@ -110,52 +112,23 @@ struct LeeoSiriIntroCard: View {
     let phrases: [String]
     let onShowAll: () -> Void
     let onClose: () -> Void
-    @Environment(\.leeoStyle) private var theme
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            LeeoSaleAppIcon(size: 44)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(L("Siri에게 이렇게 말해 보세요", comment: "Siri intro card: title above example phrases"))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(theme.text)
-                ForEach(phrases, id: \.self) { phrase in
-                    Text("“\(phrase)”")
-                        .font(.footnote)
-                        .foregroundStyle(theme.text)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Text(L("앱을 열지 않아도 돼요. 단축어 앱에서도 쓸 수 있어요.",
-                       comment: "Siri intro card: one line under the phrases"))
-                    .font(.caption)
-                    // 작은 글씨라 `textMuted` 로는 대비가 모자란다 — 본문 색을 조금만 물린다.
-                    .foregroundStyle(theme.text.opacity(0.8))
-                    .fixedSize(horizontal: false, vertical: true)
-                Button(action: onShowAll) {
-                    Text(L("모두 보기", comment: "Siri intro card: button that opens the full list of Siri phrases"))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 16)
-                        .frame(minHeight: 36)
-                        .background(Capsule().fill(theme.accent))
-                }
-                .buttonStyle(.plain)
-                .padding(.top, 4)
+        LeeoPromptCard(
+            title: L("Siri에게 이렇게 말해 보세요", comment: "Siri intro card: title above example phrases"),
+            message: L("앱을 열지 않아도 돼요. 단축어 앱에서도 쓸 수 있어요.",
+                       comment: "Siri intro card: one line under the phrases"),
+            primary: L("모두 보기", comment: "Siri intro card: button that opens the full list of Siri phrases"),
+            primaryAction: onShowAll,
+            secondary: L("닫기", comment: "Close"),
+            secondaryAction: onClose
+        ) {
+            LeeoPromptAppIcon()
+        } rows: {
+            ForEach(phrases, id: \.self) { phrase in
+                LeeoPromptRow(symbol: "waveform", text: "“\(phrase)”")
             }
-            Spacer(minLength: 0)
-            Button(action: onClose) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(theme.textMuted)
-                    .frame(width: 44, height: 44, alignment: .topTrailing)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(L("닫기", comment: "Sale banner: close button accessibility label"))
         }
-        .padding(14)
-        .frame(maxWidth: 520)
-        .leeoFloatingCard()
-        .accessibilityElement(children: .contain)
     }
 }
 #endif
