@@ -75,11 +75,8 @@ final class LeeoFeedbackServiceTests: XCTestCase {
         // appVersion은 번들에 따라 값이 다르므로 존재만 보장
         XCTAssertNotNil(record["appVersion"] as? String)
 
-        #if targetEnvironment(macCatalyst)
-        XCTAssertEqual(record["platform"] as? String, "macCatalyst")
-        #else
-        XCTAssertEqual(record["platform"] as? String, "iOS")
-        #endif
+        // 맥 앱이 "iOS" 로 적히던 것을 바로잡았다 — 피드백과 사용 기록이 같은 이름을 쓴다.
+        XCTAssertEqual(record["platform"] as? String, LeeoPlatform.current)
 
         // status는 제출 시점에는 없어야 한다 (개발자가 인박스에서 완료 표시할 때만 기록)
         XCTAssertNil(record["status"])
