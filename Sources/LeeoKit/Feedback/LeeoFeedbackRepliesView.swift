@@ -168,7 +168,7 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
                 ForEach(wallet.items) { item in
                     shopRow(item, in: wallet)
                 }
-                if wallet.items.contains(where: { LeeoFeedbackRewards.isOneYear($0.tier) }) {
+                if wallet.items.contains(where: { LeeoFeedbackRewards.isReward($0.tier) }) {
                     Text(LeeoFeedbackRewards.renewalNote)
                         .foregroundColor(theme.textMuted)
                 }
