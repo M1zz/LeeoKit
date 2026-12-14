@@ -101,17 +101,7 @@ public final class LeeoUsageReporter: @unchecked Sendable {
 
     // MARK: - 환경값
 
-    private static var platform: String {
-        #if targetEnvironment(macCatalyst)
-        return "macCatalyst"
-        #elseif os(iOS)
-        return "iOS"
-        #elseif os(macOS)
-        return "macOS"
-        #else
-        return "unknown"
-        #endif
-    }
+    private static var platform: String { LeeoPlatform.current }
     private static var osVersion: String {
         let v = ProcessInfo.processInfo.operatingSystemVersion
         return "\(v.majorVersion).\(v.minorVersion).\(v.patchVersion)"

@@ -499,13 +499,7 @@ public final class LeeoFeedbackService {
         if !contactEmail.isEmpty { record["contactEmail"] = contactEmail }
         record["appVersion"] = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "-"
         record["locale"] = Locale.current.identifier
-        record["platform"] = {
-            #if targetEnvironment(macCatalyst)
-            return "macCatalyst"
-            #else
-            return "iOS"
-            #endif
-        }()
+        record["platform"] = LeeoPlatform.current
         // 허브 모드(appIdentifier 지정)에서만 앱 구분값을 쓴다 — 기계용 appId와
         // 사람이 읽는 appName을 함께 남겨, 공용 허브 뷰어가 프로젝트별로 묶을 수 있게 한다.
         // 단일 앱 스키마(appIdentifier == nil)에는 두 필드 모두 쓰지 않아 100% 호환.
