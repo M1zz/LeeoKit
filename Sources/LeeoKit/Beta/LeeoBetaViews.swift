@@ -233,7 +233,7 @@ enum LeeoBetaText {
     static var benefits: String { L("받는 것", comment: "Beta: section header, what the tester gets") }
     static var benefitFree: String { L("테스트 버전에서는 모든 유료 기능을 무료로 씁니다", comment: "Beta benefit: paid features free in TestFlight") }
     static var benefitEarly: String { L("새 기능을 누구보다 먼저 봅니다", comment: "Beta benefit: early access") }
-    static var benefitGraduate: String { L("6번의 테스트 주기를 함께하면 App Store 버전 평생 이용권을 드려요", comment: "Beta benefit: lifetime pass after six cycles") }
+    static var benefitGraduate: String { L("6번의 테스트 주기를 함께하면 App Store 버전 1년 이용권을 드려요", comment: "Beta benefit: one-year pass after six cycles (not lifetime)") }
     static var caution: String { L("테스트 버전은 불안정할 수 있어요. 중요한 데이터는 미리 백업해 두세요.", comment: "Beta: caution about unstable builds") }
     static var join: String { L("TestFlight로 참여하기", comment: "Beta: open the TestFlight public link") }
     static var rules: String { L("운영 규칙 보기", comment: "Beta: open the program rules page") }

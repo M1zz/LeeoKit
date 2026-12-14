@@ -168,6 +168,10 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
                 ForEach(wallet.items) { item in
                     shopRow(item, in: wallet)
                 }
+                if wallet.items.contains(where: { LeeoFeedbackRewards.isOneYear($0.tier) }) {
+                    Text(LeeoFeedbackRewards.renewalNote)
+                        .foregroundColor(theme.textMuted)
+                }
                 ForEach(wallet.spends.reversed()) { spend in
                     spendRow(spend)
                 }
@@ -181,8 +185,10 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
                     .foregroundColor(theme.text)
                 Text(String(format: L("채택된 의견 하나가 1개로 쌓여요. %1$lld개면 %2$@, %3$lld개면 %4$@ 로 바꿀 수 있어요.",
                                       comment: "Sent feedback wallet: how it works (cost, tier, cost, tier)"),
-                            LeeoFeedbackRewards.firstCost, LeeoFeedbackRewards.firstTier,
-                            LeeoFeedbackRewards.secondCost, LeeoFeedbackRewards.secondTier))
+                            LeeoFeedbackRewards.firstCost, LeeoFeedbackRewards.displayName(LeeoFeedbackRewards.firstTier),
+                            LeeoFeedbackRewards.secondCost, LeeoFeedbackRewards.displayName(LeeoFeedbackRewards.secondTier)))
+                    .foregroundColor(theme.textMuted)
+                Text(LeeoFeedbackRewards.renewalNote)
                     .foregroundColor(theme.textMuted)
             }
         }
@@ -190,7 +196,7 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
         .padding(.vertical, 6)
         .confirmationDialog(
             confirming.map { String(format: L("채택 %1$lld개로 %2$@ 를 받을까요?", comment: "Sent feedback wallet: confirm exchange (cost, tier)"),
-                                    $0.cost, $0.tier) } ?? "",
+                                    $0.cost, LeeoFeedbackRewards.displayName($0.tier)) } ?? "",
             isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } }),
             titleVisibility: .visible
         ) {
@@ -207,7 +213,7 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
     private func shopRow(_ item: LeeoFeedbackShopItem, in wallet: LeeoFeedbackWallet) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Text(item.tier)
+                Text(LeeoFeedbackRewards.displayName(item.tier))
                     .fontWeight(.semibold)
                     .foregroundColor(theme.text)
                 Text(String(format: L("채택 %lld개", comment: "Sent feedback wallet: price in adoptions"), item.cost))
@@ -243,7 +249,7 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
     /// 받은 것 한 줄 — "Plus 를 받았어요  [App Store 에서 사용하기]".
     private func spendRow(_ spend: LeeoFeedbackSpend) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label(String(format: L("%@ 를 받았어요", comment: "Sent feedback wallet: received tier"), spend.tier),
+            Label(String(format: L("%@ 를 받았어요", comment: "Sent feedback wallet: received tier"), LeeoFeedbackRewards.displayName(spend.tier)),
                   systemImage: "gift.fill")
                 .fontWeight(.semibold)
                 .foregroundColor(theme.text)
@@ -305,7 +311,7 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
 
     private func giftCard(_ gift: LeeoFeedbackGift, for id: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label(String(format: L("의견이 채택됐어요. %@ 를 선물로 드려요.", comment: "Sent feedback: adopted, gift tier (Plus/Pro)"), gift.tier),
+            Label(String(format: L("의견이 채택됐어요. %@ 를 선물로 드려요.", comment: "Sent feedback: adopted, gift tier (Plus/Pro)"), LeeoFeedbackRewards.displayName(gift.tier)),
                   systemImage: "gift.fill")
                 .font(.body.weight(.semibold))
                 .foregroundColor(theme.text)
