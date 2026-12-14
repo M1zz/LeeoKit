@@ -29,7 +29,7 @@ public struct LeeoInterviewConfig: Sendable {
     public var useQuestion: String?
     /// "15분 이야기 나눠 주실 수 있나요?" 대신 청할 말. nil 이면 기본 문구.
     public var invite: String?
-    /// 인터뷰 보상 안내 — 이 앱 1년 이용권(연 구독 1년 무료 코드), 이미 평생을 가졌으면 개발자의 다른 앱 1년.
+    /// 인터뷰 보상 안내 — 이 앱 1개월 이용권(월 구독 1개월 무료 코드), 이미 평생을 가졌으면 개발자의 다른 앱 1개월.
     /// 보상은 평생을 주지 않는다(2026-12-14). 팔 것이 없는 무료 앱은 false (이용권이 뜻이 없다). 보상은 인터뷰 뒤 개발자가 직접 보낸다.
     public var offersReward: Bool
 
@@ -301,8 +301,8 @@ struct LeeoInterviewSheet<Spec: LeeoAppSpec>: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             if config.offersReward {
-                Label(L("인터뷰해 주시면 이 앱 1년 이용권을 드려요. 이미 평생 이용권이 있다면 개발자의 다른 앱 1년 이용권을 드려요.",
-                        comment: "Interview reward: one-year pass for this app (not lifetime); if they already own it for life, a one-year pass for another of the developer's apps"),
+                Label(L("인터뷰해 주시면 이 앱 1개월 이용권을 드려요. 이미 평생 이용권이 있다면 개발자의 다른 앱 1개월 이용권을 드려요.",
+                        comment: "Interview reward: one-month pass for this app (not lifetime); if they already own it for life, a one-month pass for another of the developer's apps"),
                       systemImage: "gift.fill")
                     .font(.body.weight(.semibold))
                     .foregroundStyle(.tint)
@@ -369,7 +369,7 @@ struct LeeoInterviewSheet<Spec: LeeoAppSpec>: View {
         let message = LeeoInterview.message(source: source, use: use, useQuestion: useQuestion)
         var lines = LeeoInterview.contextLines(source: source, engagement: engagement)
         if !contact.isEmpty { lines.append("연락 방법: \(channel.rawValue)") }
-        if !contact.isEmpty, config.offersReward { lines.append("보상 안내: 1년 이용권(연 구독 1년 무료) · 평생 보유자는 다른 앱 1년") }
+        if !contact.isEmpty, config.offersReward { lines.append("보상 안내: 1개월 이용권(월 구독 1개월 무료) · 평생 보유자는 다른 앱 1개월") }
         LeeoAnalyticsCenter.track(.custom(name: "interview_sent:\(type)", parameters: [:]))
         Task.detached {
             do {

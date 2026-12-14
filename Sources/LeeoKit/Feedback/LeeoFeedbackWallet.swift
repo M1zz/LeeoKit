@@ -90,28 +90,28 @@ public struct LeeoFeedbackWallet: Codable, Hashable, Sendable {
 
 /// 아직 지갑이 없을 때 안내에 쓰는 값. 허브 `FeedbackRewards.prices` 와 같게 둔다.
 public enum LeeoFeedbackRewards {
-    /// 보상은 평생이 아니라 1년 — 연 구독에 건 "1년 무료" 오퍼 코드다. 허브가 등급 이름 끝에 `·1y` 를 붙여 보낸다.
-    public static let firstTier = "Plus·1y"
+    /// 보상은 평생이 아니라 1개월 — 월 구독에 건 "1개월 무료" 오퍼 코드다. 허브가 등급 이름 끝에 `·1m` 를 붙여 보낸다.
+    public static let firstTier = "Plus·1m"
     public static let firstCost = 5
-    public static let secondTier = "Pro·1y"
+    public static let secondTier = "Pro·1m"
     public static let secondCost = 10
 
-    /// 1년 보상 등급의 끝 표시. 허브(`GiftCodePool.rewardPools`)와의 계약 — 바꾸지 않는다.
-    public static let oneYearSuffix = "·1y"
+    /// 1개월 보상 등급의 끝 표시. 허브(`GiftCodePool.rewardSuffix`)와의 계약 — 바꾸지 않는다.
+    public static let rewardSuffix = "·1m"
 
-    public static func isOneYear(_ tier: String) -> Bool { tier.hasSuffix(oneYearSuffix) }
+    public static func isReward(_ tier: String) -> Bool { tier.hasSuffix(rewardSuffix) }
 
-    /// 화면에 보이는 등급 이름 — "Pro·1y" → "Pro 1년" · "Pro (1 year)". 표시가 없으면 그대로.
+    /// 화면에 보이는 등급 이름 — "Pro·1m" → "Pro 1개월" · "Pro (1 month)". 표시가 없으면 그대로.
     public static func displayName(_ tier: String) -> String {
-        guard isOneYear(tier) else { return tier }
-        return String(format: L("%@ 1년", comment: "Feedback reward tier that lasts one year, e.g. 'Pro 1년' / 'Pro (1 year)'. %@ is Plus or Pro"),
-                      String(tier.dropLast(oneYearSuffix.count)))
+        guard isReward(tier) else { return tier }
+        return String(format: L("%@ 1개월", comment: "Feedback reward tier that lasts one month, e.g. 'Pro 1개월' / 'Pro (1 month)'. %@ is Plus or Pro"),
+                      String(tier.dropLast(rewardSuffix.count)))
     }
 
-    /// 1년 보상이 끝난 뒤를 숨기지 않는다 — 무료 체험 오퍼라 해지하지 않으면 연 구독으로 이어진다.
+    /// 보상이 끝난 뒤를 숨기지 않는다 — 무료 체험 오퍼라 해지하지 않으면 월 구독으로 이어진다.
     public static var renewalNote: String {
-        L("1년 동안 무료예요. 그 뒤에는 해지하지 않으면 연 구독으로 이어지고, App Store 구독 설정에서 언제든 해지할 수 있어요.",
-          comment: "Feedback reward: one-year free subscription renews unless cancelled")
+        L("1개월 동안 무료예요. 그 뒤에는 해지하지 않으면 월 구독으로 이어지고, App Store 구독 설정에서 언제든 해지할 수 있어요.",
+          comment: "Feedback reward: one-month free subscription renews monthly unless cancelled")
     }
 }
 

@@ -93214,152 +93214,152 @@
         }
       }
     },
-    "인터뷰해 주시면 이 앱 1년 이용권을 드려요. 이미 평생 이용권이 있다면 개발자의 다른 앱 1년 이용권을 드려요." : {
-      "comment" : "Interview reward: one-year pass for this app (not lifetime); if they already own it for life, a one-year pass for another of the developer's apps",
+    "인터뷰해 주시면 이 앱 1개월 이용권을 드려요. 이미 평생 이용권이 있다면 개발자의 다른 앱 1개월 이용권을 드려요." : {
+      "comment" : "Interview reward: one-month pass for this app (not lifetime); if they already own it for life, a one-month pass for another of the developer's apps",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "شارك في المقابلة واحصل على اشتراك لمدة سنة في هذا التطبيق. لديك اشتراك مدى الحياة بالفعل؟ ستحصل على سنة في تطبيق آخر من تطبيقات المطوّر."
+            "value" : "شارك في المقابلة واحصل على اشتراك لمدة شهر في هذا التطبيق. لديك اشتراك مدى الحياة بالفعل؟ ستحصل على شهر في تطبيق آخر من تطبيقات المطوّر."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za rozhovor dostanete roční přístup k této aplikaci. Už máte doživotní přístup? Dostanete rok v jiné aplikaci od vývojáře."
+            "value" : "Za rozhovor dostanete měsíční přístup k této aplikaci. Už máte doživotní přístup? Dostanete měsíc v jiné aplikaci od vývojáře."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deltag i interviewet, og få et års adgang til appen. Har du allerede livstidsadgang? Så får du et år i en af udviklerens andre apps."
+            "value" : "Deltag i interviewet, og få en måneds adgang til appen. Har du allerede livstidsadgang? Så får du en måned i en af udviklerens andre apps."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für das Interview bekommst du ein Jahr Zugang zu dieser App. Hast du schon lebenslangen Zugang? Dann bekommst du ein Jahr für eine andere App des Entwicklers."
+            "value" : "Für das Interview bekommst du einen Monat Zugang zu dieser App. Hast du schon lebenslangen Zugang? Dann bekommst du einen Monat für eine andere App des Entwicklers."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Κάντε τη συνέντευξη και πάρτε πρόσβαση ενός έτους σε αυτή την εφαρμογή. Έχετε ήδη πρόσβαση εφ' όρου ζωής; Θα πάρετε ένα έτος σε άλλη εφαρμογή του δημιουργού."
+            "value" : "Κάντε τη συνέντευξη και πάρτε πρόσβαση ενός μήνα σε αυτή την εφαρμογή. Έχετε ήδη πρόσβαση εφ' όρου ζωής; Θα πάρετε έναν μήνα σε άλλη εφαρμογή του δημιουργού."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Do the interview and get a one-year pass for this app. Already have lifetime access? You get a year of one of the developer's other apps instead."
+            "value" : "Do the interview and get a one-month pass for this app. Already have lifetime access? You get a month of one of the developer's other apps instead."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Por la entrevista te damos un año de acceso a esta app. ¿Ya tienes acceso de por vida? Te damos un año en otra de las apps del desarrollador."
+            "value" : "Por la entrevista te damos un mes de acceso a esta app. ¿Ya tienes acceso de por vida? Te damos un mes en otra de las apps del desarrollador."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Haastattelusta saat vuoden käyttöoikeuden tähän sovellukseen. Onko sinulla jo elinikäinen käyttöoikeus? Saat vuoden johonkin kehittäjän toiseen sovellukseen."
+            "value" : "Haastattelusta saat kuukauden käyttöoikeuden tähän sovellukseen. Onko sinulla jo elinikäinen käyttöoikeus? Saat kuukauden johonkin kehittäjän toiseen sovellukseen."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En échange de l’entretien, profitez de cette app pendant un an. Vous y avez déjà accès à vie ? Recevez un an d’une autre app du développeur."
+            "value" : "En échange de l’entretien, profitez de cette app pendant un mois. Vous y avez déjà accès à vie ? Recevez un mois d’une autre app du développeur."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ikut wawancara dan dapatkan akses satu tahun ke aplikasi ini. Sudah punya akses seumur hidup? Dapatkan satu tahun untuk aplikasi lain dari pengembang."
+            "value" : "Ikut wawancara dan dapatkan akses satu bulan ke aplikasi ini. Sudah punya akses seumur hidup? Dapatkan satu bulan untuk aplikasi lain dari pengembang."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partecipa all’intervista e ricevi un anno di accesso a questa app. Hai già l’accesso a vita? Ricevi un anno di un’altra app dello sviluppatore."
+            "value" : "Partecipa all’intervista e ricevi un mese di accesso a questa app. Hai già l’accesso a vita? Ricevi un mese di un’altra app dello sviluppatore."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "インタビューにご協力いただくと、このアプリの1年間利用権を差し上げます。すでに永久利用権をお持ちの方には、開発者の別のアプリの1年間利用権をお贈りします。"
+            "value" : "インタビューにご協力いただくと、このアプリの1か月利用権を差し上げます。すでに永久利用権をお持ちの方には、開発者の別のアプリの1か月利用権をお贈りします。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "인터뷰해 주시면 이 앱 1년 이용권을 드려요. 이미 평생 이용권이 있다면 개발자의 다른 앱 1년 이용권을 드려요."
+            "value" : "인터뷰해 주시면 이 앱 1개월 이용권을 드려요. 이미 평생 이용권이 있다면 개발자의 다른 앱 1개월 이용권을 드려요."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bli med på intervjuet og få ett års tilgang til appen. Har du allerede livstidstilgang? Da får du ett år i en av utviklerens andre apper."
+            "value" : "Bli med på intervjuet og få en måneds tilgang til appen. Har du allerede livstidstilgang? Da får du en måned i en av utviklerens andre apper."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doe mee aan het interview en krijg een jaar toegang tot deze app. Heb je al levenslang toegang? Dan krijg je een jaar van een andere app van de ontwikkelaar."
+            "value" : "Doe mee aan het interview en krijg een maand toegang tot deze app. Heb je al levenslang toegang? Dan krijg je een maand van een andere app van de ontwikkelaar."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za rozmowę dostaniesz roczny dostęp do tej aplikacji. Masz już dostęp dożywotni? Dostaniesz rok w innej aplikacji tego samego twórcy."
+            "value" : "Za rozmowę dostaniesz miesięczny dostęp do tej aplikacji. Masz już dostęp dożywotni? Dostaniesz miesiąc w innej aplikacji tego samego twórcy."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Participe da entrevista e ganhe um ano de acesso a este app. Já tem acesso vitalício? Ganhe um ano de outro app do desenvolvedor."
+            "value" : "Participe da entrevista e ganhe um mês de acesso a este app. Já tem acesso vitalício? Ganhe um mês de outro app do desenvolvedor."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "За интервью — год доступа к этому приложению. Уже есть пожизненный доступ? Получите год в другом приложении разработчика."
+            "value" : "За интервью — месяц доступа к этому приложению. Уже есть пожизненный доступ? Получите месяц в другом приложении разработчика."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ställ upp på intervjun och få ett års åtkomst till appen. Har du redan livstidsåtkomst? Då får du ett år i en av utvecklarens andra appar."
+            "value" : "Ställ upp på intervjun och få en månads åtkomst till appen. Har du redan livstidsåtkomst? Då får du en månad i en av utvecklarens andra appar."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ร่วมสัมภาษณ์แล้วรับสิทธิ์ใช้แอปนี้ 1 ปี ถ้ามีสิทธิ์ตลอดชีพอยู่แล้ว รับสิทธิ์ 1 ปีสำหรับแอปอื่นของนักพัฒนาแทน"
+            "value" : "ร่วมสัมภาษณ์แล้วรับสิทธิ์ใช้แอปนี้ 1 เดือน ถ้ามีสิทธิ์ตลอดชีพอยู่แล้ว รับสิทธิ์ 1 เดือนสำหรับแอปอื่นของนักพัฒนาแทน"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Görüşmeye katılın, bu uygulamaya bir yıllık erişim kazanın. Zaten ömür boyu erişiminiz mi var? Geliştiricinin başka bir uygulamasında bir yıl kazanın."
+            "value" : "Görüşmeye katılın, bu uygulamaya bir aylık erişim kazanın. Zaten ömür boyu erişiminiz mi var? Geliştiricinin başka bir uygulamasında bir ay kazanın."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tham gia phỏng vấn để nhận quyền dùng ứng dụng này 1 năm. Đã có quyền dùng trọn đời? Bạn sẽ nhận 1 năm cho một ứng dụng khác của nhà phát triển."
+            "value" : "Tham gia phỏng vấn để nhận quyền dùng ứng dụng này 1 tháng. Đã có quyền dùng trọn đời? Bạn sẽ nhận 1 tháng cho một ứng dụng khác của nhà phát triển."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "参加访谈即可获得本应用一年使用权。已有终身使用权？可改得开发者另一款应用的一年使用权。"
+            "value" : "参加访谈即可获得本应用一个月使用权。已有终身使用权？可改得开发者另一款应用的一个月使用权。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "參加訪談即可獲得本 App 一年使用權。已有終身使用權？可改得開發者另一款 App 的一年使用權。"
+            "value" : "參加訪談即可獲得本 App 一個月使用權。已有終身使用權？可改得開發者另一款 App 的一個月使用權。"
           }
         }
       }
@@ -95152,155 +95152,155 @@
         }
       }
     },
-    "6번의 테스트 주기를 함께하면 App Store 버전 1년 이용권을 드려요" : {
+    "6번의 테스트 주기를 함께하면 App Store 버전 1개월 이용권을 드려요" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ابقَ معنا ست دورات اختبار واحصل على اشتراك لمدة سنة لنسخة App Store"
+            "value" : "ابقَ معنا ست دورات اختبار واحصل على اشتراك لمدة شهر لنسخة App Store"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zůstaňte šest testovacích cyklů a získáte roční přístup k verzi z App Store"
+            "value" : "Zůstaňte šest testovacích cyklů a získáte měsíční přístup k verzi z App Store"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bliv i seks testcyklusser, og få et års adgang til App Store-versionen"
+            "value" : "Bliv i seks testcyklusser, og få en måneds adgang til App Store-versionen"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bleib sechs Testzyklen dabei und erhalte ein Jahr Zugang zur App-Store-Version"
+            "value" : "Bleib sechs Testzyklen dabei und erhalte einen Monat Zugang zur App-Store-Version"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Μείνετε για έξι κύκλους δοκιμής και πάρτε πρόσβαση ενός έτους στην έκδοση του App Store"
+            "value" : "Μείνετε για έξι κύκλους δοκιμής και πάρτε πρόσβαση ενός μήνα στην έκδοση του App Store"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stay for six test cycles and get a one-year pass for the App Store version"
+            "value" : "Stay for six test cycles and get a one-month pass for the App Store version"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Participa seis ciclos de prueba y recibe un pase de un año para la versión de App Store"
+            "value" : "Participa seis ciclos de prueba y recibe un pase de un mes para la versión de App Store"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pysy mukana kuusi testikierrosta ja saat vuoden käyttöoikeuden App Storen versioon"
+            "value" : "Pysy mukana kuusi testikierrosta ja saat kuukauden käyttöoikeuden App Storen versioon"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Restez six cycles de test et recevez un accès d’un an à la version App Store"
+            "value" : "Restez six cycles de test et recevez un accès d’un mois à la version App Store"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ikuti enam siklus uji dan dapatkan akses satu tahun untuk versi App Store"
+            "value" : "Ikuti enam siklus uji dan dapatkan akses satu bulan untuk versi App Store"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resta per sei cicli di test e ricevi un accesso di un anno alla versione App Store"
+            "value" : "Resta per sei cicli di test e ricevi un mese di accesso alla versione App Store"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "テストを6回一緒に続けると、App Store 版の1年間利用権を差し上げます"
+            "value" : "テストを6回一緒に続けると、App Store 版の1か月利用権を差し上げます"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "6번의 테스트 주기를 함께하면 App Store 버전 1년 이용권을 드려요"
+            "value" : "6번의 테스트 주기를 함께하면 App Store 버전 1개월 이용권을 드려요"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bli med i seks testsykluser og få ett års tilgang til App Store-versjonen"
+            "value" : "Bli med i seks testsykluser og få en måneds tilgang til App Store-versjonen"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doe zes testrondes mee en krijg een jaar toegang tot de App Store-versie"
+            "value" : "Doe zes testrondes mee en krijg een maand toegang tot de App Store-versie"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zostań na sześć cykli testów i odbierz roczny dostęp do wersji z App Store"
+            "value" : "Zostań na sześć cykli testów i odbierz miesięczny dostęp do wersji z App Store"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Participe de seis ciclos de teste e ganhe um ano de acesso à versão da App Store"
+            "value" : "Participe de seis ciclos de teste e ganhe um mês de acesso à versão da App Store"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пройдите шесть циклов тестирования и получите доступ к версии из App Store на год"
+            "value" : "Пройдите шесть циклов тестирования и получите доступ к версии из App Store на месяц"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Var med i sex testomgångar och få ett års åtkomst till App Store-versionen"
+            "value" : "Var med i sex testomgångar och få en månads åtkomst till App Store-versionen"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ร่วมทดสอบครบหกรอบ แล้วรับสิทธิ์ใช้งาน 1 ปีสำหรับเวอร์ชันใน App Store"
+            "value" : "ร่วมทดสอบครบหกรอบ แล้วรับสิทธิ์ใช้งาน 1 เดือนสำหรับเวอร์ชันใน App Store"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Altı test döngüsü boyunca kal, App Store sürümü için bir yıllık erişim kazan"
+            "value" : "Altı test döngüsü boyunca kal, App Store sürümü için bir aylık erişim kazan"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tham gia đủ sáu chu kỳ thử nghiệm để nhận quyền dùng 1 năm bản App Store"
+            "value" : "Tham gia đủ sáu chu kỳ thử nghiệm để nhận quyền dùng 1 tháng bản App Store"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "坚持六个测试周期，送你 App Store 版一年使用权"
+            "value" : "坚持六个测试周期，送你 App Store 版一个月使用权"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "堅持六個測試週期，送你 App Store 版一年使用權"
+            "value" : "堅持六個測試週期，送你 App Store 版一個月使用權"
           }
         }
       },
-      "comment" : "Beta benefit: one-year pass after six cycles (not lifetime)"
+      "comment" : "Beta benefit: one-month pass after six cycles (not lifetime)"
     },
     "테스트 버전은 불안정할 수 있어요. 중요한 데이터는 미리 백업해 두세요." : {
       "extractionState" : "manual",
@@ -96794,300 +96794,300 @@
         }
       }
     },
-    "%@ 1년" : {
-      "comment" : "Feedback reward tier that lasts one year, e.g. 'Pro 1년' / 'Pro (1 year)'. %@ is Plus or Pro",
+    "%@ 1개월" : {
+      "comment" : "Feedback reward tier that lasts one month, e.g. 'Pro 1개월' / 'Pro (1 month)'. %@ is Plus or Pro",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (سنة واحدة)"
+            "value" : "%@ (شهر واحد)"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 rok)"
+            "value" : "%@ (1 měsíc)"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 år)"
+            "value" : "%@ (1 måned)"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 Jahr)"
+            "value" : "%@ (1 Monat)"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 έτος)"
+            "value" : "%@ (1 μήνας)"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 year)"
+            "value" : "%@ (1 month)"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 año)"
+            "value" : "%@ (1 mes)"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 vuosi)"
+            "value" : "%@ (1 kuukausi)"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 an)"
+            "value" : "%@ (1 mois)"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 tahun)"
+            "value" : "%@ (1 bulan)"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 anno)"
+            "value" : "%@ (1 mese)"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 1年間"
+            "value" : "%@ 1か月"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 1년"
+            "value" : "%@ 1개월"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 år)"
+            "value" : "%@ (1 måned)"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 jaar)"
+            "value" : "%@ (1 maand)"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 rok)"
+            "value" : "%@ (1 miesiąc)"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 ano)"
+            "value" : "%@ (1 mês)"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 год)"
+            "value" : "%@ (1 месяц)"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 år)"
+            "value" : "%@ (1 månad)"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 ปี)"
+            "value" : "%@ (1 เดือน)"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 yıl)"
+            "value" : "%@ (1 ay)"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 năm)"
+            "value" : "%@ (1 tháng)"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@（一年）"
+            "value" : "%@（一个月）"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@（一年）"
+            "value" : "%@（一個月）"
           }
         }
       }
     },
-    "1년 동안 무료예요. 그 뒤에는 해지하지 않으면 연 구독으로 이어지고, App Store 구독 설정에서 언제든 해지할 수 있어요." : {
-      "comment" : "Feedback reward: one-year free subscription renews unless cancelled",
+    "1개월 동안 무료예요. 그 뒤에는 해지하지 않으면 월 구독으로 이어지고, App Store 구독 설정에서 언제든 해지할 수 있어요." : {
+      "comment" : "Feedback reward: one-month free subscription renews monthly unless cancelled",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مجاني لمدة سنة. بعدها يتجدد كاشتراك سنوي ما لم تُلغِه، ويمكنك الإلغاء في أي وقت من إعدادات الاشتراكات في App Store."
+            "value" : "مجاني لمدة شهر. بعدها يتجدد كاشتراك شهري ما لم تُلغِه، ويمكنك الإلغاء في أي وقت من إعدادات الاشتراكات في App Store."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rok zdarma. Pak se, pokud jej nezrušíte, obnoví jako roční předplatné. Zrušit ho můžete kdykoli v nastavení předplatného v App Store."
+            "value" : "Měsíc zdarma. Pak se, pokud jej nezrušíte, obnoví jako měsíční předplatné. Zrušit ho můžete kdykoli v nastavení předplatného v App Store."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis i et år. Derefter fortsætter det som årligt abonnement, medmindre du opsiger det, og du kan opsige når som helst i abonnementsindstillingerne i App Store."
+            "value" : "Gratis i en måned. Derefter fortsætter det som månedligt abonnement, medmindre du opsiger det, og du kan opsige når som helst i abonnementsindstillingerne i App Store."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Jahr kostenlos. Danach läuft es als Jahresabo weiter, wenn du nicht kündigst. Kündigen kannst du jederzeit in den App-Store-Abo-Einstellungen."
+            "value" : "Einen Monat kostenlos. Danach läuft es als Monatsabo weiter, wenn du nicht kündigst. Kündigen kannst du jederzeit in den App-Store-Abo-Einstellungen."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Δωρεάν για ένα έτος. Μετά συνεχίζεται ως ετήσια συνδρομή αν δεν την ακυρώσετε, και μπορείτε να την ακυρώσετε οποτεδήποτε από τις ρυθμίσεις συνδρομών του App Store."
+            "value" : "Δωρεάν για έναν μήνα. Μετά συνεχίζεται ως μηνιαία συνδρομή αν δεν την ακυρώσετε, και μπορείτε να την ακυρώσετε οποτεδήποτε από τις ρυθμίσεις συνδρομών του App Store."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Free for one year. After that it continues as a yearly subscription unless you cancel, and you can cancel anytime in your App Store subscription settings."
+            "value" : "Free for one month. After that it continues as a monthly subscription unless you cancel, and you can cancel anytime in your App Store subscription settings."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis durante un año. Después continúa como suscripción anual si no la cancelas, y puedes cancelarla cuando quieras en los ajustes de suscripciones de App Store."
+            "value" : "Gratis durante un mes. Después continúa como suscripción mensual si no la cancelas, y puedes cancelarla cuando quieras en los ajustes de suscripciones de App Store."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ilmainen vuoden ajan. Sen jälkeen se jatkuu vuositilauksena, ellet peru sitä. Voit perua milloin tahansa App Storen tilausasetuksista."
+            "value" : "Ilmainen kuukauden ajan. Sen jälkeen se jatkuu kuukausitilauksena, ellet peru sitä. Voit perua milloin tahansa App Storen tilausasetuksista."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratuit pendant un an. Ensuite, l’abonnement annuel continue si vous ne l’annulez pas, et vous pouvez l’annuler à tout moment dans les réglages d’abonnement de l’App Store."
+            "value" : "Gratuit pendant un mois. Ensuite, l’abonnement mensuel continue si vous ne l’annulez pas, et vous pouvez l’annuler à tout moment dans les réglages d’abonnement de l’App Store."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis selama satu tahun. Setelah itu berlanjut sebagai langganan tahunan kecuali kamu membatalkannya, dan kamu bisa membatalkan kapan saja di pengaturan langganan App Store."
+            "value" : "Gratis selama satu bulan. Setelah itu berlanjut sebagai langganan bulanan kecuali kamu membatalkannya, dan kamu bisa membatalkan kapan saja di pengaturan langganan App Store."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis per un anno. Poi prosegue come abbonamento annuale se non lo annulli, e puoi annullarlo quando vuoi nelle impostazioni degli abbonamenti dell’App Store."
+            "value" : "Gratis per un mese. Poi prosegue come abbonamento mensile se non lo annulli, e puoi annullarlo quando vuoi nelle impostazioni degli abbonamenti dell’App Store."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1年間無料です。その後は解約しない限り年額サブスクリプションとして続き、App Store のサブスクリプション設定からいつでも解約できます。"
+            "value" : "1か月間無料です。その後は解約しない限り月額サブスクリプションとして続き、App Store のサブスクリプション設定からいつでも解約できます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1년 동안 무료예요. 그 뒤에는 해지하지 않으면 연 구독으로 이어지고, App Store 구독 설정에서 언제든 해지할 수 있어요."
+            "value" : "1개월 동안 무료예요. 그 뒤에는 해지하지 않으면 월 구독으로 이어지고, App Store 구독 설정에서 언제든 해지할 수 있어요."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis i ett år. Deretter fortsetter det som årsabonnement med mindre du sier det opp, og du kan si opp når som helst i abonnementsinnstillingene i App Store."
+            "value" : "Gratis i en måned. Deretter fortsetter det som månedsabonnement med mindre du sier det opp, og du kan si opp når som helst i abonnementsinnstillingene i App Store."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een jaar gratis. Daarna loopt het door als jaarabonnement tenzij je opzegt, en je kunt altijd opzeggen in de abonnementsinstellingen van de App Store."
+            "value" : "Een maand gratis. Daarna loopt het door als maandabonnement tenzij je opzegt, en je kunt altijd opzeggen in de abonnementsinstellingen van de App Store."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za darmo przez rok. Potem, jeśli nie anulujesz, przechodzi w subskrypcję roczną. Anulować możesz w każdej chwili w ustawieniach subskrypcji App Store."
+            "value" : "Za darmo przez miesiąc. Potem, jeśli nie anulujesz, przechodzi w subskrypcję miesięczną. Anulować możesz w każdej chwili w ustawieniach subskrypcji App Store."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grátis por um ano. Depois continua como assinatura anual, a menos que você cancele, e dá para cancelar quando quiser nos ajustes de assinaturas da App Store."
+            "value" : "Grátis por um mês. Depois continua como assinatura mensal, a menos que você cancele, e dá para cancelar quando quiser nos ajustes de assinaturas da App Store."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Бесплатно на год. Потом, если не отменить, продолжится как годовая подписка. Отменить можно в любой момент в настройках подписок App Store."
+            "value" : "Бесплатно на месяц. Потом, если не отменить, продолжится как ежемесячная подписка. Отменить можно в любой момент в настройках подписок App Store."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis i ett år. Sedan fortsätter det som årsprenumeration om du inte säger upp den, och du kan säga upp när som helst i App Stores prenumerationsinställningar."
+            "value" : "Gratis i en månad. Sedan fortsätter det som månadsprenumeration om du inte säger upp den, och du kan säga upp när som helst i App Stores prenumerationsinställningar."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ใช้ฟรี 1 ปี หลังจากนั้นจะต่ออายุเป็นการสมัครรายปีหากไม่ยกเลิก และยกเลิกได้ทุกเมื่อในการตั้งค่าการสมัครรับของ App Store"
+            "value" : "ใช้ฟรี 1 เดือน หลังจากนั้นจะต่ออายุเป็นการสมัครรายเดือนหากไม่ยกเลิก และยกเลิกได้ทุกเมื่อในการตั้งค่าการสมัครรับของ App Store"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir yıl ücretsiz. Sonrasında iptal etmezseniz yıllık abonelik olarak devam eder; App Store abonelik ayarlarından istediğiniz zaman iptal edebilirsiniz."
+            "value" : "Bir ay ücretsiz. Sonrasında iptal etmezseniz aylık abonelik olarak devam eder; App Store abonelik ayarlarından istediğiniz zaman iptal edebilirsiniz."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Miễn phí 1 năm. Sau đó sẽ tiếp tục thành gói đăng ký theo năm nếu bạn không hủy, và bạn có thể hủy bất cứ lúc nào trong cài đặt đăng ký của App Store."
+            "value" : "Miễn phí 1 tháng. Sau đó sẽ tiếp tục thành gói đăng ký theo tháng nếu bạn không hủy, và bạn có thể hủy bất cứ lúc nào trong cài đặt đăng ký của App Store."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "免费一年。之后若不取消，将以年度订阅继续；你可以随时在 App Store 订阅设置中取消。"
+            "value" : "免费一个月。之后若不取消，将以月度订阅继续；你可以随时在 App Store 订阅设置中取消。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "免費一年。之後若不取消，將以年度訂閱繼續；你可以隨時在 App Store 訂閱設定中取消。"
+            "value" : "免費一個月。之後若不取消，將以月度訂閱繼續；你可以隨時在 App Store 訂閱設定中取消。"
           }
         }
       }
