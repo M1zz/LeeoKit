@@ -131,7 +131,7 @@ public struct LeeoShortcutsView: View {
             VStack(alignment: .leading, spacing: 24) {
                 Text(L("앱을 열지 않고 Siri에게 말하거나 단축어 앱에서 바로 쓸 수 있어요.",
                        comment: "Shortcuts: explanation at the top"))
-                    .font(.subheadline)
+                    .font(.body)
                     .foregroundStyle(theme.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -148,7 +148,7 @@ public struct LeeoShortcutsView: View {
 
                 Text(L("단축어 앱의 자동화에 넣으면 정한 때에 저절로 실행돼요.",
                        comment: "Shortcuts: automation hint at the bottom"))
-                    .font(.footnote)
+                    .font(.body)
                     .foregroundStyle(theme.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -172,7 +172,7 @@ public struct LeeoShortcutsView: View {
                     .foregroundStyle(theme.text)
                 if let phrase = LeeoShortcuts.phrase(shortcut, appName: appName) {
                     Text("“\(phrase)”")
-                        .font(.subheadline)
+                        .font(.body)
                         .foregroundStyle(theme.textMuted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
