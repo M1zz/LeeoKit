@@ -34,6 +34,20 @@
 
 import Foundation
 
+/// 받는 사람이 얻는 기간.
+///
+/// 평생은 비소모성 상품을 여는 오퍼 코드, 1개월 · 1년은 **자동 갱신 구독에 건 무료 기간 오퍼 코드**다.
+/// 구독 선물은 기간이 끝나면 받은 사람의 구독이 이어진다(그 사람이 해지하지 않으면 요금이 나간다).
+/// 화면 · 보내는 글이 그것을 알린다. 허브는 같은 기간의 오퍼 코드로 묶음을 채운다.
+public enum LeeoGiftTerm: String, Sendable, CaseIterable {
+    case lifetime
+    case month
+    case year
+
+    /// 자동 갱신 구독에 건 선물인가.
+    public var isSubscription: Bool { self != .lifetime }
+}
+
 public struct LeeoGiftConfig: Sendable {
     /// 선물로 파는 **소모성** 상품 ID. 몇 번이고 살 수 있어야 하므로 소모성이다.
     /// ⚠️ `productIDs` · `entitlementIDs` 에 넣지 않는다. 넣으면 선물을 산 사람 자신이 Pro 가 된다.
@@ -81,6 +95,9 @@ public struct LeeoGiftConfig: Sendable {
     /// 허브(FeedbackHub)가 같은 열쇠로 채운다.
     public let poolKey: String?
 
+    /// 받는 사람이 얻는 기간. 기본은 평생. 1개월 · 1년이면 `grantsProductID` 는 그 기간의 구독 상품이다.
+    public let term: LeeoGiftTerm
+
     public init(
         productID: String,
         grantsProductID: String,
@@ -92,8 +109,10 @@ public struct LeeoGiftConfig: Sendable {
         offerCodeRecordType: String = "LeeoOfferCode",
         offerClaimRecordType: String = "LeeoOfferCodeClaim",
         tierName: String = "Pro",
-        poolKey: String? = nil
+        poolKey: String? = nil,
+        term: LeeoGiftTerm = .lifetime
     ) {
+        self.term = term
         self.tierName = tierName
         self.poolKey = poolKey
         self.sellsGifts = sellsGifts
@@ -105,6 +124,13 @@ public struct LeeoGiftConfig: Sendable {
         self.giftRecordType = giftRecordType
         self.redemptionRecordType = redemptionRecordType
         self.claimsRecordType = claimsRecordType
+    }
+
+    /// 이 선물의 오퍼 코드 묶음 열쇠. `poolKey` 를 주지 않았으면 평생은 번들 ID,
+    /// 구독 선물은 `"<번들>#<구독 상품 ID>"` — 월 구독이면 채택 보상(1개월 무료) 묶음과 같은 묶음을 쓴다.
+    public func resolvedPoolKey(bundleID: String) -> String {
+        if let poolKey { return poolKey }
+        return term.isSubscription ? "\(bundleID)#\(grantsProductID)" : bundleID
     }
 
     // MARK: - 레코드 이름 (기기와 기기 사이의 계약 - 바꾸지 않는다)

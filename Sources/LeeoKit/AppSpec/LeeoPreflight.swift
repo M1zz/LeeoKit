@@ -123,7 +123,7 @@ public enum LeeoPreflight {
           if Set(gifts.map(\.productID)).count != gifts.count {
               issues.append(.init(.error, "gift.duplicateProduct", "선물 상품 ID 가 겹칩니다. 선물마다 상품이 따로여야 합니다."))
           }
-          if Set(gifts.map { $0.poolKey ?? "" }).count != gifts.count {
+          if Set(gifts.map { $0.resolvedPoolKey(bundleID: "") }).count != gifts.count {
               issues.append(.init(.error, "gift.sharedPool",
                   "선물끼리 오퍼 코드 묶음(poolKey)이 겹칩니다. 둘째 선물부터 poolKey 를 따로 주세요(예: \"<번들>#<받는 상품 ID>\")."))
           }

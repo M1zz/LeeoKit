@@ -41,12 +41,47 @@ public enum LeeoGiftText {
     }
     public static var redeemEntry: String { L("선물 코드 입력", comment: "Gift: entry to enter a received gift code") }
 
+    /// 고르기 줄의 이름. "Pro 평생" · "Pro 1개월" · "Pro 1년".
+    public static func optionTitle(tier: String, term: LeeoGiftTerm) -> String {
+        switch term {
+        case .lifetime:
+            return String(format: L("%@ 평생", comment: "Gift picker row: lifetime of the tier. %@ = tier name (Plus or Pro, keep as is)"), tier)
+        case .month:
+            return String(format: L("%@ 1개월", comment: "Gift picker row: one month of the tier's subscription. %@ = tier name (Plus or Pro, keep as is)"), tier)
+        case .year:
+            return String(format: L("%@ 1년", comment: "Gift picker row: one year of the tier's subscription. %@ = tier name (Plus or Pro, keep as is)"), tier)
+        }
+    }
+
+    /// 구독 선물의 이름. "Pro 1개월 이용권". 평생이면 nil.
+    static func passName(tier: String, term: LeeoGiftTerm) -> String? {
+        switch term {
+        case .lifetime: return nil
+        case .month:
+            return String(format: L("%@ 1개월 이용권", comment: "Gift: name of a one-month subscription gift. %@ = tier name (Plus or Pro, keep as is)"), tier)
+        case .year:
+            return String(format: L("%@ 1년 이용권", comment: "Gift: name of a one-year subscription gift. %@ = tier name (Plus or Pro, keep as is)"), tier)
+        }
+    }
+
+    /// 구독 선물이 끝난 뒤의 일 — 보내는 화면과 보내는 글에 같이 쓴다.
+    static var renewalNote: String {
+        L("선물 기간이 끝나면 받는 분의 구독이 자동으로 갱신돼요. 그 전에 App Store 구독 설정에서 해지하면 요금이 나가지 않아요.",
+          comment: "Gift note: a subscription gift renews automatically after the gifted period unless the recipient cancels")
+    }
+
     /// 받는 사람에게 보낼 글 — 오퍼 코드면 App Store 사용 링크, 예전 LeeoKit 코드면 코드와 앱 링크.
-    public static func shareMessage(appName: String, gift: LeeoSentGift, appStoreID: String?, tierName: String = "Pro") -> String {
+    public static func shareMessage(appName: String, gift: LeeoSentGift, appStoreID: String?, tierName: String = "Pro",
+                                    term: LeeoGiftTerm = .lifetime) -> String {
         guard gift.isOfferCode == true else {
             return shareMessage(appName: appName, code: gift.code, appStoreID: appStoreID)
         }
         let link = LeeoOfferCodePool.redeemURL(code: gift.code, appStoreID: appStoreID)?.absoluteString ?? gift.code
+        if let pass = passName(tier: tierName, term: term) {
+            return String(format: L("%1$@ %2$@을 선물로 보내요.\n링크를 누르고 '사용'을 누르면 바로 시작돼요.\n%3$@\n%4$@",
+                                    comment: "Gift: message with an App Store offer code link for a subscription gift. 1 = app name, 2 = gift name (e.g. Pro 1-year pass), 3 = auto-renewal note, 4 = link"),
+                          appName, pass, renewalNote, link)
+        }
         return String(format: L("%1$@ %2$@를 선물로 보내요.\n링크를 누르고 '사용'을 누르면 %2$@가 열려요.\n%3$@",
                                 comment: "Gift: message with an App Store offer code link. 1 = app name, 2 = tier name (Plus or Pro, keep as is), 3 = link"),
                       appName, tierName, link)
@@ -122,11 +157,11 @@ public struct LeeoGiftView<Spec: LeeoAppSpec>: View {
         } options: {
             if let justSent {
                 VStack(spacing: 14) {
-                    LeeoGiftCodeCard<Spec>(gift: justSent, tierName: gift.config.tierName)
+                    LeeoGiftCodeCard<Spec>(gift: justSent, tierName: gift.config.tierName, term: gift.config.term)
                     Button(L("새 선물 만들기", comment: "Gift: start another gift after one was created")) {
                         self.justSent = nil
                     }
-                    .font(.subheadline)
+                    .font(.body)
                 }
             } else if isPicking {
                 VStack(spacing: 10) {
@@ -144,7 +179,7 @@ public struct LeeoGiftView<Spec: LeeoAppSpec>: View {
             VStack(spacing: 20) {
                 if let error = gift.lastError {
                     Text(error.localizedDescription)
-                        .font(.footnote)
+                        .font(.body)
                         .foregroundStyle(.red)
                         .multilineTextAlignment(.center)
                 }
@@ -162,7 +197,7 @@ public struct LeeoGiftView<Spec: LeeoAppSpec>: View {
                         LeeoGiftRedeemView<Spec>(gift: gift)
                     } label: {
                         Text(L("선물받은 코드가 있나요?", comment: "Gift: link from send screen to redeem screen"))
-                            .font(.subheadline)
+                            .font(.body)
                     }
                 }
             }
@@ -201,7 +236,9 @@ public struct LeeoGiftView<Spec: LeeoAppSpec>: View {
             .accessibilityHidden(true)
             Text(isPicking
                  ? L("고마운 사람에게 이 좋은 경험을 선물하세요", comment: "Gift picker: headline. Give this good experience to someone you are grateful to")
-                 : String(format: L("%1$@ %2$@를 선물하세요", comment: "Gift: send screen title. 1 = app name, 2 = tier name (Plus or Pro, keep as is)"),
+                 : passName.map { String(format: L("%1$@ %2$@을 선물하세요", comment: "Gift: send screen title for a subscription gift. 1 = app name, 2 = gift name (e.g. Pro 1-year pass)"),
+                                                   Spec.displayName, $0) }
+                   ?? String(format: L("%1$@ %2$@를 선물하세요", comment: "Gift: send screen title. 1 = app name, 2 = tier name (Plus or Pro, keep as is)"),
                           Spec.displayName, gift.config.tierName))
                 .font(.title2.bold())
                 .foregroundStyle(theme.text)
@@ -209,7 +246,8 @@ public struct LeeoGiftView<Spec: LeeoAppSpec>: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             if !isPicking {
-                Text(String(format: L("결제는 보내는 분이 하고, %@는 받는 분이 써요.", comment: "Gift: send screen subtitle. %@ = tier name (Plus or Pro, keep as is)"),
+                Text(passName.map { String(format: L("결제는 보내는 분이 하고, %@은 받는 분이 써요.", comment: "Gift: send screen subtitle for a subscription gift. %@ = gift name (e.g. Pro 1-year pass)"), $0) }
+                     ?? String(format: L("결제는 보내는 분이 하고, %@는 받는 분이 써요.", comment: "Gift: send screen subtitle. %@ = tier name (Plus or Pro, keep as is)"),
                             gift.config.tierName))
                     .font(.body)
                     .foregroundStyle(theme.textMuted)
@@ -218,6 +256,9 @@ public struct LeeoGiftView<Spec: LeeoAppSpec>: View {
         }
         .padding(.top, 8)
     }
+
+    /// 구독 선물이면 "Pro 1년 이용권", 평생이면 nil.
+    private var passName: String? { LeeoGiftText.passName(tier: gift.config.tierName, term: gift.config.term) }
 
     private var steps: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -230,7 +271,9 @@ public struct LeeoGiftView<Spec: LeeoAppSpec>: View {
             step(2, L("링크를 보내요", comment: "Gift step 2 title (offer code link)"),
                  L("메시지로 링크를 보내 주세요.", comment: "Gift step 2 detail (offer code link)"))
             step(3, L("받는 분이 링크를 눌러요", comment: "Gift step 3 title (offer code link)"),
-                 String(format: L("App Store가 열리고 '사용'을 누르면 %@가 열려요. 코드를 칠 필요가 없어요.",
+                 passName.map { String(format: L("App Store가 열리고 '사용'을 누르면 %@이 시작돼요. 코드를 칠 필요가 없어요.",
+                                                 comment: "Gift step 3 detail for a subscription gift. %@ = gift name (e.g. Pro 1-year pass)"), $0) }
+                 ?? String(format: L("App Store가 열리고 '사용'을 누르면 %@가 열려요. 코드를 칠 필요가 없어요.",
                                   comment: "Gift step 3 detail (offer code link). %@ = tier name (Plus or Pro, keep as is)"), gift.config.tierName))
         }
         .padding(18)
@@ -241,14 +284,14 @@ public struct LeeoGiftView<Spec: LeeoAppSpec>: View {
     private func step(_ number: Int, _ title: String, _ detail: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Text("\(number)")
-                .font(.subheadline.bold())
+                .font(.body.bold())
                 .foregroundStyle(.white)
                 .frame(width: 26, height: 26)
                 .background(Circle().fill(theme.accent))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(theme.text)
-                Text(detail).font(.subheadline).foregroundStyle(theme.textMuted)
+                Text(title).font(.body.weight(.semibold)).foregroundStyle(theme.text)
+                Text(detail).font(.body).foregroundStyle(theme.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -291,6 +334,7 @@ public struct LeeoGiftView<Spec: LeeoAppSpec>: View {
 
     private var notes: some View {
         VStack(alignment: .leading, spacing: 6) {
+            if gift.config.term.isSubscription { note(LeeoGiftText.renewalNote) }
             note(L("코드 하나는 한 사람이 한 번 쓸 수 있어요.", comment: "Gift note: one-time code"))
             note(L("보내는 분만 iCloud에 로그인되어 있으면 돼요.", comment: "Gift note: only the sender needs iCloud (offer code link)"))
             note(L("환불은 결제한 분의 Apple 계정으로만 받을 수 있어요.", comment: "Gift note: refunds go to the purchaser only"))
@@ -300,10 +344,10 @@ public struct LeeoGiftView<Spec: LeeoAppSpec>: View {
 
     private func note(_ text: String) -> some View {
         Label {
-            Text(text).font(.footnote).foregroundStyle(theme.textMuted)
+            Text(text).font(.body).foregroundStyle(theme.textMuted)
                 .fixedSize(horizontal: false, vertical: true)
         } icon: {
-            Image(systemName: "info.circle").font(.footnote).foregroundStyle(theme.textFaint)
+            Image(systemName: "info.circle").font(.body).foregroundStyle(theme.textFaint)
         }
     }
 
@@ -312,7 +356,7 @@ public struct LeeoGiftView<Spec: LeeoAppSpec>: View {
         if gift.pendingCount > 0 {
             VStack(spacing: 8) {
                 Text(String(format: L("코드를 아직 못 만든 선물: %d개", comment: "Gift: paid gifts whose code is not created yet. %d = count"), gift.pendingCount))
-                    .font(.subheadline)
+                    .font(.body)
                     .foregroundStyle(theme.text)
                 #if canImport(StoreKit)
                 Button(L("다시 시도", comment: "Gift: retry creating pending codes")) {
@@ -337,7 +381,7 @@ public struct LeeoGiftView<Spec: LeeoAppSpec>: View {
                     .foregroundStyle(theme.text)
                     .accessibilityAddTraits(.isHeader)
                 ForEach(others) { sent in
-                    LeeoSentGiftRow<Spec>(gift: sent, tierName: gift.config.tierName)
+                    LeeoSentGiftRow<Spec>(gift: sent, tierName: gift.config.tierName, term: gift.config.term)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -378,8 +422,7 @@ struct LeeoGiftOptionRow: View {
     let onSelect: () -> Void
 
     var body: some View {
-        LeeoOptionRow(title: String(format: L("%@ 평생", comment: "Gift picker row: lifetime of the tier. %@ = tier name (Plus or Pro, keep as is)"),
-                                    gift.config.tierName),
+        LeeoOptionRow(title: LeeoGiftText.optionTitle(tier: gift.config.tierName, term: gift.config.term),
                       price: price, selected: selected, action: onSelect)
             .task {
                 #if canImport(StoreKit)
@@ -402,6 +445,7 @@ struct LeeoGiftOptionRow: View {
 struct LeeoGiftCodeCard<Spec: LeeoAppSpec>: View {
     let gift: LeeoSentGift
     var tierName = "Pro"
+    var term: LeeoGiftTerm = .lifetime
     @Environment(\.leeoStyle) private var theme
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var copied = false
@@ -422,7 +466,7 @@ struct LeeoGiftCodeCard<Spec: LeeoAppSpec>: View {
             Text(gift.isOfferCode == true
                  ? L("이 링크를 받는 분께 보내 주세요.", comment: "Gift: instruction under the offer code")
                  : L("이 코드를 받는 분께 보내 주세요.", comment: "Gift: instruction under the code"))
-                .font(.subheadline)
+                .font(.body)
                 .foregroundStyle(theme.textMuted)
             // 아주 큰 글자에서는 두 단추를 위아래로 세운다.
             let buttons = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
@@ -441,7 +485,7 @@ struct LeeoGiftCodeCard<Spec: LeeoAppSpec>: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.bordered)
-                ShareLink(item: LeeoGiftText.shareMessage(appName: Spec.displayName, gift: gift, appStoreID: Spec.appStoreID, tierName: tierName)) {
+                ShareLink(item: LeeoGiftText.shareMessage(appName: Spec.displayName, gift: gift, appStoreID: Spec.appStoreID, tierName: tierName, term: term)) {
                     Label(L("보내기", comment: "Gift: share button"), systemImage: "square.and.arrow.up")
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
@@ -459,6 +503,7 @@ struct LeeoGiftCodeCard<Spec: LeeoAppSpec>: View {
 struct LeeoSentGiftRow<Spec: LeeoAppSpec>: View {
     let gift: LeeoSentGift
     var tierName = "Pro"
+    var term: LeeoGiftTerm = .lifetime
     @Environment(\.leeoStyle) private var theme
 
     var body: some View {
@@ -471,7 +516,7 @@ struct LeeoSentGiftRow<Spec: LeeoAppSpec>: View {
                         .font(.system(.body, design: .monospaced).weight(.semibold))
                         .foregroundStyle(theme.text)
                     Text(gift.createdAt, style: .date)
-                        .font(.caption)
+                        .font(.body)
                         .foregroundStyle(theme.textMuted)
                 }
                 Spacer()
@@ -479,12 +524,12 @@ struct LeeoSentGiftRow<Spec: LeeoAppSpec>: View {
                 Text(gift.isOfferCode == true ? L("보냄", comment: "Gift status: offer code link sent (redemption unknown)")
                      : gift.isRedeemed ? L("받음", comment: "Gift status: redeemed")
                                      : L("아직 안 받음", comment: "Gift status: not redeemed yet"))
-                    .font(.caption.weight(.semibold))
+                    .font(.body.weight(.semibold))
                     .foregroundStyle(gift.isRedeemed ? Color.green : theme.textMuted)
             }
             .accessibilityElement(children: .combine)
             if !gift.isRedeemed {
-                ShareLink(item: LeeoGiftText.shareMessage(appName: Spec.displayName, gift: gift, appStoreID: Spec.appStoreID, tierName: tierName)) {
+                ShareLink(item: LeeoGiftText.shareMessage(appName: Spec.displayName, gift: gift, appStoreID: Spec.appStoreID, tierName: tierName, term: term)) {
                     Image(systemName: "square.and.arrow.up")
                 }
                 .accessibilityLabel(L("보내기", comment: "Gift: share button"))

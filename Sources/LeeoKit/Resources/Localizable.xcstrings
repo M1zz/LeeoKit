@@ -96800,67 +96800,67 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (شهر واحد)"
+            "value" : "%@ · شهر واحد"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 měsíc)"
+            "value" : "%@ · 1 měsíc"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 måned)"
+            "value" : "%@ · 1 måned"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 Monat)"
+            "value" : "%@ · 1 Monat"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 μήνας)"
+            "value" : "%@ · 1 μήνας"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 month)"
+            "value" : "%@ · 1 Month"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 mes)"
+            "value" : "%@ · 1 mes"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 kuukausi)"
+            "value" : "%@ · 1 kuukausi"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 mois)"
+            "value" : "%@ · 1 mois"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 bulan)"
+            "value" : "%@ · 1 bulan"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 mese)"
+            "value" : "%@ · 1 mese"
           }
         },
         "ja" : {
@@ -96878,70 +96878,71 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 måned)"
+            "value" : "%@ · 1 måned"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 maand)"
+            "value" : "%@ · 1 maand"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 miesiąc)"
+            "value" : "%@ · 1 miesiąc"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 mês)"
+            "value" : "%@ · 1 mês"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 месяц)"
+            "value" : "%@ · 1 месяц"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 månad)"
+            "value" : "%@ · 1 månad"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 เดือน)"
+            "value" : "%@ · 1 เดือน"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 ay)"
+            "value" : "%@ · 1 ay"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (1 tháng)"
+            "value" : "%@ · 1 tháng"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@（一个月）"
+            "value" : "%@ · 1 个月"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@（一個月）"
+            "value" : "%@ · 1 個月"
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "1개월 동안 무료예요. 그 뒤에는 해지하지 않으면 월 구독으로 이어지고, App Store 구독 설정에서 언제든 해지할 수 있어요." : {
       "comment" : "Feedback reward: one-month free subscription renews monthly unless cancelled",
@@ -97088,6 +97089,1198 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "免費一個月。之後若不取消，將以月度訂閱繼續；你可以隨時在 App Store 訂閱設定中取消。"
+          }
+        }
+      }
+    },
+    "%@ 1년" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 1년"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 1 Year"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · سنة واحدة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 1 rok"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 1 år"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 1 Jahr"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 1 έτος"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 1 año"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 1 vuosi"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 1 an"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 1 tahun"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 1 anno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 1年"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 1 år"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 1 jaar"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 1 rok"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 1 ano"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 1 год"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 1 år"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 1 ปี"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 1 yıl"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 1 năm"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 1 年"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 1 年"
+          }
+        }
+      }
+    },
+    "%@ 1개월 이용권" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 1개월 이용권"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 month of %@"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شهر واحد من %@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 měsíc %@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 måned %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Monat %@"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 μήνα %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 mes de %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 kuukausi %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 mois de %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 1 bulan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 mese di %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 1か月パス"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 måned med %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 maand %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 miesiąc %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 mês de %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 месяц %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 månad %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 1 เดือน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 aylık %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 1 tháng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 1 个月"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 1 個月"
+          }
+        }
+      }
+    },
+    "%@ 1년 이용권" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 1년 이용권"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 year of %@"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سنة واحدة من %@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 rok %@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 år %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Jahr %@"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 έτος %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 año de %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 vuosi %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 an de %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 1 tahun"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 anno di %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 1年パス"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 år med %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 jaar %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 rok %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 ano de %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 год %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 år %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 1 ปี"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 yıllık %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 1 năm"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 1 年"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 1 年"
+          }
+        }
+      }
+    },
+    "선물 기간이 끝나면 받는 분의 구독이 자동으로 갱신돼요. 그 전에 App Store 구독 설정에서 해지하면 요금이 나가지 않아요." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선물 기간이 끝나면 받는 분의 구독이 자동으로 갱신돼요. 그 전에 App Store 구독 설정에서 해지하면 요금이 나가지 않아요."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When the gift period ends, the recipient’s subscription renews automatically. Canceling in App Store subscription settings before then means they won’t be charged."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند انتهاء فترة الهدية يتجدد اشتراك المستلم تلقائيًا. إذا ألغاه من إعدادات الاشتراكات في App Store قبل ذلك فلن يُحاسَب."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po skončení dárkového období se předplatné příjemce automaticky obnoví. Když ho předtím zruší v nastavení předplatného v App Storu, nic nezaplatí."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når gaveperioden slutter, fornyes modtagerens abonnement automatisk. Opsiges det før da i App Stores abonnementsindstillinger, bliver der ikke trukket penge."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach Ablauf des Geschenkzeitraums verlängert sich das Abo der beschenkten Person automatisch. Wer es vorher in den App-Store-Abo-Einstellungen kündigt, zahlt nichts."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όταν λήξει η περίοδος του δώρου, η συνδρομή του παραλήπτη ανανεώνεται αυτόματα. Αν την ακυρώσει πριν από τότε στις ρυθμίσεις συνδρομών του App Store, δεν θα χρεωθεί."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando termina el periodo regalado, la suscripción de quien lo recibe se renueva automáticamente. Si la cancela antes en los ajustes de suscripciones de App Store, no se le cobrará."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun lahjakausi päättyy, saajan tilaus uusiutuu automaattisesti. Jos hän peruu sen sitä ennen App Storen tilausasetuksista, maksua ei veloiteta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À la fin de la période offerte, l’abonnement du destinataire se renouvelle automatiquement. S’il l’annule avant dans les réglages d’abonnement de l’App Store, il ne sera pas facturé."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat masa hadiah berakhir, langganan penerima diperpanjang otomatis. Jika dibatalkan sebelumnya di pengaturan langganan App Store, tidak akan ada tagihan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al termine del periodo regalato, l’abbonamento di chi lo riceve si rinnova automaticamente. Se lo annulla prima nelle impostazioni abbonamenti di App Store, non gli verrà addebitato nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ギフト期間が終わると、受け取った方のサブスクリプションは自動で更新されます。それまでに App Store のサブスクリプション設定で解約すれば料金はかかりません。"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når gaveperioden er over, fornyes mottakerens abonnement automatisk. Sies det opp før det i abonnementsinnstillingene i App Store, blir det ikke trukket penger."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na afloop van de cadeauperiode wordt het abonnement van de ontvanger automatisch verlengd. Wie het daarvoor opzegt in de abonnementsinstellingen van de App Store, betaalt niets."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po zakończeniu okresu prezentu subskrypcja odbiorcy odnowi się automatycznie. Jeśli anuluje ją wcześniej w ustawieniach subskrypcji App Store, nie zostanie obciążony."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando o período do presente terminar, a assinatura de quem recebeu será renovada automaticamente. Se cancelar antes nos ajustes de assinaturas da App Store, não haverá cobrança."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда подарочный период закончится, подписка получателя продлится автоматически. Если отменить её раньше в настройках подписок App Store, плата не спишется."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När gåvoperioden tar slut förnyas mottagarens prenumeration automatiskt. Om den sägs upp innan dess i App Stores prenumerationsinställningar dras inga pengar."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เมื่อช่วงเวลาของขวัญสิ้นสุด การสมัครสมาชิกของผู้รับจะต่ออายุอัตโนมัติ หากยกเลิกก่อนหน้านั้นในการตั้งค่าการสมัครสมาชิกของ App Store จะไม่มีการเรียกเก็บเงิน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hediye süresi bitince alıcının aboneliği otomatik olarak yenilenir. Bundan önce App Store abonelik ayarlarından iptal ederse ücret alınmaz."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi hết thời gian quà tặng, gói đăng ký của người nhận sẽ tự động gia hạn. Nếu hủy trước đó trong cài đặt đăng ký của App Store thì sẽ không bị tính phí."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "礼物期限结束后，收礼人的订阅会自动续订。在此之前到 App Store 订阅设置中取消，就不会扣费。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "禮物期限結束後，收禮人的訂閱會自動續訂。在此之前到 App Store 訂閱設定中取消，就不會扣款。"
+          }
+        }
+      }
+    },
+    "%1$@ %2$@을 선물로 보내요.\n링크를 누르고 '사용'을 누르면 바로 시작돼요.\n%3$@\n%4$@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@을 선물로 보내요.\n링크를 누르고 '사용'을 누르면 바로 시작돼요.\n%3$@\n%4$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Here’s %2$@ for %1$@ as a gift.\nTap the link and then “Redeem” to start right away.\n%3$@\n%4$@"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إليك %2$@ لتطبيق %1$@ هدية.\nاضغط الرابط ثم «استرداد» للبدء فورًا.\n%3$@\n%4$@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posílám ti dárkem %2$@ pro %1$@.\nKlepni na odkaz a pak na „Uplatnit“ a hned začneš.\n%3$@\n%4$@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her er %2$@ til %1$@ i gave.\nTryk på linket og derefter “Indløs” for at komme i gang med det samme.\n%3$@\n%4$@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier ist %2$@ für %1$@ als Geschenk.\nTippe auf den Link und dann auf „Einlösen“, um sofort zu starten.\n%3$@\n%4$@"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σου στέλνω δώρο %2$@ για το %1$@.\nΠάτησε τον σύνδεσμο και μετά «Εξαργύρωση» για να ξεκινήσεις αμέσως.\n%3$@\n%4$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te regalo %2$@ para %1$@.\nToca el enlace y luego «Canjear» para empezar ya.\n%3$@\n%4$@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tässä lahjaksi %2$@ sovellukseen %1$@.\nNapauta linkkiä ja sitten ”Lunasta”, niin pääset heti alkuun.\n%3$@\n%4$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voici %2$@ pour %1$@ en cadeau.\nTouchez le lien puis « Utiliser » pour commencer tout de suite.\n%3$@\n%4$@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ini hadiah %2$@ untuk %1$@.\nKetuk tautannya lalu “Tukarkan” untuk langsung mulai.\n%3$@\n%4$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecco %2$@ per %1$@ in regalo.\nTocca il link e poi “Riscatta” per iniziare subito.\n%3$@\n%4$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ の%2$@をプレゼントします。\nリンクを開いて「コードを使用」を押すとすぐに始まります。\n%3$@\n%4$@"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her er %2$@ til %1$@ i gave.\nTrykk på lenken og deretter «Løs inn» for å starte med en gang.\n%3$@\n%4$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier is %2$@ voor %1$@ als cadeau.\nTik op de link en dan op ‘Inwisselen’ om meteen te beginnen.\n%3$@\n%4$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oto %2$@ dla %1$@ w prezencie.\nStuknij link, a potem „Zrealizuj”, by od razu zacząć.\n%3$@\n%4$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aqui está %2$@ do %1$@ de presente.\nToque no link e depois em “Resgatar” para começar na hora.\n%3$@\n%4$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дарю тебе %2$@ для %1$@.\nНажми ссылку, а затем «Погасить», чтобы сразу начать.\n%3$@\n%4$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Här är %2$@ till %1$@ i present.\nTryck på länken och sedan ”Lös in” för att börja direkt.\n%3$@\n%4$@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "มอบ %2$@ สำหรับ %1$@ เป็นของขวัญ\nแตะลิงก์แล้วแตะ “ใช้” เพื่อเริ่มได้ทันที\n%3$@\n%4$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ için %2$@ hediyen.\nBağlantıya, ardından “Kullan”a dokununca hemen başlar.\n%3$@\n%4$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tặng bạn %2$@ của %1$@.\nChạm vào liên kết rồi chọn “Đổi” để bắt đầu ngay.\n%3$@\n%4$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送你 %1$@ 的%2$@。\n点开链接再点“兑换”就能马上开始。\n%3$@\n%4$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送你 %1$@ 的%2$@。\n點開連結再點「兌換」就能馬上開始。\n%3$@\n%4$@"
+          }
+        }
+      }
+    },
+    "%1$@ %2$@을 선물하세요" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@을 선물하세요"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give %2$@ for %1$@"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أهدِ %2$@ لتطبيق %1$@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Darujte %2$@ pro %1$@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giv %2$@ til %1$@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verschenke %2$@ für %1$@"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χαρίστε %2$@ για το %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regala %2$@ para %1$@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lahjoita %2$@ sovellukseen %1$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offrez %2$@ pour %1$@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hadiahkan %2$@ untuk %1$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regala %2$@ per %1$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ の%2$@を贈りましょう"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gi bort %2$@ til %1$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geef %2$@ voor %1$@ cadeau"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podaruj %2$@ dla %1$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dê %2$@ do %1$@ de presente"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подарите %2$@ для %1$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ge bort %2$@ till %1$@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "มอบ %2$@ สำหรับ %1$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ için %2$@ hediye et"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tặng %2$@ của %1$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "赠送 %1$@ 的%2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "贈送 %1$@ 的%2$@"
+          }
+        }
+      }
+    },
+    "결제는 보내는 분이 하고, %@은 받는 분이 써요." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "결제는 보내는 분이 하고, %@은 받는 분이 써요."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You pay, and the person you send it to gets %@."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنت تدفع، ويحصل من ترسله إليه على %@."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Platíte vy, %@ dostane obdarovaný."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du betaler, og modtageren får %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du bezahlst, und die beschenkte Person bekommt %@."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πληρώνετε εσείς και ο παραλήπτης παίρνει %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tú pagas y quien lo recibe obtiene %@."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sinä maksat, ja saaja saa %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous payez, et le destinataire reçoit %@."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamu yang membayar, penerima mendapat %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paghi tu e chi lo riceve ottiene %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お支払いは贈る方、%@は受け取った方が使います。"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du betaler, og mottakeren får %@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jij betaalt, de ontvanger krijgt %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ty płacisz, a odbiorca dostaje %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você paga, e quem recebe ganha %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Платите вы, а получатель получает %@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du betalar och mottagaren får %@."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คุณเป็นผู้จ่าย ผู้รับจะได้ %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sen ödersin, alıcı %@ alır."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn thanh toán, người nhận dùng %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由你付款，收礼人使用%@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由你付款，收禮人使用%@。"
+          }
+        }
+      }
+    },
+    "App Store가 열리고 '사용'을 누르면 %@이 시작돼요. 코드를 칠 필요가 없어요." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store가 열리고 '사용'을 누르면 %@이 시작돼요. 코드를 칠 필요가 없어요."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The App Store opens; tapping “Redeem” starts %@. No code to type."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُفتح App Store، وبالضغط على «استرداد» يبدأ %@. لا حاجة لكتابة رمز."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevře se App Store a klepnutím na „Uplatnit“ začne %@. Kód není třeba psát."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store åbnes, og et tryk på “Indløs” starter %@. Ingen kode at skrive."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der App Store öffnet sich; mit „Einlösen“ startet %@. Kein Code nötig."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ανοίγει το App Store· πατώντας «Εξαργύρωση» ξεκινά %@. Δεν χρειάζεται κωδικός."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se abre App Store y al tocar «Canjear» empieza %@. No hay que escribir ningún código."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store avautuu, ja ”Lunasta” aloittaa: %@. Koodia ei tarvitse kirjoittaa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’App Store s’ouvre ; « Utiliser » lance %@. Aucun code à saisir."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store terbuka; ketuk “Tukarkan” untuk memulai %@. Tak perlu mengetik kode."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si apre l’App Store e toccando “Riscatta” inizia %@. Nessun codice da digitare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store が開き、「コードを使用」を押すと%@が始まります。コードを入力する必要はありません。"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store åpnes, og et trykk på «Løs inn» starter %@. Ingen kode å skrive."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De App Store opent; met ‘Inwisselen’ start %@. Geen code typen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otworzy się App Store, a „Zrealizuj” uruchomi %@. Nie trzeba wpisywać kodu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A App Store abre e, ao tocar em “Resgatar”, começa %@. Não precisa digitar código."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откроется App Store; кнопка «Погасить» запустит %@. Код вводить не нужно."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store öppnas och ”Lös in” startar %@. Ingen kod att skriva."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store จะเปิดขึ้น แตะ “ใช้” แล้ว %@ จะเริ่มทันที ไม่ต้องพิมพ์โค้ด"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store açılır; “Kullan”a dokununca %@ başlar. Kod yazmak gerekmez."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store sẽ mở, chạm “Đổi” là %@ bắt đầu. Không cần gõ mã."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store 会打开，点“兑换”即开始%@。不用输入代码。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store 會打開，點「兌換」即開始%@。不用輸入代碼。"
           }
         }
       }
