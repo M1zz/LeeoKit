@@ -54,6 +54,17 @@ final class LeeoBetaTests: XCTestCase {
         XCTAssertEqual(LeeoBeta.storyURL(config, language: nil), config.rulesURL)
     }
 
+    /// "이번 업데이트에서 특히" 는 적은 버전에서만 — 지난 과제가 다음 빌드에 남지 않게.
+    func testFocusOnlyForItsVersion() {
+        let withFocus = LeeoBetaConfig(testFlightURL: config.testFlightURL, everyday: ["a"],
+                                       focus: LeeoBetaFocus(version: "2026.52.1", items: ["새 선물"]))
+        XCTAssertEqual(LeeoBeta.currentFocus(withFocus, appVersion: "2026.52.1"), ["새 선물"])
+        XCTAssertNil(LeeoBeta.currentFocus(withFocus, appVersion: "2026.52.2"))
+        XCTAssertNil(LeeoBeta.currentFocus(config, appVersion: "2026.52.1"))
+        XCTAssertNil(LeeoBeta.currentFocus(LeeoBetaConfig(testFlightURL: config.testFlightURL,
+                                                          focus: LeeoBetaFocus(version: "1", items: [])), appVersion: "1"))
+    }
+
     func testOnlySandboxIsBeta() {
         XCTAssertTrue(LeeoBeta.isSandbox("Sandbox"))
         XCTAssertFalse(LeeoBeta.isSandbox("Production"))

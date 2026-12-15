@@ -941,6 +941,9 @@ static let beta: LeeoBetaConfig? = LeeoBetaConfig(
 - 제안 카드 (v3.83): 웹 페이지를 띄우지 않는 앱 카드다. 받는 사람에 따라 첫 문장이 다르다. 의견이 채택된 사람은 "보내 주신 의견이 앱을 바꿨어요", 의견을 보낸 사람은 "의견 보내 주셔서 고마워요", 자주 연 사람은 "자주 써 주셔서 고마워요"(`LeeoBeta.audience`). 그 아래 혼자 만드는 개발자의 부탁 한 줄, 가벼운 할 일 · 받는 것, "이야기 읽어 보기"(이야기 페이지를 앱 안 Safari 로, 앱의 언어로 `?lang=`), "같이 만들기"(TestFlight) · "다음에 할게요".
 - 이야기 페이지는 필요할 때만 — 카드 · 설정 화면의 "이야기 읽어 보기" · "운영 규칙 보기" 가 앱을 떠나지 않고 시트로 연다(`leeoSafariSheet`, macOS 는 브라우저). 닫으면 카드가 그대로 있다.
 - 모집 멈추기 (심사 없이): 앱 `RemoteFlags` 레코드(`flags_<appId>`)에 Int64 `betaRecruiting` = 0. 카드와 설정의 모집 줄이 사라진다. 필드가 없으면 모집 중. 테스터 수 상한은 TestFlight 공개 링크의 "테스터 수 제한" 으로도 건다.
+- 앱마다 테스트 거리 (v3.84): `LeeoBetaConfig(testFlightURL:, everyday: [...], focus: LeeoBetaFocus(version:, items: [...]))`.
+  `everyday` 는 버전과 상관없이 늘 써 보면 좋은 핵심 흐름, `focus` 는 이번 업데이트에서 특히 볼 것으로 **적은 버전의 빌드에서만** 보인다(버전이 다르면 TestFlight 의 "테스트할 내용" 을 가리킨다).
+  테스터 화면 차례: 이번 업데이트에서 특히 → 늘 써 보면 좋은 것 → "쓰다가 불편하거나 헷갈렸던 것도 모두 좋은 보고예요" → 보고하는 법. 글은 앱의 String Catalog 로 번역해 넘긴다(`String(localized:)`).
 - 테스트 빌드의 인앱 구매는 샌드박스라 유료 기능이 저절로 무료다. 따로 열어 주지 않는다.
 - 운영 규칙: https://m1zz.github.io/portfolio-github-pages/beta/ (2주 주기 · 과제 1개 · 두 주기 연속 보고 없으면 쉬는 중 · 6주기면 1개월 이용권). App Store 리뷰 · 별점은 조건에도 보상에도 넣지 않는다.
 - 다른 자리에 두려면 `LeeoBetaInviteView(config:)` · `LeeoBetaTesterView(config:)` · `LeeoBetaBadge()` 를 직접 쓴다.
