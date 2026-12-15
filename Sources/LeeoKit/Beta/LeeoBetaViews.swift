@@ -170,6 +170,7 @@ public struct LeeoBetaInviteView: View {
             }
             Section(LeeoBetaText.duties) {
                 Label(LeeoBetaText.dutyTask, systemImage: "checklist")
+                Label(LeeoBetaText.anyFriction, systemImage: "hand.raised")
                 Label(LeeoBetaText.dutyReport, systemImage: "camera.viewfinder")
                 Label(LeeoBetaText.oneLineIsFine, systemImage: "text.bubble")
                 Label(LeeoBetaText.resting, systemImage: "moon.zzz")
@@ -223,8 +224,25 @@ public struct LeeoBetaTesterView: View {
                     LeeoBetaBadge()
                 }
             }
+            // 1. 이번 업데이트에서 특히 — 적어 둔 버전이면 그 목록, 아니면 TestFlight 의 "테스트할 내용".
+            Section(LeeoBetaText.focusHeader) {
+                if let focus = LeeoBeta.currentFocus(config) {
+                    ForEach(focus, id: \.self) { Label($0, systemImage: "sparkles") }
+                } else {
+                    Label(LeeoBetaText.whereTask, systemImage: "sparkles")
+                }
+            }
+            // 2. 늘 써 보면 좋은 것 — 이 앱의 핵심 흐름.
+            if !config.everyday.isEmpty {
+                Section(LeeoBetaText.everydayHeader) {
+                    ForEach(config.everyday, id: \.self) { Label($0, systemImage: "checkmark.circle") }
+                }
+            }
+            // 3. 과제 밖의 불편함도 — 평소처럼 쓰다 걸린 것이 가장 값진 보고일 때가 많다.
+            Section {
+                Label(LeeoBetaText.anyFriction, systemImage: "hand.raised")
+            }
             Section(LeeoBetaText.howToReport) {
-                Label(LeeoBetaText.whereTask, systemImage: "checklist")
                 Label(LeeoBetaText.screenshot, systemImage: "camera.viewfinder")
                 Label(LeeoBetaText.oneLineIsFine, systemImage: "text.bubble")
                 Label(LeeoBetaText.resting, systemImage: "moon.zzz")
@@ -244,6 +262,9 @@ public struct LeeoBetaTesterView: View {
 
 enum LeeoBetaText {
     static var become: String { L("베타 테스터 되기", comment: "Beta: invite row and screen title") }
+    static var focusHeader: String { L("이번 업데이트에서 특히", comment: "Beta tester screen: section header, what to test in this build") }
+    static var everydayHeader: String { L("늘 써 보면 좋은 것", comment: "Beta tester screen: section header, core flows worth trying in every build") }
+    static var anyFriction: String { L("쓰다가 불편하거나 헷갈렸던 것도 모두 좋은 보고예요. 작은 것도요.", comment: "Beta: everyday friction outside the task is welcome too") }
     static var together: String { L("함께 만들기", comment: "Beta invite card: small heading above the title") }
     static func greeting(_ audience: LeeoBetaAudience) -> String {
         switch audience {

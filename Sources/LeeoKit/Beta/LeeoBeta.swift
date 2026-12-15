@@ -35,13 +35,34 @@ public struct LeeoBetaConfig: Sendable, Equatable {
     public var rulesURL: URL
     /// 자주 여는 사람으로 치는 실행 횟수 — 의견을 보낸 적이 없어도 이만큼 열었으면 모집 줄을 보인다.
     public var minimumLaunches: Int
+    /// 이 앱에서 늘 써 보면 좋은 것 — 버전과 상관없는 핵심 흐름. 앱의 String Catalog 로 번역한 글.
+    /// 예: "키보드에서 단축어를 눌러 바로 넣어 보기", "다른 앱에서 복사한 글이 기록에 들어오는지".
+    public var everyday: [String]
+    /// 이번 업데이트에서 특히 볼 것. 적은 버전의 빌드에서만 보인다 — 다음 빌드에서 고치는 것을
+    /// 잊어도 지난 과제가 남아 있지 않게.
+    public var focus: LeeoBetaFocus?
 
     public init(testFlightURL: URL,
                 rulesURL: URL = LeeoBeta.defaultRulesURL,
-                minimumLaunches: Int = 10) {
+                minimumLaunches: Int = 10,
+                everyday: [String] = [],
+                focus: LeeoBetaFocus? = nil) {
         self.testFlightURL = testFlightURL
         self.rulesURL = rulesURL
         self.minimumLaunches = minimumLaunches
+        self.everyday = everyday
+        self.focus = focus
+    }
+}
+
+/// 이번 업데이트에서 특히 볼 것 — 그 버전(CFBundleShortVersionString)에서만.
+public struct LeeoBetaFocus: Sendable, Equatable {
+    public var version: String
+    public var items: [String]
+
+    public init(version: String, items: [String]) {
+        self.version = version
+        self.items = items
     }
 }
 
@@ -89,6 +110,14 @@ public enum LeeoBeta {
               var components = URLComponents(url: config.rulesURL, resolvingAgainstBaseURL: false) else { return config.rulesURL }
         components.queryItems = (components.queryItems ?? []).filter { $0.name != "lang" } + [URLQueryItem(name: "lang", value: language)]
         return components.url ?? config.rulesURL
+    }
+
+    /// 지금 버전에서 보일 "이번 업데이트에서 특히" 목록. 버전이 다르거나 비었으면 nil —
+    /// 그때는 TestFlight 앱의 "테스트할 내용" 을 가리킨다. 순수 함수 — 시험한다.
+    public static func currentFocus(_ config: LeeoBetaConfig,
+                                    appVersion: String? = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) -> [String]? {
+        guard let focus = config.focus, focus.version == appVersion, !focus.items.isEmpty else { return nil }
+        return focus.items
     }
 
     // MARK: 모집 중인가 (원격)
