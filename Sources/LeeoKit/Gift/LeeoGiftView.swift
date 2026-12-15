@@ -416,24 +416,68 @@ public struct LeeoGiftPickerView<Spec: LeeoAppSpec>: View {
 }
 
 /// 고를 선물 한 줄: 등급 이름 · 값. 상품이 늦게 와도 값이 채워지게 줄마다 지켜본다.
+/// 구독 선물은 같은 구독보다 싸다 — 정가를 긋고 "-20%" 를 붙여 보인다(정가를 못 불러오면 선물 값만).
 struct LeeoGiftOptionRow: View {
     @ObservedObject var gift: LeeoGiftStore
     let selected: Bool
     let onSelect: () -> Void
+    @Environment(\.leeoStyle) private var theme
 
     var body: some View {
         LeeoOptionRow(title: LeeoGiftText.optionTitle(tier: gift.config.tierName, term: gift.config.term),
-                      price: price, selected: selected, action: onSelect)
-            .task {
-                #if canImport(StoreKit)
-                if gift.product == nil { await gift.loadProduct() }
-                #endif
+                      selected: selected, action: onSelect) {
+            if let price, let regular, let percent {
+                VStack(alignment: .trailing, spacing: 2) {
+                    LeeoPriceText(price)
+                    HStack(spacing: 6) {
+                        Text((-Double(percent) / 100).formatted(.percent))
+                            .font(.caption.weight(.bold).monospacedDigit())
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Capsule().fill(theme.accent))
+                        Text(regular)
+                            .font(.subheadline.monospacedDigit())
+                            .strikethrough()
+                            .foregroundStyle(theme.textMuted)
+                    }
+                    .lineLimit(1)
+                    .fixedSize()
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(String(format: L("정가 %1$@, 선물 가격 %2$@, %3$@ 할인",
+                                                     comment: "Gift picker: VoiceOver for a discounted gift price. 1 = regular subscription price, 2 = gift price, 3 = percent (e.g. 20%)"),
+                                           regular, price, (Double(percent) / 100).formatted(.percent)))
+            } else {
+                LeeoPriceText(price)
             }
+        }
+        .task {
+            #if canImport(StoreKit)
+            if gift.product == nil { await gift.loadProduct() }
+            #endif
+        }
     }
 
     private var price: String? {
         #if canImport(StoreKit)
         return gift.product?.displayPrice
+        #else
+        return nil
+        #endif
+    }
+
+    private var regular: String? {
+        #if canImport(StoreKit)
+        return gift.regularProduct?.displayPrice
+        #else
+        return nil
+        #endif
+    }
+
+    private var percent: Int? {
+        #if canImport(StoreKit)
+        return gift.discountPercent
         #else
         return nil
         #endif

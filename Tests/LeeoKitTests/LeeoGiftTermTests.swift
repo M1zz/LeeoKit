@@ -88,4 +88,15 @@ final class LeeoGiftTermTests: XCTestCase {
         XCTAssertTrue(codes([config("app.pro.yearly", term: .lifetime)]).contains("gift.termMismatch"))
         SubGiftSpec.gifts = []
     }
+
+    /// 구독 선물 값은 정가의 약 80% — 고르기 줄이 "-20%" 를 보인다. 5% 미만 · 정가 이상이면 보이지 않는다.
+    func testDiscountPercent() {
+        XCTAssertEqual(LeeoGiftStore.discountPercent(gift: 3900, regular: 4900), 20)   // 20.4 → 20
+        XCTAssertEqual(LeeoGiftStore.discountPercent(gift: 7.99, regular: 9.99), 20)
+        XCTAssertEqual(LeeoGiftStore.discountPercent(gift: 29000, regular: 39000), 26) // 25.6 → 26
+        XCTAssertNil(LeeoGiftStore.discountPercent(gift: 4800, regular: 4900), "5% 미만은 내세우지 않는다")
+        XCTAssertNil(LeeoGiftStore.discountPercent(gift: 4900, regular: 4900))
+        XCTAssertNil(LeeoGiftStore.discountPercent(gift: 5900, regular: 4900))
+        XCTAssertNil(LeeoGiftStore.discountPercent(gift: 1000, regular: 0))
+    }
 }

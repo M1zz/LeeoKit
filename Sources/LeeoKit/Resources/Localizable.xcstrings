@@ -98284,6 +98284,156 @@
           }
         }
       }
+    },
+    "정가 %1$@, 선물 가격 %2$@, %3$@ 할인" : {
+      "comment" : "Gift picker: VoiceOver for a discounted gift price. 1 = regular subscription price, 2 = gift price, 3 = percent (e.g. 20%)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السعر العادي %1$@، سعر الهدية %2$@، خصم %3$@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Běžná cena %1$@, cena dárku %2$@, sleva %3$@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normalpris %1$@, gavepris %2$@, %3$@ rabat"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regulärer Preis %1$@, Geschenkpreis %2$@, %3$@ günstiger"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κανονική τιμή %1$@, τιμή δώρου %2$@, έκπτωση %3$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regular price %1$@, gift price %2$@, %3$@ off"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precio habitual %1$@, precio de regalo %2$@, %3$@ de descuento"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normaalihinta %1$@, lahjahinta %2$@, %3$@ alennusta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prix normal %1$@, prix du cadeau %2$@, %3$@ de réduction"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Harga normal %1$@, harga hadiah %2$@, hemat %3$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prezzo pieno %1$@, prezzo regalo %2$@, sconto del %3$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通常価格 %1$@、ギフト価格 %2$@、%3$@オフ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정가 %1$@, 선물 가격 %2$@, %3$@ 할인"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordinær pris %1$@, gavepris %2$@, %3$@ rabatt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normale prijs %1$@, cadeauprijs %2$@, %3$@ korting"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cena regularna %1$@, cena prezentu %2$@, %3$@ taniej"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preço normal %1$@, preço do presente %2$@, %3$@ de desconto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обычная цена %1$@, цена подарка %2$@, скидка %3$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordinarie pris %1$@, gåvopris %2$@, %3$@ rabatt"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ราคาปกติ %1$@ ราคาของขวัญ %2$@ ลด %3$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal fiyat %1$@, hediye fiyatı %2$@, %3$@ indirim"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giá thường %1$@, giá quà tặng %2$@, giảm %3$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原价 %1$@，礼物价 %2$@，优惠 %3$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原價 %1$@，禮物價 %2$@，優惠 %3$@"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
