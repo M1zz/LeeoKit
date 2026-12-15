@@ -302,7 +302,7 @@ public final class LeeoGiftStore: ObservableObject {
         try await requireAccount()
         // 등급마다 묶음이 따로다(`poolKey`). 첫 선물은 번들 ID 그대로라 예전 묶음을 쓴다.
         return try await LeeoOfferCodePool.claim(
-            in: publicDB, poolKey: config.poolKey ?? bundleID, bundleID: bundleID, owner: txid,
+            in: publicDB, poolKey: config.resolvedPoolKey(bundleID: bundleID), bundleID: bundleID, owner: txid,
             issueName: config.offerIssueRecordName(bundleID: bundleID, transactionID: txid),
             codeType: config.offerCodeRecordType, claimType: config.offerClaimRecordType)
     }
