@@ -21,10 +21,12 @@ public struct LeeoBetaRow<Spec: LeeoAppSpec>: View {
     public init() {
         let beta = LeeoBeta.knownBetaBuild ?? false
         _isBeta = State(initialValue: beta)
-        _invites = State(initialValue: LeeoBeta.invites(
+        let sent = LeeoFeedbackService(spec: Spec.self).sentFeedback
+        _invites = State(initialValue: LeeoBeta.audience(
             config: Spec.beta, isBetaBuild: beta, dismissed: LeeoBeta.isInviteDismissed,
-            hasSentFeedback: !LeeoFeedbackService(spec: Spec.self).sentFeedback.isEmpty,
-            launchCount: LeeoEngagement.shared.launchCount))
+            recruiting: LeeoBeta.isRecruiting,
+            hasAdoptedFeedback: sent.contains { $0.adoption != nil }, hasSentFeedback: !sent.isEmpty,
+            launchCount: LeeoEngagement.shared.launchCount) != nil)
     }
 
     public var body: some View {
@@ -59,6 +61,9 @@ public struct LeeoBetaRow<Spec: LeeoAppSpec>: View {
 /// 묻는 것(`.ask`)이라 이번 실행에 이미 무언가 물었거나 떠 있으면 다음 실행으로 미룬다.
 struct LeeoBetaInviteHost: ViewModifier {
     @State private var config: LeeoBetaConfig?
+    @State private var audience: LeeoBetaAudience = .frequent
+    /// 이야기 페이지 — 카드 위에 앱 안 Safari 로. 닫으면 카드가 그대로 있다.
+    @State private var story: URL?
     @Environment(\.openURL) private var openURL
     private static let stageID = "betaInvite"
 
@@ -67,12 +72,15 @@ struct LeeoBetaInviteHost: ViewModifier {
             .overlay {
                 if let config {
                     LeeoPromptScrim(onDismiss: { self.config = nil }) {
-                        LeeoBetaInviteCard(onJoin: { openURL(config.testFlightURL); self.config = nil },
+                        LeeoBetaInviteCard(audience: audience,
+                                           onJoin: { openURL(config.testFlightURL); self.config = nil },
+                                           onStory: { story = LeeoBeta.storyURL(config) },
                                            onLater: { self.config = nil })
                     }
                     .leeoPromptTransition()
                 }
             }
+            .leeoSafariSheet(url: $story)
             .animation(LeeoPromptAnimation.present, value: config)
             .onChange(of: config) { _, now in if now == nil { LeeoPromptStage.shared.end(Self.stageID) } }
             .task { await check() }
@@ -89,30 +97,40 @@ struct LeeoBetaInviteHost: ViewModifier {
             try? await Task.sleep(for: .seconds(1))
         }
         let isBeta = await LeeoBeta.isBetaBuild()
-        guard LeeoBeta.invites(config: registration.config, isBetaBuild: isBeta,
-                               dismissed: LeeoBeta.isInviteDismissed,
-                               hasSentFeedback: registration.hasSentFeedback(),
-                               launchCount: LeeoEngagement.shared.launchCount),
+        let recruiting = await registration.refreshRecruiting()
+        let sent = registration.sentFeedback()
+        guard let audience = LeeoBeta.audience(config: registration.config, isBetaBuild: isBeta,
+                                               dismissed: LeeoBeta.isInviteDismissed, recruiting: recruiting,
+                                               hasAdoptedFeedback: sent.contains { $0.adoption != nil },
+                                               hasSentFeedback: !sent.isEmpty,
+                                               launchCount: LeeoEngagement.shared.launchCount),
               LeeoPromptStage.shared.begin(Self.stageID, .ask) else { return }
         defaults.set(true, forKey: LeeoBeta.offeredKey)
+        self.audience = audience
         config = registration.config
     }
 }
 
+/// 제안 카드 — 웹 페이지가 아니라 다른 안내와 같은 앱 카드. 받는 사람에 따라 첫 문장만 다르고,
+/// 하는 일보다 **왜 당신에게 묻는지**를 먼저 말한다. 이야기 전체는 "이야기 읽어 보기" 로 Safari 에서.
 struct LeeoBetaInviteCard: View {
+    let audience: LeeoBetaAudience
     let onJoin: () -> Void
+    let onStory: () -> Void
     let onLater: () -> Void
 
     var body: some View {
         LeeoPromptCard(
-            eyebrow: LeeoBetaText.tester, eyebrowSymbol: "testtube.2",
-            title: LeeoBetaText.pitch,
-            primary: LeeoBetaText.join, primaryAction: onJoin,
-            secondary: LeeoBetaText.later, secondaryAction: onLater
+            eyebrow: LeeoBetaText.together, eyebrowSymbol: "person.2",
+            title: LeeoBetaText.greeting(audience),
+            message: LeeoBetaText.ask,
+            primary: LeeoBetaText.joinTogether, primaryAction: onJoin,
+            secondary: LeeoBetaText.later, secondaryAction: onLater,
+            tertiary: LeeoBetaText.readStory, tertiaryAction: onStory
         ) {
             LeeoPromptAppIcon()
         } rows: {
-            LeeoPromptRow(symbol: "camera.viewfinder", text: LeeoBetaText.dutyReport)
+            LeeoPromptRow(symbol: "text.bubble", text: LeeoBetaText.lightReport)
             LeeoPromptRow(symbol: "lock.open", text: LeeoBetaText.benefitFree)
             LeeoPromptRow(symbol: "graduationcap", text: LeeoBetaText.benefitGraduate)
         }
@@ -138,6 +156,7 @@ public struct LeeoBetaInviteView: View {
     private let onDismiss: () -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
+    @State private var story: URL?
 
     public init(config: LeeoBetaConfig, onDismiss: @escaping () -> Void = {}) {
         self.config = config
@@ -147,7 +166,7 @@ public struct LeeoBetaInviteView: View {
     public var body: some View {
         List {
             Section {
-                Text(LeeoBetaText.pitch).font(.body)
+                Text(LeeoBetaText.ask).font(.body)
             }
             Section(LeeoBetaText.duties) {
                 Label(LeeoBetaText.dutyTask, systemImage: "checklist")
@@ -171,8 +190,8 @@ public struct LeeoBetaInviteView: View {
                     Label(LeeoBetaText.join, systemImage: "arrow.up.forward.app")
                         .font(.headline)
                 }
-                Link(destination: config.rulesURL) {
-                    Label(LeeoBetaText.rules, systemImage: "doc.text")
+                Button { story = LeeoBeta.storyURL(config) } label: {
+                    Label(LeeoBetaText.readStory, systemImage: "doc.text")
                 }
                 Button(role: .cancel) {
                     LeeoBeta.isInviteDismissed = true
@@ -183,6 +202,7 @@ public struct LeeoBetaInviteView: View {
                 }
             }
         }
+        .leeoSafariSheet(url: $story)
         .navigationTitle(LeeoBetaText.become)
     }
 }
@@ -190,6 +210,7 @@ public struct LeeoBetaInviteView: View {
 /// 테스트 빌드의 안내 — 이번 과제가 어디 있고 어떻게 알리는지.
 public struct LeeoBetaTesterView: View {
     private let config: LeeoBetaConfig
+    @State private var story: URL?
 
     public init(config: LeeoBetaConfig) { self.config = config }
 
@@ -211,17 +232,30 @@ public struct LeeoBetaTesterView: View {
             Section {
                 Label(LeeoBetaText.caution, systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.orange)
-                Link(destination: config.rulesURL) {
+                Button { story = LeeoBeta.storyURL(config) } label: {
                     Label(LeeoBetaText.rules, systemImage: "doc.text")
                 }
             }
         }
+        .leeoSafariSheet(url: $story)
         .navigationTitle(LeeoBetaText.tester)
     }
 }
 
 enum LeeoBetaText {
     static var become: String { L("베타 테스터 되기", comment: "Beta: invite row and screen title") }
+    static var together: String { L("함께 만들기", comment: "Beta invite card: small heading above the title") }
+    static func greeting(_ audience: LeeoBetaAudience) -> String {
+        switch audience {
+        case .adopted: return L("보내 주신 의견이 앱을 바꿨어요", comment: "Beta invite card title for someone whose feedback was adopted")
+        case .sentFeedback: return L("의견 보내 주셔서 고마워요", comment: "Beta invite card title for someone who sent feedback")
+        case .frequent: return L("자주 써 주셔서 고마워요", comment: "Beta invite card title for someone who opens the app often")
+        }
+    }
+    static var ask: String { L("혼자 만드는 앱이라, 매일 써 보는 분의 눈이 가장 큰 힘이 돼요. 새 버전을 먼저 써 보고 같이 다듬어 주실래요?", comment: "Beta invite card: the personal ask from the solo developer") }
+    static var lightReport: String { L("2주에 한 번, 스크린샷 한 장과 한 줄이면 충분해요", comment: "Beta invite card: what testers do, kept light") }
+    static var joinTogether: String { L("같이 만들기", comment: "Beta invite card: primary button, opens the TestFlight link") }
+    static var readStory: String { L("이야기 읽어 보기", comment: "Beta invite card: opens the beta story page in Safari") }
     static var pitch: String { L("새 기능을 먼저 써 보고 같이 만들어 주세요", comment: "Beta: invite one-line pitch") }
     static var tester: String { L("베타 테스터", comment: "Beta: tester row and screen title") }
     static var badge: String { L("베타", comment: "Beta: small badge on the tester row (one short word)") }

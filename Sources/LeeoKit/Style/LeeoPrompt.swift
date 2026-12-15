@@ -63,6 +63,9 @@ struct LeeoPromptCard<Icon: View, Rows: View>: View {
     var primaryAction: () -> Void = {}
     var secondary: String? = nil
     var secondaryAction: () -> Void = {}
+    /// 버튼보다 가벼운 글자 단추(더 읽기 등). 줄과 버튼 사이에 선다.
+    var tertiary: String? = nil
+    var tertiaryAction: () -> Void = {}
     @ViewBuilder var icon: Icon
     @ViewBuilder var rows: Rows
     @Environment(\.leeoStyle) private var theme
@@ -95,6 +98,16 @@ struct LeeoPromptCard<Icon: View, Rows: View>: View {
             // 줄은 왼쪽 맞춤 덩어리로 — 그림과 글이 줄마다 맞아야 읽힌다.
             VStack(alignment: .leading, spacing: 10) { rows }
                 .frame(maxWidth: .infinity, alignment: .leading)
+            if let tertiary {
+                Button(action: tertiaryAction) {
+                    Label(tertiary, systemImage: "arrow.up.forward")
+                        .labelStyle(.titleAndIcon)
+                        .font(.body)
+                        .foregroundStyle(theme.accent)
+                        .frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+            }
             if primary != nil || secondary != nil {
                 VStack(spacing: 6) {
                     if let primary { LeeoPromptButton(title: primary, filled: true, action: primaryAction) }
