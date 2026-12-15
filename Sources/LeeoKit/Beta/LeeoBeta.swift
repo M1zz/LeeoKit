@@ -15,11 +15,14 @@
 //      static let beta: LeeoBetaConfig? = LeeoBetaConfig(
 //          testFlightURL: URL(string: "https://testflight.apple.com/join/XXXXXXXX")!)
 //
-//  모집은 아무에게나 하지 않는다 — 의견을 보낸 적이 있거나 자주 여는 사람에게만(`LeeoBeta.invites`).
+//  모집은 아무에게나 하지 않는다 — 의견이 채택된 사람, 의견을 보낸 사람, 자주 여는 사람에게만(`LeeoBeta.audience`).
+//  제안 카드는 웹 페이지를 띄우지 않는다. 앱 카드로 짧게 말하고, 더 읽고 싶은 사람만 Safari 로 이야기 페이지를 연다.
+//  테스터가 넉넉히 모이면 `RemoteFlags` 레코드의 `betaRecruiting` 을 0 으로 해서 심사 없이 모집을 멈춘다.
 //  TestFlight 빌드에서는 모집 대신 "베타 테스터" 배지와 과제 · 보고 방법 안내가 선다.
 //
 
 import Foundation
+import CloudKit
 #if canImport(StoreKit)
 import StoreKit
 #endif
@@ -42,6 +45,16 @@ public struct LeeoBetaConfig: Sendable, Equatable {
     }
 }
 
+/// 제안을 받는 사람 — 첫 문장이 달라진다.
+public enum LeeoBetaAudience: Equatable, Sendable {
+    /// 보낸 의견이 채택된 사람.
+    case adopted
+    /// 의견을 보낸 적이 있는 사람.
+    case sentFeedback
+    /// 의견은 없어도 자주 여는 사람.
+    case frequent
+}
+
 public enum LeeoBeta {
     public static let defaultRulesURL = URL(string: "https://m1zz.github.io/portfolio-github-pages/beta/")!
 
@@ -54,8 +67,40 @@ public enum LeeoBeta {
     ///  - 이미 참여한 사람(의견을 보냈거나 자주 연 사람)에게만.
     public static func invites(config: LeeoBetaConfig?, isBetaBuild: Bool, dismissed: Bool,
                                hasSentFeedback: Bool, launchCount: Int) -> Bool {
-        guard let config, !isBetaBuild, !dismissed else { return false }
-        return hasSentFeedback || launchCount >= config.minimumLaunches
+        audience(config: config, isBetaBuild: isBetaBuild, dismissed: dismissed, recruiting: true,
+                 hasAdoptedFeedback: false, hasSentFeedback: hasSentFeedback, launchCount: launchCount) != nil
+    }
+
+    /// 누구에게 어떤 말로 제안할까. nil 이면 제안하지 않는다. 순수 함수 — 시험한다.
+    ///  - 모집을 멈췄으면(`recruiting` 끔, 허브 · CloudKit `RemoteFlags` 의 `betaRecruiting` = 0) 아무에게도.
+    ///  - 의견이 채택된 사람 → 의견을 보낸 사람 → 자주 연 사람 순으로 첫 문장이 달라진다.
+    public static func audience(config: LeeoBetaConfig?, isBetaBuild: Bool, dismissed: Bool, recruiting: Bool,
+                                hasAdoptedFeedback: Bool, hasSentFeedback: Bool, launchCount: Int) -> LeeoBetaAudience? {
+        guard let config, !isBetaBuild, !dismissed, recruiting else { return nil }
+        if hasAdoptedFeedback { return .adopted }
+        if hasSentFeedback { return .sentFeedback }
+        if launchCount >= config.minimumLaunches { return .frequent }
+        return nil
+    }
+
+    /// 이야기 페이지(규칙 페이지) — 앱의 언어로 연다. 페이지가 모르는 언어면 페이지가 기기 언어로 고른다.
+    public static func storyURL(_ config: LeeoBetaConfig, language: String? = Bundle.main.preferredLocalizations.first) -> URL {
+        guard let language, !language.isEmpty,
+              var components = URLComponents(url: config.rulesURL, resolvingAgainstBaseURL: false) else { return config.rulesURL }
+        components.queryItems = (components.queryItems ?? []).filter { $0.name != "lang" } + [URLQueryItem(name: "lang", value: language)]
+        return components.url ?? config.rulesURL
+    }
+
+    // MARK: 모집 중인가 (원격)
+
+    /// 테스터가 넉넉히 모이면 심사 없이 모집을 멈춘다 — 앱의 `RemoteFlags` 레코드(`flags_<appId>`)에
+    /// Int64 필드 `betaRecruiting` 을 0 으로. 필드나 레코드가 없으면 모집 중(켬)이다.
+    static let recruitingField = "betaRecruiting"
+    static let recruitingCacheKey = "leeo.beta.recruiting"
+
+    /// 마지막으로 알던 값. 한 번도 못 받았으면 켬.
+    public static var isRecruiting: Bool {
+        UserDefaults.standard.object(forKey: recruitingCacheKey) as? Bool ?? true
     }
 
     // MARK: 테스트 빌드인가
@@ -95,14 +140,34 @@ public enum LeeoBeta {
     /// `bootstrap` 이 계약에서 적어 둔다 — 화면 쪽 호스트는 계약 타입을 모른다.
     struct Registration: @unchecked Sendable {
         let config: LeeoBetaConfig
-        let hasSentFeedback: () -> Bool
+        let sentFeedback: () -> [LeeoSentFeedback]
+        /// 모집 중인지 서버에 묻는다. 못 물으면 마지막으로 알던 값.
+        let refreshRecruiting: () async -> Bool
     }
     nonisolated(unsafe) static var registration: Registration?
 
     static func register<Spec: LeeoAppSpec>(_ spec: Spec.Type) {
         guard let config = Spec.beta else { registration = nil; return }
         registration = Registration(config: config,
-                                    hasSentFeedback: { !LeeoFeedbackService(spec: Spec.self).sentFeedback.isEmpty })
+                                    sentFeedback: { LeeoFeedbackService(spec: Spec.self).sentFeedback },
+                                    refreshRecruiting: { await fetchRecruiting(Spec.feedback) })
+    }
+
+    /// 앱 `RemoteFlags` 레코드의 `betaRecruiting` 하나만 읽는다. 앱 플래그 갱신의 간격 기록은 건드리지 않는다.
+    private static func fetchRecruiting(_ feedback: LeeoFeedbackConfig) async -> Bool {
+        let database = CKContainer(identifier: feedback.containerIdentifier).publicCloudDatabase
+        let recordName = "flags_\(feedback.appIdentifier ?? "default")"
+        do {
+            let record = try await database.record(for: CKRecord.ID(recordName: recordName))
+            let value = (record[recruitingField] as? Int64).map { $0 != 0 } ?? true
+            UserDefaults.standard.set(value, forKey: recruitingCacheKey)
+            return value
+        } catch let error as CKError where error.code == .unknownItem {
+            UserDefaults.standard.set(true, forKey: recruitingCacheKey)
+            return true
+        } catch {
+            return isRecruiting
+        }
     }
 
     /// 제안 모달은 한 번만 — 닫아도 설정의 모집 줄은 남는다.
