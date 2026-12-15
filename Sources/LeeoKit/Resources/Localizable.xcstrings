@@ -64782,151 +64782,151 @@
         }
       }
     },
-    "앱이 멈추거나 오류가 났을 때의 기록, 앱 버전 · 기기 종류 · 언어, 앱을 연 날과 기능을 쓴 횟수를 보내 주시면 고치고 다듬는 데 써요. 내가 만든 기록과 이름 · 이메일은 들어가지 않고, 누가 보냈는지도 알 수 없어요. 끄면 아무것도 보내지 않아요." : {
+    "앱을 연 날과 앱 버전 · 기기 종류는 몇 명이 쓰는지 세려고 늘 보내요. 켜 두시면 앱이 멈추거나 오류가 났을 때의 기록, 언어, 기능을 쓴 횟수도 보내 고치고 다듬는 데 써요. 내가 만든 기록과 이름 · 이메일은 어디에도 들어가지 않고, 누가 보냈는지도 알 수 없어요." : {
       "comment" : "Data promise: what improvement data contains and what it never contains",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The days you open the app, the app version and the device model are always sent, only to count how many people use it. Leave this on to also send crash and error logs, your language and how often you use features, which help fix and polish the app. Nothing you made and no name or email is ever included, and it can’t tell who sent it."
+          }
+        },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "إذا أرسلت سجلات الأعطال والأخطاء، وإصدار التطبيق وطراز الجهاز واللغة، والأيام التي فتحت فيها التطبيق وعدد مرات استخدامك لميزاته، فستُستخدم لإصلاح التطبيق وتحسينه. لا يتضمن ذلك أي شيء أنشأته ولا اسمًا ولا بريدًا إلكترونيًا، ولا يمكن معرفة من أرسلها. أوقف هذا الخيار ولن يُرسل أي شيء."
+            "value" : "تُرسَل دائمًا أيام فتحك للتطبيق وإصداره ونوع الجهاز، فقط لمعرفة عدد من يستخدمونه. أبقِ هذا الخيار مفعّلًا لإرسال سجلات التوقف والأخطاء واللغة وعدد مرات استخدام الميزات أيضًا، وهي تساعد في إصلاح التطبيق وتحسينه. لا يُضمَّن أبدًا أي شيء أنشأته ولا اسم أو بريد إلكتروني، ولا يمكن معرفة من أرسلها."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Když pošleš záznamy o pádech a chybách, verzi aplikace, model zařízení a jazyk a také dny, kdy jsi aplikaci otevřel, a kolikrát jsi použil funkce, poslouží to k opravám a vylepšení. Nic z toho, co jsi vytvořil, ani jméno či e-mail se neposílá a nedá se zjistit, kdo to poslal. Když to vypneš, neposílá se nic."
+            "value" : "Dny, kdy aplikaci otevřete, verze aplikace a typ zařízení se odesílají vždy, jen abychom věděli, kolik lidí ji používá. Když tuto volbu necháte zapnutou, odešlou se i záznamy o pádech a chybách, jazyk a četnost používání funkcí, které pomáhají aplikaci opravovat a vylepšovat. Nikdy se neodesílá nic, co jste vytvořili, ani jméno či e-mail, a nelze poznat, kdo data poslal."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hvis du sender nedbruds- og fejllogs, appversion, enhedsmodel og sprog samt hvilke dage du åbnede appen, og hvor ofte du brugte funktionerne, bruges det til at rette og forbedre appen. Intet, du har lavet, og intet navn eller e-mail er med, og ingen kan se, hvem der sendte det. Slår du det fra, sendes intet."
+            "value" : "De dage, du åbner appen, appens version og enhedstypen sendes altid, kun for at tælle, hvor mange der bruger den. Lad dette være slået til for også at sende nedbruds- og fejllogge, dit sprog og hvor ofte du bruger funktioner, som hjælper med at rette og forbedre appen. Intet, du har lavet, og intet navn eller e-mail kommer med, og man kan ikke se, hvem der har sendt det."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn du Absturz- und Fehlerprotokolle, App-Version, Gerätemodell und Sprache sowie die Tage, an denen du die App geöffnet hast, und wie oft du Funktionen genutzt hast, sendest, hilft das beim Beheben und Verfeinern. Nichts, was du erstellt hast, kein Name und keine E-Mail sind dabei, und niemand kann erkennen, wer es gesendet hat. Ist es aus, wird nichts gesendet."
+            "value" : "Die Tage, an denen du die App öffnest, die App-Version und der Gerätetyp werden immer gesendet – nur um zu zählen, wie viele Menschen sie nutzen. Lass dies eingeschaltet, um auch Absturz- und Fehlerprotokolle, deine Sprache und die Häufigkeit der Funktionsnutzung zu senden; das hilft, die App zu verbessern. Nichts, was du erstellt hast, und kein Name oder E-Mail wird je übertragen, und niemand kann erkennen, wer es gesendet hat."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αν στέλνετε αρχεία καταγραφής κολλημάτων και σφαλμάτων, την έκδοση της εφαρμογής, το μοντέλο συσκευής και τη γλώσσα, καθώς και τις ημέρες που ανοίξατε την εφαρμογή και πόσες φορές χρησιμοποιήσατε τις λειτουργίες, αυτά χρησιμοποιούνται για διορθώσεις και βελτιώσεις. Δεν περιλαμβάνεται τίποτα από όσα δημιουργήσατε, ούτε όνομα ή email, και δεν φαίνεται ποιος τα έστειλε. Αν το απενεργοποιήσετε, δεν στέλνεται τίποτα."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "If you send crash and error logs, the app version, device model and language, and which days you opened the app and how often you used its features, they’re used to fix and polish the app. Nothing you made and no name or email is included, and it can’t tell who sent it. Turn this off and nothing is sent."
+            "value" : "Οι μέρες που ανοίγετε την εφαρμογή, η έκδοσή της και ο τύπος συσκευής αποστέλλονται πάντα, μόνο για να μετράμε πόσοι τη χρησιμοποιούν. Αφήστε το ενεργό για να στέλνονται επίσης αρχεία κατάρρευσης και σφαλμάτων, η γλώσσα σας και πόσο συχνά χρησιμοποιείτε λειτουργίες, που βοηθούν στη βελτίωση της εφαρμογής. Τίποτα από όσα δημιουργήσατε και κανένα όνομα ή email δεν περιλαμβάνεται ποτέ, και δεν φαίνεται ποιος τα έστειλε."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si envías los registros de cierres y errores, la versión de la app, el modelo del dispositivo y el idioma, y qué días abriste la app y cuántas veces usaste sus funciones, se usan para corregir y pulir la app. No incluye nada de lo que creaste ni tu nombre o correo, y no se puede saber quién lo envió. Si lo desactivas, no se envía nada."
+            "value" : "Los días en que abres la app, su versión y el modelo del dispositivo se envían siempre, solo para contar cuántas personas la usan. Déjalo activado para enviar también registros de cierres y errores, tu idioma y con qué frecuencia usas las funciones, que ayudan a corregir y pulir la app. Nunca se incluye nada que hayas creado ni tu nombre o correo, y no se puede saber quién lo envió."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jos lähetät kaatumis- ja virhelokit, apin version, laitemallin ja kielen sekä päivät, jolloin avasit apin, ja kuinka usein käytit toimintoja, niitä käytetään apin korjaamiseen ja hiomiseen. Mukana ei ole mitään tekemääsi eikä nimeä tai sähköpostia, eikä lähettäjää voi tietää. Kun tämä on pois, mitään ei lähetetä."
+            "value" : "Päivät, joina avaat apin, apin versio ja laitteen malli lähetetään aina, vain käyttäjämäärän laskemiseksi. Pidä tämä päällä, niin lähetetään myös kaatumis- ja virhelokit, kielesi ja se, kuinka usein käytät ominaisuuksia; ne auttavat korjaamaan ja hiomaan appia. Mitään tekemääsi, nimeäsi tai sähköpostiasi ei koskaan lähetetä, eikä lähettäjää voi tunnistaa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si vous envoyez les journaux de plantage et d’erreur, la version de l’app, le modèle d’appareil et la langue, ainsi que les jours où vous avez ouvert l’app et le nombre d’utilisations de ses fonctions, cela sert à corriger et peaufiner l’app. Rien de ce que vous avez créé, ni nom ni e-mail, n’est inclus, et on ne peut pas savoir qui l’a envoyé. Désactivé, rien n’est envoyé."
+            "value" : "Les jours où vous ouvrez l’app, sa version et le modèle d’appareil sont toujours envoyés, uniquement pour compter combien de personnes l’utilisent. Laissez cette option activée pour envoyer aussi les rapports de plantage et d’erreur, votre langue et la fréquence d’utilisation des fonctions, qui aident à corriger et peaufiner l’app. Rien de ce que vous avez créé, ni nom ni e-mail, n’est jamais inclus, et il est impossible de savoir qui l’a envoyé."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jika Anda mengirim catatan saat app macet atau galat, versi app, model perangkat, bahasa, serta hari Anda membuka app dan seberapa sering memakai fiturnya, data itu dipakai untuk memperbaiki dan menyempurnakan app. Tidak ada yang Anda buat, nama, atau email di dalamnya, dan tidak bisa diketahui siapa pengirimnya. Jika dimatikan, tidak ada yang dikirim."
+            "value" : "Hari kamu membuka aplikasi, versi aplikasi, dan jenis perangkat selalu dikirim, hanya untuk menghitung berapa orang yang memakainya. Biarkan ini aktif agar log crash dan error, bahasamu, serta seberapa sering kamu memakai fitur juga dikirim untuk membantu memperbaiki dan menyempurnakan aplikasi. Apa pun yang kamu buat, nama, atau email tidak pernah disertakan, dan pengirimnya tidak bisa diketahui."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se invii i registri di arresti ed errori, la versione dell’app, il modello del dispositivo e la lingua, e in quali giorni hai aperto l’app e quante volte hai usato le funzioni, vengono usati per correggere e rifinire l’app. Non contengono nulla di ciò che hai creato né nome o email, e non si può sapere chi li ha inviati. Se lo disattivi, non viene inviato nulla."
+            "value" : "I giorni in cui apri l’app, la versione dell’app e il modello del dispositivo vengono sempre inviati, solo per contare quante persone la usano. Lascia attiva questa opzione per inviare anche i registri di arresti ed errori, la tua lingua e la frequenza d’uso delle funzioni, utili per correggere e migliorare l’app. Nulla di ciò che hai creato, né nome né email, viene mai incluso, e non si può sapere chi l’ha inviato."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アプリが止まったりエラーが起きたりしたときの記録、アプリのバージョン・機種・言語、アプリを開いた日と機能を使った回数を送っていただけると、修正と改善に使います。自分で作った記録や名前・メールアドレスは含まれず、誰が送ったかもわかりません。オフにすると何も送りません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "앱이 멈추거나 오류가 났을 때의 기록, 앱 버전 · 기기 종류 · 언어, 앱을 연 날과 기능을 쓴 횟수를 보내 주시면 고치고 다듬는 데 써요. 내가 만든 기록과 이름 · 이메일은 들어가지 않고, 누가 보냈는지도 알 수 없어요. 끄면 아무것도 보내지 않아요."
+            "value" : "アプリを開いた日、アプリのバージョン、デバイスの種類は、何人が使っているかを数えるためだけに常に送信されます。オンにしておくと、アプリが止まったりエラーが起きたときの記録、言語、機能を使った回数も送られ、修正や改善に役立てます。あなたが作ったものや名前・メールアドレスが含まれることはなく、誰が送ったかもわかりません。"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hvis du sender krasj- og feillogger, appversjon, enhetsmodell og språk, og hvilke dager du åpnet appen og hvor ofte du brukte funksjonene, brukes det til å rette og forbedre appen. Ingenting du har laget, og ikke navn eller e-post, er med, og ingen kan se hvem som sendte det. Slår du det av, sendes ingenting."
+            "value" : "Dagene du åpner appen, appversjonen og enhetstypen sendes alltid, bare for å telle hvor mange som bruker den. La dette være på for også å sende krasj- og feillogger, språket ditt og hvor ofte du bruker funksjoner, som hjelper oss å rette og forbedre appen. Ingenting du har laget, og ikke navn eller e-post, blir noen gang tatt med, og det er umulig å se hvem som sendte det."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Als je crash- en foutlogs, de appversie, het apparaatmodel en de taal stuurt, plus op welke dagen je de app opende en hoe vaak je functies gebruikte, helpt dat om de app te verbeteren en bij te schaven. Niets wat je maakte en geen naam of e-mail zit erbij, en niemand kan zien wie het stuurde. Staat het uit, dan wordt er niets verstuurd."
+            "value" : "De dagen waarop je de app opent, de appversie en het apparaattype worden altijd verstuurd, alleen om te tellen hoeveel mensen hem gebruiken. Laat dit aan staan om ook crash- en foutlogs, je taal en hoe vaak je functies gebruikt te versturen; dat helpt de app te verbeteren. Niets wat je hebt gemaakt en geen naam of e-mail wordt ooit meegestuurd, en niemand kan zien wie het stuurde."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeśli wysyłasz zapisy awarii i błędów, wersję aplikacji, model urządzenia i język oraz dni, w które otwierałeś aplikację, i to, jak często używałeś funkcji, pomaga to poprawiać i dopracowywać aplikację. Nie ma w tym niczego, co stworzyłeś, ani imienia czy e-maila, i nie da się ustalić, kto to wysłał. Po wyłączeniu nic nie jest wysyłane."
+            "value" : "Dni, w które otwierasz aplikację, jej wersja i model urządzenia są wysyłane zawsze, wyłącznie po to, by policzyć, ile osób z niej korzysta. Pozostaw tę opcję włączoną, aby wysyłać też dzienniki awarii i błędów, Twój język oraz częstotliwość używania funkcji, co pomaga naprawiać i ulepszać aplikację. Nigdy nie są dołączane Twoje treści, imię ani e-mail i nie da się ustalić, kto je wysłał."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se você enviar registros de travamentos e erros, a versão do app, o modelo do dispositivo e o idioma, e em que dias abriu o app e quantas vezes usou os recursos, isso é usado para corrigir e aprimorar o app. Nada do que você criou, nem nome ou e-mail, é incluído, e não dá para saber quem enviou. Desativado, nada é enviado."
+            "value" : "Os dias em que você abre o app, a versão do app e o modelo do aparelho são sempre enviados, só para contar quantas pessoas o usam. Deixe ativado para enviar também registros de travamentos e erros, seu idioma e com que frequência você usa os recursos, que ajudam a corrigir e melhorar o app. Nada que você criou, nem nome ou e-mail, é incluído, e não é possível saber quem enviou."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Если вы отправляете записи о сбоях и ошибках, версию приложения, модель устройства и язык, а также дни, когда открывали приложение, и сколько раз пользовались функциями, это помогает исправлять и улучшать приложение. Ваши записи, имя и e-mail туда не входят, и узнать, кто отправил данные, нельзя. Если выключить, ничего не отправляется."
+            "value" : "Дни, когда вы открываете приложение, его версия и модель устройства отправляются всегда — только чтобы посчитать, сколько людей им пользуется. Оставьте этот переключатель включённым, чтобы также отправлять журналы сбоев и ошибок, язык и частоту использования функций — это помогает исправлять и улучшать приложение. То, что вы создали, имя и e-mail никогда не передаются, и невозможно узнать, кто отправил данные."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Om du skickar krasch- och felloggar, appversion, enhetsmodell och språk samt vilka dagar du öppnade appen och hur ofta du använde funktionerna, används det för att rätta och förbättra appen. Inget du har skapat och inget namn eller e-post följer med, och ingen kan se vem som skickade det. Stänger du av det skickas ingenting."
+            "value" : "De dagar du öppnar appen, appversionen och enhetstypen skickas alltid, bara för att räkna hur många som använder den. Låt detta vara på för att även skicka krasch- och felloggar, ditt språk och hur ofta du använder funktioner, vilket hjälper oss att rätta och förbättra appen. Inget du har skapat och inget namn eller e-post skickas någonsin, och det går inte att se vem som skickade det."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "หากคุณส่งบันทึกตอนแอปค้างหรือเกิดข้อผิดพลาด เวอร์ชันแอป รุ่นอุปกรณ์ ภาษา รวมถึงวันที่เปิดแอปและจำนวนครั้งที่ใช้ฟีเจอร์ ข้อมูลนี้จะใช้เพื่อแก้ไขและปรับปรุงแอป ไม่มีสิ่งที่คุณสร้าง ชื่อ หรืออีเมลรวมอยู่ และไม่สามารถรู้ได้ว่าใครเป็นผู้ส่ง หากปิดไว้จะไม่ส่งอะไรเลย"
+            "value" : "วันที่คุณเปิดแอป เวอร์ชันแอป และรุ่นอุปกรณ์จะถูกส่งเสมอ เพื่อนับว่ามีคนใช้กี่คนเท่านั้น เปิดตัวเลือกนี้ไว้เพื่อส่งบันทึกเมื่อแอปค้างหรือเกิดข้อผิดพลาด ภาษาของคุณ และความถี่ในการใช้ฟีเจอร์ด้วย ซึ่งช่วยให้แก้ไขและปรับปรุงแอปได้ สิ่งที่คุณสร้าง ชื่อ หรืออีเมลจะไม่ถูกส่งไปเลย และไม่มีใครรู้ว่าใครเป็นผู้ส่ง"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çökme ve hata kayıtlarını, uygulama sürümünü, cihaz modelini ve dili, uygulamayı açtığınız günleri ve özellikleri kaç kez kullandığınızı gönderirseniz, bunlar uygulamayı düzeltmek ve geliştirmek için kullanılır. Oluşturduğunuz hiçbir şey, ad ya da e-posta dahil değildir ve kimin gönderdiği bilinemez. Kapatırsanız hiçbir şey gönderilmez."
+            "value" : "Uygulamayı açtığın günler, uygulama sürümü ve cihaz türü, yalnızca kaç kişinin kullandığını saymak için her zaman gönderilir. Bunu açık bırakırsan çökme ve hata kayıtları, dilin ve özellikleri ne sıklıkla kullandığın da gönderilir; bunlar uygulamayı düzeltmeye ve geliştirmeye yardımcı olur. Oluşturduğun hiçbir şey, adın veya e-postan asla gönderilmez ve kimin gönderdiği anlaşılamaz."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nếu bạn gửi nhật ký khi app bị treo hoặc lỗi, phiên bản app, dòng máy, ngôn ngữ, cùng những ngày bạn mở app và số lần dùng tính năng, chúng sẽ được dùng để sửa lỗi và hoàn thiện app. Không có nội dung bạn tạo, tên hay email, và không thể biết ai đã gửi. Khi tắt, sẽ không gửi gì cả."
+            "value" : "Những ngày bạn mở ứng dụng, phiên bản ứng dụng và loại thiết bị luôn được gửi, chỉ để đếm số người dùng. Hãy bật mục này để gửi thêm nhật ký sự cố và lỗi, ngôn ngữ của bạn và tần suất dùng các tính năng, giúp sửa lỗi và hoàn thiện ứng dụng. Những gì bạn tạo, tên hay email không bao giờ được gửi kèm, và không thể biết ai đã gửi."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "如果你愿意发送崩溃和错误记录、App 版本、设备型号、语言，以及打开 App 的日期和使用功能的次数，这些将用于修复和完善 App。其中不包含你创建的内容、姓名或电子邮件，也无法得知是谁发送的。关闭后将不会发送任何内容。"
+            "value" : "打开 App 的日期、App 版本和设备类型会一直发送，仅用于统计有多少人在用。保持开启，还会发送 App 卡住或出错时的记录、语言以及功能使用次数，用来修复和打磨 App。你创建的内容以及姓名、邮箱都不会被发送，也无法知道是谁发送的。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "如果你願意傳送當機和錯誤記錄、App 版本、裝置型號、語言，以及打開 App 的日期和使用功能的次數，這些將用於修正和改善 App。其中不包含你建立的內容、姓名或電子郵件，也無法得知是誰傳送的。關閉後將不會傳送任何內容。"
+            "value" : "打開 App 的日期、App 版本和裝置類型會一直傳送，僅用於統計有多少人在使用。保持開啟，還會傳送 App 卡住或出錯時的記錄、語言以及功能使用次數，用來修正和打磨 App。你建立的內容以及姓名、電子郵件都不會被傳送，也無法知道是誰傳送的。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱을 연 날과 앱 버전 · 기기 종류는 몇 명이 쓰는지 세려고 늘 보내요. 켜 두시면 앱이 멈추거나 오류가 났을 때의 기록, 언어, 기능을 쓴 횟수도 보내 고치고 다듬는 데 써요. 내가 만든 기록과 이름 · 이메일은 어디에도 들어가지 않고, 누가 보냈는지도 알 수 없어요."
           }
         }
       }
