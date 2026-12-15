@@ -131,8 +131,7 @@ struct LeeoCelebrationHost: ViewModifier {
             .leeoUpdateBanner()
             // 무언가를 해낸 직후, 2주에 한 번 — 함께 쓰기 좋은 내 앱 하나 (LeeoCrossPromo).
             .modifier(LeeoCrossPromoHost())
-            // 두 번째 실행부터, 본 적 없는 단축어가 있으면 Siri 에게 할 말을 아래쪽 카드로 한 번 (LeeoSiriIntro).
-            .leeoSiriIntro(appName: appName)
+            // Siri 에게 할 말은 띄우지 않는다 — 설정의 'Siri와 단축어' 줄에서만 안내한다 (LeeoShortcuts).
             // 잘 쓰는 사람에게, 무언가를 해낸 순간 드물게 — 혼자 만드는 사람의 응원 부탁 (LeeoSupportAsk).
             .modifier(LeeoSupportAskHost())
             // 의견을 보냈거나 자주 여는 사람에게 한 번 — 베타 테스터 제안 (LeeoBeta).
