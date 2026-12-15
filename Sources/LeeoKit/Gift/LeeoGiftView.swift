@@ -171,6 +171,9 @@ public struct LeeoGiftView<Spec: LeeoAppSpec>: View {
                         }
                     }
                 }
+            } else if gift.config.term.isSubscription && previewPrice == nil {
+                // 구독 선물 하나: 고르기와 같은 줄로 기간 · 값 · 할인을 보인다
+                LeeoGiftOptionRow(gift: gift, selected: true) {}
             }
         } button: {
             // 산 뒤에는 코드 카드의 보내기가 할 일이다. 단추를 또 띄우지 않는다
