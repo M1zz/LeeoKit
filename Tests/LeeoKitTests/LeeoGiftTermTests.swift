@@ -8,6 +8,21 @@
 import XCTest
 @testable import LeeoKit
 
+private enum SubGiftSpec: LeeoAppSpec {
+    static let appName = "SubGift"
+    static let developerEmail = "leeo@kakao.com"
+    static let feedback = LeeoFeedbackConfig(containerIdentifier: "iCloud.com.example.SubGift")
+    static let legal = LeeoLegalConfig(privacyURL: URL(string: "https://example.com/privacy")!,
+                                       supportURL: URL(string: "https://example.com/support")!)
+    nonisolated(unsafe) static var gifts: [LeeoGiftConfig] = []
+    static var monetization: LeeoMonetization {
+        .freemium(LeeoPurchaseConfig(productIDs: ["app.plus.monthly", "app.plus.yearly",
+                                                  "app.pro.monthly", "app.pro.yearly", "app.pro.lifetime"],
+                                     gate: LeeoGatePolicy(proOnly: ["export"]),
+                                     gift: gifts.first, moreGifts: Array(gifts.dropFirst())))
+    }
+}
+
 final class LeeoGiftTermTests: XCTestCase {
     private func config(_ grants: String, term: LeeoGiftTerm, poolKey: String? = nil) -> LeeoGiftConfig {
         LeeoGiftConfig(productID: "gift.\(grants)", grantsProductID: grants,
@@ -39,5 +54,38 @@ final class LeeoGiftTermTests: XCTestCase {
         XCTAssertNotNil(LeeoGiftText.passName(tier: "Pro", term: .year))
         XCTAssertNotEqual(LeeoGiftText.optionTitle(tier: "Pro", term: .month),
                           LeeoGiftText.optionTitle(tier: "Pro", term: .year))
+    }
+
+    func test_상품_ID_로_기간을_읽는다() {
+        XCTAssertEqual(LeeoPreflight.giftTerm(ofProductID: "app.pro.monthly"), .month)
+        XCTAssertEqual(LeeoPreflight.giftTerm(ofProductID: "app.pro.1monthly"), .month)
+        XCTAssertEqual(LeeoPreflight.giftTerm(ofProductID: "month"), .month)
+        XCTAssertEqual(LeeoPreflight.giftTerm(ofProductID: "app.plus.annual"), .year)
+        XCTAssertEqual(LeeoPreflight.giftTerm(ofProductID: "app.pro.yearly"), .year)
+        XCTAssertEqual(LeeoPreflight.giftTerm(ofProductID: "app.pro.lifetime"), .lifetime)
+        XCTAssertNil(LeeoPreflight.giftTerm(ofProductID: "app.pro"), "기간 낱말이 없으면 모른다")
+    }
+
+    @MainActor
+    func test_선물_기간과_받는_상품_기간이_어긋나면_잡는다() {
+        func codes(_ gifts: [LeeoGiftConfig]) -> Set<String> {
+            SubGiftSpec.gifts = gifts
+            return Set(LeeoPreflight.audit(SubGiftSpec.self).map(\.code))
+        }
+        // 평생 + 등급마다 1개월 · 1년(Plus · Pro 네 개) — 묶음 열쇠가 상품마다 달라 겹치지 않는다.
+        let ok = codes([
+            config("app.pro.lifetime", term: .lifetime),
+            config("app.plus.monthly", term: .month),
+            config("app.plus.yearly", term: .year),
+            config("app.pro.monthly", term: .month),
+            config("app.pro.yearly", term: .year),
+        ])
+        XCTAssertTrue(ok.isDisjoint(with: ["gift.termMismatch", "gift.sharedPool", "gift.duplicateProduct", "gift.grantsNothing"]), "\(ok)")
+        XCTAssertTrue(codes([config("app.pro.lifetime", term: .lifetime), config("app.pro.monthly", term: .year)])
+            .contains("gift.termMismatch"), "1년 선물이 월 구독을 열면 1개월만 열린다")
+        XCTAssertTrue(codes([config("app.pro.lifetime", term: .month)]).contains("gift.termMismatch"),
+                      "구독 선물이 평생 상품을 열 수 없다")
+        XCTAssertTrue(codes([config("app.pro.yearly", term: .lifetime)]).contains("gift.termMismatch"))
+        SubGiftSpec.gifts = []
     }
 }

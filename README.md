@@ -592,6 +592,41 @@ LeeoKit 이 만든 코드로 Pro 를 여는 것은 심사 3.1.1 리젝 사유라
 - 묶음은 FeedbackHub(인앱 구입 화면의 "선물 코드 묶음")에서 앱마다 100장까지 채운다. App Store Connect 의 일회용 코드 파일을 넣으면 나머지는 그 기기에 예비로 둔다.
 - 묶음은 공개 DB 라 앱을 뜯는 사람은 읽을 수 있다. 작게 두는 까닭이다. 기록 이름은 `LeeoOfferCodePool.swift` 머리말.
 
+### 선물 기간: 평생 · 1개월 · 1년 (v3.79)
+
+`LeeoGiftConfig(term:)` 으로 받는 사람이 얻는 기간을 정한다. 선물 가격은 같은 기간의 구독 가격과 같게 둔다.
+
+| term | 받는 상품(`grantsProductID`) | 오퍼 코드 | 묶음 열쇠 |
+|---|---|---|---|
+| `.lifetime`(기본) | 평생(비소모성) 상품 | 그 상품의 무료 오퍼 코드 "LeeoKit Gift" | 번들 ID |
+| `.month` | 월 구독 | 월 구독의 1개월 무료 "LeeoKit Reward 1M" | `<번들>#<월 구독 ID>` (채택 보상 묶음과 같다) |
+| `.year` | 연 구독 | 연 구독의 1년 무료 "LeeoKit Gift 1Y" | `<번들>#<연 구독 ID>` |
+
+- 구독 선물은 무료 기간이 끝나면 받은 사람의 구독이 이어진다(해지하지 않으면 요금이 나간다). 결제 화면 · 보내는 글이 그것을 알린다.
+- 등급 · 기간마다 선물은 `moreGifts` 에 하나씩 더한다(구독 상품 하나에 선물 하나). 선물 상품 ID 와 묶음 열쇠는 서로 달라야 한다.
+  선물 화면(`LeeoGiftPickerView`)은 적은 순서대로 "Plus 1개월" · "Plus 1년" · "Pro 1개월" · "Pro 1년" 처럼 등급 + 기간과 값을 한 줄씩 보이고, 처음에는 마지막 줄을 고른다.
+
+```swift
+let hub = "iCloud.com.Ysoup.FeedbackHub"
+LeeoPurchaseConfig(
+    productIDs: ["app.plus.monthly", "app.plus.yearly", "app.pro.monthly", "app.pro.yearly", "app.pro.lifetime"],
+    gift: LeeoGiftConfig(productID: "app.gift.pro", grantsProductID: "app.pro.lifetime",
+                         containerIdentifier: hub, sellsGifts: true),                       // Pro 평생 (있으면)
+    moreGifts: [
+        LeeoGiftConfig(productID: "app.gift.plus.1m", grantsProductID: "app.plus.monthly",
+                       containerIdentifier: hub, sellsGifts: true, tierName: "Plus", term: .month),
+        LeeoGiftConfig(productID: "app.gift.plus.1y", grantsProductID: "app.plus.yearly",
+                       containerIdentifier: hub, sellsGifts: true, tierName: "Plus", term: .year),
+        LeeoGiftConfig(productID: "app.gift.pro.1m", grantsProductID: "app.pro.monthly",
+                       containerIdentifier: hub, sellsGifts: true, tierName: "Pro", term: .month),
+        LeeoGiftConfig(productID: "app.gift.pro.1y", grantsProductID: "app.pro.yearly",
+                       containerIdentifier: hub, sellsGifts: true, tierName: "Pro", term: .year),
+    ])
+```
+  `poolKey` 는 비워 둔다 — 구독 선물은 저절로 `<번들>#<구독 상품 ID>` 이고, 허브가 같은 열쇠로 채운다.
+- Preflight `gift.termMismatch`: 상품 ID 의 기간 낱말(monthly · yearly · annual · lifetime)이 `term` 과 어긋나면 오류. 기간 낱말이 없는 ID 는 보지 않는다.
+- 이미 그 구독을 쓰는 사람이 구독 선물 코드를 받을 수 있는지는 오퍼 코드의 자격(새 · 만료 · 기존 구독자)을 따른다. 허브는 기존 구독자까지 먼저 시도하고, Apple 이 거절하면 새 · 만료만으로 만든다.
+
 ## 의견 답장 (v3.15)
 
 회신 이메일은 대개 비어 온다. 그래도 개발자가 되물을 수 있게, 보낸 의견에 답장을 단다.
@@ -903,7 +938,7 @@ static let beta: LeeoBetaConfig? = LeeoBetaConfig(
 - App Store 빌드: 의견을 보낸 적이 있거나 10번 넘게 연 사람에게만 "베타 테스터 되기" 줄이 보인다. 화면은 하는 일 → 받는 것 → 주의 → TestFlight로 참여 순서로, "다음에 할게요" 를 누르면 다시 안 보인다.
 - TestFlight 빌드(`AppTransaction.environment == .sandbox`): 모집 대신 "베타 테스터" 줄과 배지, 이번 과제가 어디 있고 어떻게 알리는지.
 - 테스트 빌드의 인앱 구매는 샌드박스라 유료 기능이 저절로 무료다. 따로 열어 주지 않는다.
-- 운영 규칙: https://m1zz.github.io/portfolio-github-pages/beta/ (2주 주기 · 과제 1개 · 두 주기 연속 보고 없으면 쉬는 중 · 6주기면 평생 이용권). App Store 리뷰 · 별점은 조건에도 보상에도 넣지 않는다.
+- 운영 규칙: https://m1zz.github.io/portfolio-github-pages/beta/ (2주 주기 · 과제 1개 · 두 주기 연속 보고 없으면 쉬는 중 · 6주기면 1개월 이용권). App Store 리뷰 · 별점은 조건에도 보상에도 넣지 않는다.
 - 다른 자리에 두려면 `LeeoBetaInviteView(config:)` · `LeeoBetaTesterView(config:)` · `LeeoBetaBadge()` 를 직접 쓴다.
 
 ## 큰 글씨 따라가기 (leeoFont, v3.69) — 고정 크기 글자도 설정을 따라
