@@ -112,6 +112,9 @@ public final class LeeoGiftStore: ObservableObject {
     #if canImport(StoreKit)
     /// 선물 상품. App Store Connect 에 없으면 nil 이고, 그동안 선물 화면의 문은 숨긴다(`isAvailable`).
     @Published public private(set) var product: Product?
+    /// 구독 선물이면 받는 구독 상품(`grantsProductID`). 고르기 줄이 정가를 긋고 할인율을 보인다.
+    /// 평생 선물이거나 불러오지 못하면 nil — 그때는 선물 값만 선다.
+    @Published public private(set) var regularProduct: Product?
     #endif
     @Published public private(set) var isWorking = false
     /// 내가 보낸 선물, 최근 것이 앞.
@@ -197,7 +200,18 @@ public final class LeeoGiftStore: ObservableObject {
     #if canImport(StoreKit)
     public func loadProduct() async {
         guard product == nil else { return }
-        product = try? await Product.products(for: [config.productID]).first
+        let ids = config.term.isSubscription ? [config.productID, config.grantsProductID] : [config.productID]
+        let loaded = (try? await Product.products(for: ids)) ?? []
+        product = loaded.first { $0.id == config.productID }
+        if config.term.isSubscription {
+            regularProduct = loaded.first { $0.id == config.grantsProductID }
+        }
+    }
+
+    /// 선물 값이 정가보다 얼마나 싼가(%). 구독 선물이고 두 값이 다 있을 때만.
+    public var discountPercent: Int? {
+        guard let product, let regularProduct else { return nil }
+        return Self.discountPercent(gift: product.price, regular: regularProduct.price)
     }
 
     /// 선물을 사고 코드를 만든다. 만든 선물을 돌려준다(취소 · 실패면 nil, 까닭은 `lastError`).
@@ -598,6 +612,14 @@ public final class LeeoGiftStore: ObservableObject {
         guard tx.environment == environment else { return .invalidGift }
         guard tx.revocationDate == nil else { return .refunded }
         return nil
+    }
+
+    /// 정가 대비 할인율(%), 반올림. 5% 미만이거나 정가가 없으면 nil — 값 차이가 잔돈뿐이면 내세우지 않는다.
+    nonisolated static func discountPercent(gift: Decimal, regular: Decimal) -> Int? {
+        guard regular > 0, gift < regular else { return nil }
+        let ratio = NSDecimalNumber(decimal: (regular - gift) / regular).doubleValue
+        let percent = Int((ratio * 100).rounded())
+        return percent >= 5 ? percent : nil
     }
 
     /// 이 앱이 도는 App Store 환경. "Production" · "Sandbox" · "Xcode".
