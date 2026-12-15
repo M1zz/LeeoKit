@@ -234,10 +234,21 @@ public final class LeeoUsageReporter: @unchecked Sendable {
         return await send(name, occurredAt: occurredAt)
     }
 
+    /// 이 이벤트를 지금 보내도 되는가. **순수 함수.**
+    ///
+    /// `app_open` 은 접속 기록이다 — 그날 앱을 열었다는 것과 앱 버전 · 기기 종류 · 익명 설치 ID 뿐이라
+    /// 사람이 무엇을 했는지는 담지 않는다. 몇 명이 쓰는지(DAU · WAU · MAU)를 세는 바닥이므로
+    /// 개발자의 부탁 스위치와 상관없이 보낸다. 그 밖의 이벤트(행동 기록)는 스위치를 따른다.
+    /// ⚠️ 이 규칙은 `LeeoDataPromise` 화면의 설명과 같아야 한다.
+    public static func mayRecord(event name: String, improvementDataOn: Bool) -> Bool {
+        name == appOpenEvent || improvementDataOn
+    }
+
     /// 관문 없이 곧장 보낸다. 모든 이벤트가 결국 여기로 온다.
     private func send(_ name: String, occurredAt: Date?) async -> Bool {
-        // 개발자의 부탁을 껐으면 아무것도 보내지 않는다 (→ LeeoDataPromise).
-        guard LeeoImprovementData.isOn, await iCloudReady() else { return false }
+        // 접속 기록(app_open)은 늘, 행동 기록은 개발자의 부탁을 켰을 때만 보낸다 (→ LeeoDataPromise).
+        guard Self.mayRecord(event: name, improvementDataOn: LeeoImprovementData.isOn),
+              await iCloudReady() else { return false }
         let record = CKRecord(recordType: Self.eventType)
         if let appId = config.appIdentifier { record["appId"] = appId }
         record["appName"] = appName

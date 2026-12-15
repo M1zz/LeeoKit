@@ -10,7 +10,8 @@
 //    없는 것            광고 · 추적 · 회원 가입 · 외부 회사 도구
 //    직접 확인하기       iOS 의 앱 개인정보 보호 리포트 · 인터넷 없이도 되는지
 //
-//  ⚠️ 말과 코드가 같아야 한다. 스위치(`LeeoImprovementData`)를 끄면 사용 기록(`LeeoUsageReporter`) ·
+//  ⚠️ 말과 코드가 같아야 한다. 접속 기록(`app_open` — 앱을 연 날 · 앱 버전 · 기기 종류)은 늘 나간다.
+//     스위치(`LeeoImprovementData`)를 끄면 그 밖의 사용 기록(`LeeoUsageReporter` 스냅샷 · 행동 이벤트) ·
 //     오류 기록(`LeeoDiagnostics`)이 정말로 나가지 않는다. 새로 무언가를 개발자에게 보내는 코드를 넣으면
 //     이 스위치를 지나게 하고, 이 화면의 '개발자의 부탁' 설명에 그것을 적는다.
 //  ⚠️ 사용자에게 보이는 말에 '통계' 를 쓰지 않는다. 개발자가 앱을 고치려고 **부탁하는** 데이터다.
@@ -24,7 +25,8 @@ import SwiftUI
 // MARK: - 개발자의 부탁 (스위치)
 
 /// 앱을 더 좋게 만들 데이터를 개발자에게 보낼지. 처음엔 보낸다(켜짐) — 이 화면에서 언제든 끈다.
-/// 끄면 사용 기록 · 오류 기록이 기기를 떠나지 않는다. 사용자가 직접 보내는 의견은 이 스위치와 따로다.
+/// 끄면 행동 기록 · 오류 기록이 기기를 떠나지 않는다. 접속 기록(`app_open`)과 사용자가 직접 보내는
+/// 의견은 이 스위치와 따로다.
 public enum LeeoImprovementData {
     public static let key = "leeo.sendsImprovementData"
 
@@ -127,7 +129,7 @@ public struct LeeoDataPromiseView<Spec: LeeoAppSpec>: View {
             } header: {
                 Text(L("개발자의 부탁", comment: "Data promise: section, what the developer asks for"))
             } footer: {
-                Text(L("앱이 멈추거나 오류가 났을 때의 기록, 앱 버전 · 기기 종류 · 언어, 앱을 연 날과 기능을 쓴 횟수를 보내 주시면 고치고 다듬는 데 써요. 내가 만든 기록과 이름 · 이메일은 들어가지 않고, 누가 보냈는지도 알 수 없어요. 끄면 아무것도 보내지 않아요.",
+                Text(L("앱을 연 날과 앱 버전 · 기기 종류는 몇 명이 쓰는지 세려고 늘 보내요. 켜 두시면 앱이 멈추거나 오류가 났을 때의 기록, 언어, 기능을 쓴 횟수도 보내 고치고 다듬는 데 써요. 내가 만든 기록과 이름 · 이메일은 어디에도 들어가지 않고, 누가 보냈는지도 알 수 없어요.",
                        comment: "Data promise: what improvement data contains and what it never contains"))
             }
 

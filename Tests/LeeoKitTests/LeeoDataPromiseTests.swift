@@ -2,7 +2,7 @@
 //  LeeoDataPromiseTests.swift
 //  LeeoKitTests
 //
-//  **말과 코드가 같다.** '앱을 더 좋게 만들 데이터 보내기' 를 끄면 정말로 아무것도 나가지 않는다.
+//  **말과 코드가 같다.** '앱을 더 좋게 만들 데이터 보내기' 를 끄면 접속 기록(app_open) 말고는 나가지 않는다.
 //  전송은 CloudKit 이라, 끈 상태에서는 iCloud 를 묻기도 전에 돌아오는지(false)를 본다.
 //
 
@@ -50,5 +50,16 @@ final class LeeoDataPromiseTests: XCTestCase {
         XCTAssertTrue(promise.onDevice.isEmpty)
         XCTAssertTrue(promise.inICloud.isEmpty)
         XCTAssertFalse(promise.worksOffline)
+    }
+
+    func test_접속_기록은_스위치와_상관없이_보낸다() {
+        XCTAssertTrue(LeeoUsageReporter.mayRecord(event: LeeoUsageReporter.appOpenEvent, improvementDataOn: false))
+        XCTAssertTrue(LeeoUsageReporter.mayRecord(event: LeeoUsageReporter.appOpenEvent, improvementDataOn: true))
+    }
+
+    func test_행동_기록은_스위치를_따른다() {
+        XCTAssertFalse(LeeoUsageReporter.mayRecord(event: "merge", improvementDataOn: false))
+        XCTAssertFalse(LeeoUsageReporter.mayRecord(event: "core_action:capture", improvementDataOn: false))
+        XCTAssertTrue(LeeoUsageReporter.mayRecord(event: "merge", improvementDataOn: true))
     }
 }
