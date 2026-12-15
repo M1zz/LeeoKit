@@ -4,7 +4,8 @@
 //
 //  **새 버전이 나왔으면 무엇이 좋아졌는지 짧게 보여 주고 업데이트로 이끈다.**
 //  업데이트한 뒤 처음 열었을 때도 그 버전의 좋아진 점을 한 번 보여 준다 — 자동 업데이트로 올라간
-//  사람은 앞의 카드를 볼 틈이 없어, 무엇이 바뀌었는지 모른 채 쓰게 된다.
+//  사람은 무엇이 바뀌었는지 모른 채 쓰게 된다.
+//  2026-12-15: 팝업 카드를 없앴다 - 설정의 한 줄(`LeeoUpdateRow`)에서만 알린다.
 //
 //  App Store 에 올라간 최신 버전과 그 버전의 "새로운 기능" 글은 iTunes 조회(`lookup?bundleId=`)로 읽는다 —
 //  릴리즈 노트는 레포의 `RELEASE_NOTES.md` 가 배포 때 올린 그 글이다. 앱이 할 일은 없다:
@@ -77,6 +78,21 @@ enum LeeoUpdate {
         }
         if (defaults.stringArray(forKey: shownKey) ?? []).contains(release.version) { return nil }
         return release
+    }
+
+    /// 설정 줄이 보일 새 버전 - 한 번 봤어도 업데이트할 때까지 남는다(팝업이 아니라 줄이라 귀찮게 하지 않는다).
+    static func available(release: LeeoStoreRelease?, installed: String?, osVersion: OperatingSystemVersion) -> LeeoStoreRelease? {
+        guard let release, let installed, isNewer(release.version, than: installed) else { return nil }
+        if let minimum = release.minimumOS {
+            let os = "\(osVersion.majorVersion).\(osVersion.minorVersion).\(osVersion.patchVersion)"
+            if isNewer(minimum, than: os) { return nil }
+        }
+        return release
+    }
+
+    /// 받아 둔 스토어 글(네트워크 없이).
+    static var cached: LeeoStoreRelease? {
+        UserDefaults.standard.data(forKey: cacheKey).flatMap { try? JSONDecoder().decode(LeeoStoreRelease.self, from: $0) }
     }
 
     /// 이 버전은 보여 줬다 — 다시 띄우지 않는다.

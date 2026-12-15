@@ -93,6 +93,8 @@ public struct LeeoSupportSection<Spec: LeeoAppSpec>: View {
                 Label(LeeoVaultText.entry, systemImage: "externaldrive.badge.timemachine")
             }
         }
+        // 새 버전 · 좋아진 점 - 팝업 대신 이 한 줄로만 알린다 (LeeoUpdate).
+        LeeoUpdateRow()
         // 앱 버전 — 7번 탭하면 개발자 모드(인박스) 토글. 모든 앱에 공통 노출.
         HStack {
             Label(L("버전", comment: "App version row"), systemImage: "info.circle")
