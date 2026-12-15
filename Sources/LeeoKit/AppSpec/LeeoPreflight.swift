@@ -117,6 +117,12 @@ public enum LeeoPreflight {
                 issues.append(.init(.error, "gift.badContainer",
                     "선물 컨테이너 식별자는 iCloud. 으로 시작해야 합니다: \(gift.containerIdentifier)"))
             }
+            // 선물 기간과 받는 상품의 기간이 어긋나면 허브가 엉뚱한 오퍼 코드로 묶음을 채운다
+            // (예: 1년 선물인데 월 구독 → 1개월만 열림). 상품 메타데이터는 정적으로 못 읽으니 상품 ID 로 본다.
+            if let period = giftTerm(ofProductID: gift.grantsProductID), period != gift.term {
+                issues.append(.init(.error, "gift.termMismatch",
+                    "선물 기간(\(gift.term.rawValue))과 받는 상품(\(gift.grantsProductID))의 기간(\(period.rawValue))이 다릅니다. 1개월 선물은 월 구독, 1년 선물은 연 구독, 평생 선물은 평생 상품을 열어야 합니다."))
+            }
           }
           // 선물끼리 상품이나 코드 묶음이 겹치면 한 결제가 엉뚱한 묶음에서 코드를 가져간다.
           let gifts = actual.gifts
@@ -315,6 +321,18 @@ public enum LeeoPreflight {
             rest = rest[rest.index(after: close)...]
         }
         return false
+    }
+
+    /// 상품 ID 에 적힌 기간. `app.pro.monthly` · `app.pro.1monthly` → 1개월, `app.plus.yearly` · `.annual` → 1년,
+    /// `app.pro.lifetime` → 평생. 기간 낱말이 없거나 둘 이상이면 nil(모른다 — 감사하지 않는다).
+    static func giftTerm(ofProductID id: String) -> LeeoGiftTerm? {
+        let words = Set(id.lowercased().split { !$0.isLetter }.map(String.init))
+        let found: [LeeoGiftTerm] = [
+            words.isDisjoint(with: ["month", "monthly", "months"]) ? nil : .month,
+            words.isDisjoint(with: ["year", "yearly", "years", "annual", "annually"]) ? nil : .year,
+            words.isDisjoint(with: ["lifetime", "forever"]) ? nil : .lifetime,
+        ].compactMap { $0 }
+        return found.count == 1 ? found[0] : nil
     }
 
     /// 런타임 사용량까지 함께 본다 — 계약은 맞는데 **실제로 호출하지 않은** 경우를 잡는다.
