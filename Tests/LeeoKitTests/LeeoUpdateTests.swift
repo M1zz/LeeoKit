@@ -30,6 +30,15 @@ final class LeeoUpdateTests: XCTestCase {
         XCTAssertNotNil(LeeoUpdate.pending(release: release("1.0.7"), installed: "1.0.5", osVersion: os, defaults: d))
     }
 
+    /// 설정 줄은 팝업이 아니라서 한 번 봤어도 업데이트할 때까지 남는다.
+    func test설정_줄의_새_버전은_업데이트할_때까지_남는다() {
+        let d = UserDefaults(suiteName: "leeo.update.row.\(UUID())")!
+        LeeoUpdate.markShown("1.0.6", defaults: d)
+        XCTAssertNotNil(LeeoUpdate.available(release: release("1.0.6"), installed: "1.0.5", osVersion: os))
+        XCTAssertNil(LeeoUpdate.available(release: release("1.0.6"), installed: "1.0.6", osVersion: os))
+        XCTAssertNil(LeeoUpdate.available(release: release("1.0.6", min: "18.0"), installed: "1.0.5", osVersion: os))
+    }
+
     func testJustUpdatedOncePerVersion() {
         let d = UserDefaults(suiteName: "LeeoUpdateTests.\(UUID().uuidString)")!
         // 처음 깐 기기는 업데이트가 아니다.
