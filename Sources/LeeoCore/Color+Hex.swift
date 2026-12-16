@@ -1,6 +1,6 @@
 //
 //  Color+Hex.swift
-//  LeeoKit
+//  LeeoCore
 //
 //  Hex <-> Color 변환 및 색상 이름 매핑. 앱 결합 없는 순수 유틸.
 //
