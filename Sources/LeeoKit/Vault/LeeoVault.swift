@@ -161,6 +161,8 @@ final class LeeoVaultStore: @unchecked Sendable {
         let id = Self.makeID(now, reason)
         let work = snapshotsDir.appendingPathComponent(".\(id)", isDirectory: true)
         try? fm.removeItem(at: work)
+        var finished = false
+        defer { if !finished { try? fm.removeItem(at: work) } }   // 도중에 실패하면 반쪽짜리를 남기지 않는다
         try fm.createDirectory(at: work, withIntermediateDirectories: true)
         var captured: [String] = []
         for root in roots where fm.fileExists(atPath: root.url.path) {
@@ -184,6 +186,7 @@ final class LeeoVaultStore: @unchecked Sendable {
         try writeManifest(snap, in: work)
         // 다 뜬 뒤에야 이름을 붙인다 — 도중에 죽으면 점(.)으로 시작하는 반쪽짜리만 남고 목록에 안 뜬다
         try fm.moveItem(at: work, to: snapshotsDir.appendingPathComponent(id, isDirectory: true))
+        finished = true
         prune()
         return snap
     }
@@ -428,15 +431,23 @@ public enum LeeoVault {
         guard let library = fm.urls(for: .libraryDirectory, in: .userDomainMask).first,
               let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first,
               let support = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
+        let appID = Bundle.main.bundleIdentifier ?? "app"
         var base = library.appendingPathComponent("LeeoVault", isDirectory: true)
+        if !isSandboxed {
+            // 샌드박스 없는 맥 앱은 ~/Library 를 다른 앱과 같이 쓴다 — 금고도 앱마다 따로 두고,
+            // 예전에 함께 쓰던 금고(사용자 문서 전체를 뜨던 것)는 치운다. 그 안의 복원 예약이 문서 폴더를 비우지 않게.
+            for old in ["snapshots", "state.json", "pending-restore.json"] {
+                try? fm.removeItem(at: base.appendingPathComponent(old))
+            }
+            base = base.appendingPathComponent(appID, isDirectory: true)
+        }
         try? fm.createDirectory(at: base, withIntermediateDirectories: true)
         // 이 기기 금고는 기기 백업에서 뺀다 — 원본은 이미 백업되고, 복제본까지 올리면 사용자 iCloud 용량만 몇 배로 든다
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         try? base.setResourceValues(values)
 
-        var roots = [LeeoVaultRoot(key: "home/Documents", url: docs),
-                     LeeoVaultRoot(key: "home/Application Support", url: support)]
+        var roots = homeRoots(documents: docs, support: support, appID: appID, sandboxed: isSandboxed)
         var defaults: [(String, UserDefaults)] = []
         if let id = Bundle.main.bundleIdentifier { defaults.append((id, .standard)) }
         var groups: [String] = []
@@ -451,6 +462,26 @@ public enum LeeoVault {
         let version = "\(info?["CFBundleShortVersionString"] as? String ?? "?") (\(info?["CFBundleVersion"] as? String ?? "?"))"
         return LeeoVaultStore(base: base, roots: roots, groups: groups, defaults: defaults,
                               appVersion: version, device: deviceName)
+    }
+
+    /// 앱 자기 폴더. 샌드박스 안에서는 Documents · Application Support 가 앱의 컨테이너 안이지만,
+    /// 샌드박스 없는 맥 앱에서는 사용자 전체 폴더(~/Documents, ~/Library/Application Support)다 —
+    /// 그걸 뜨면 사용자 파일을 통째로 복제하고, 복원하면 사용자 문서를 지운다. 그때는 앱 이름 폴더만 담는다.
+    static func homeRoots(documents: URL, support: URL, appID: String, sandboxed: Bool) -> [LeeoVaultRoot] {
+        guard sandboxed else {
+            return [LeeoVaultRoot(key: "app/Application Support",
+                                  url: support.appendingPathComponent(appID, isDirectory: true))]
+        }
+        return [LeeoVaultRoot(key: "home/Documents", url: documents),
+                LeeoVaultRoot(key: "home/Application Support", url: support)]
+    }
+
+    static var isSandboxed: Bool {
+        #if os(macOS)
+        return ProcessInfo.processInfo.environment["APP_SANDBOX_CONTAINER_ID"] != nil
+        #else
+        return true
+        #endif
     }
 
     static var deviceName: String {

@@ -39,6 +39,25 @@ final class LeeoVaultTests: XCTestCase {
 
     private func read(_ url: URL) -> String? { try? String(contentsOf: url, encoding: .utf8) }
 
+    func testUnsandboxedMacAppBacksUpOnlyItsOwnFolder() {
+        let roots = LeeoVault.homeRoots(documents: docs, support: support, appID: "com.test.app", sandboxed: false)
+        XCTAssertEqual(roots.map(\.url), [support.appendingPathComponent("com.test.app", isDirectory: true)],
+                       "샌드박스 없는 맥 앱은 사용자 문서 전체를 뜨지도, 복원 때 지우지도 않는다")
+        let sandboxed = LeeoVault.homeRoots(documents: docs, support: support, appID: "com.test.app", sandboxed: true)
+        XCTAssertEqual(sandboxed.map(\.key), ["home/Documents", "home/Application Support"])
+    }
+
+    func testFailedSnapshotLeavesNothingBehind() throws {
+        let store = makeStore()
+        let locked = docs.appendingPathComponent("locked.json")
+        try write("x", locked)
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: locked.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: locked.path) }
+        XCTAssertThrowsError(try store.take(.daily))
+        let left = (try? FileManager.default.contentsOfDirectory(atPath: store.snapshotsDir.path)) ?? []
+        XCTAssertEqual(left, [], "도중에 실패한 반쪽짜리가 쌓이지 않는다")
+    }
+
     func testSnapshotThenRestoreBringsBackFilesAndDefaults() throws {
         let store = makeStore()
         try write("기록 1", docs.appendingPathComponent("notes.json"))
