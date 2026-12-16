@@ -16,13 +16,19 @@ let package = Package(
         .visionOS(.v1)
     ],
     products: [
-        .library(name: "LeeoKit", targets: ["LeeoKit"])
+        .library(name: "LeeoKit", targets: ["LeeoKit"]),
+        // 익스텐션(키보드·위젯·공유)용 가벼운 바닥. Foundation 만 쓰고 리소스 번들이 없다.
+        // LeeoKit 이 다시 내보내므로 본 앱은 `import LeeoKit` 그대로 둔다.
+        .library(name: "LeeoCore", targets: ["LeeoCore"])
     ],
     targets: [
+        // ⚠️ LeeoCore 에는 다른 LeeoKit 코드에 기대는 것을 넣지 않는다. 넣는 순간 익스텐션이 다시 무거워진다.
+        .target(name: "LeeoCore"),
         .target(
             name: "LeeoKit",
+            dependencies: ["LeeoCore"],
             resources: [.process("Resources")]
         ),
-        .testTarget(name: "LeeoKitTests", dependencies: ["LeeoKit"])
+        .testTarget(name: "LeeoKitTests", dependencies: ["LeeoKit", "LeeoCore"])
     ]
 )

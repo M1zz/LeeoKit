@@ -91,6 +91,11 @@ let reports = try await LeeoDiagnosticsReader.fetch(spec: MyAppSpec.self)
 계기: ClipKeyboard 키보드 익스텐션이 뜰 때마다 죽었고, 본 앱의 런치 가드는 익스텐션을
 지켜 주지 못해 사용자는 재설치 전까지 키보드를 못 썼다.
 
+**익스텐션은 `LeeoCore` 제품만 연결한다** (v3.85). 가드는 `LeeoCore` 에 있고, `LeeoCore` 는
+Foundation 만 쓰며 리소스 번들이 없다. 익스텐션에 `LeeoKit` 을 연결하면 페이월·선물·StoreKit·CloudKit
+과 1.9MB 번들까지 함께 들어간다. 익스텐션 파일에서는 `import LeeoCore`, 본 앱은 `import LeeoKit`
+그대로 둔다(LeeoKit 이 LeeoCore 를 다시 내보낸다).
+
 ```swift
 // 키보드 익스텐션. App Group 에 두면 본 앱이 기록을 읽어 허브로 보낼 수 있다.
 let crashGuard = LeeoCrashLoopGuard(name: "keyboard", defaults: appGroupDefaults)

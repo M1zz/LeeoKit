@@ -10,6 +10,7 @@ import XCTest
 #if canImport(UIKit)
 import UIKit
 #endif
+@testable import LeeoCore
 @testable import LeeoKit
 
 final class LeeoCrashLoopGuardTests: XCTestCase {

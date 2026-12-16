@@ -1,6 +1,6 @@
 //
 //  LeeoCrashLoopGuard.swift
-//  LeeoKit
+//  LeeoCore
 //
 //  켤 때마다 같은 자리에서 죽는 일(크래시 루프)을 알아채고, 다음 실행을 가볍게 연다.
 //  **앱 익스텐션(키보드·공유·위젯)에서 쓸 수 있게** 만든 것이 핵심이다.
@@ -347,15 +347,19 @@ public final class LeeoCrashLoopGuard: @unchecked Sendable {
     /// 상한을 넘은 몫은 버린다(몇 번 죽었는지보다 "죽었다"가 신호다).
     /// 이벤트의 `appVersion` 은 **부르는 쪽 번들**의 버전이다. 익스텐션과 본 앱의 버전은 같이 오른다.
     /// - Returns: 실제로 보낸 건수.
+    ///
+    /// 보내는 길은 `send` 로 받는다(이벤트 이름 하나를 보내고 성공 여부를 돌려준다). 그래서 이 파일은
+    /// LeeoKit 의 리포터를 몰라도 되고, 익스텐션이 `LeeoCore` 만 가져다 쓸 수 있다.
+    /// LeeoKit 을 쓰는 앱은 `reportIncompleteLaunches(to: LeeoUsageReporter)` 를 그대로 부르면 된다.
     @discardableResult
-    public func reportIncompleteLaunches(to reporter: LeeoUsageReporter) async -> Int {
+    public func reportIncompleteLaunches(using send: (String) async -> Bool) async -> Int {
         let pending = unreportedIncompleteLaunches
         guard pending > 0 else { return 0 }
         let event = "\(Self.incompleteLaunchEvent):\(name)"
         let batch = min(pending, Self.maxEventsPerReport)
         var sent = 0
         for _ in 0..<batch {
-            guard await reporter.logEvent(String(event.prefix(60))) else { break }
+            guard await send(String(event.prefix(60))) else { break }
             sent += 1
         }
         settleReported(pending: pending, sent: sent, batch: batch)

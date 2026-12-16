@@ -639,10 +639,3 @@ extension LeeoFeedbackService {
         return urls
     }
 }
-
-// MARK: - 패키지 다국어 헬퍼
-
-/// 패키지 리소스 번들에서 문자열을 찾는다 (LeeoKit 내부 공용).
-func L(_ key: String, comment: String) -> String {
-    NSLocalizedString(key, bundle: .module, comment: comment)
-}
