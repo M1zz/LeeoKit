@@ -591,6 +591,11 @@ public struct LeeoFamilyAppDetailView: View {
 
 // MARK: - 설정에 넣는 한 줄
 
+/// 앱이 자기 모양의 줄 · 시트로 이 화면을 열 때 쓰는 이름.
+public enum LeeoFamilyText {
+    public static var entry: String { L("함께 쓰는 앱", comment: "Family screen title") }
+}
+
 /// 앱 설정 List/Form 안에 그대로 넣는 진입점.
 public struct LeeoFamilySettingsRow<Spec: LeeoAppSpec>: View {
     @Environment(\.leeoStyle) private var style
