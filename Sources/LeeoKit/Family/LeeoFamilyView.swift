@@ -32,6 +32,12 @@ public struct LeeoFamilyView<Spec: LeeoAppSpec>: View {
     private let featured: [LeeoFamilyApp]
     private let mine: [LeeoFamilySynergy]
     private let rest: [LeeoFamilySynergy]
+    /// 목록을 직접 넘기지 않았으면 내가 낸 나머지 앱 전부도 세운다 (`LeeoFamilyStoreApps`).
+    private let includesStoreApps: Bool
+    #if !os(watchOS)
+    @State private var storeApps: [LeeoFamilyStoreApp] = []
+    @State private var storePage: LeeoStorePage?
+    #endif
 
     /// - Parameters:
     ///   - apps: 목록을 직접 넘기고 싶을 때 (기본값은 카탈로그에서 자기 자신을 뺀 것).
@@ -39,6 +45,7 @@ public struct LeeoFamilyView<Spec: LeeoAppSpec>: View {
     public init(apps: [LeeoFamilyApp]? = nil, synergies: [LeeoFamilySynergy]? = nil) {
         let featured = apps == nil ? LeeoFamilyCatalog.featured(for: Spec.self) : []
         self.featured = featured
+        self.includesStoreApps = apps == nil
         self.apps = (apps ?? LeeoFamilyCatalog.others(for: Spec.self)).filter { !featured.contains($0) }
         if let synergies {
             let me = LeeoFamilyCatalog.currentAppID(Spec.self)
@@ -86,7 +93,7 @@ public struct LeeoFamilyView<Spec: LeeoAppSpec>: View {
                     }
                 }
 
-                if !apps.isEmpty {
+                if !apps.isEmpty || hasStoreApps {
                     section(
                         title: L("다른 앱", comment: "Family section: other apps"),
                         note: nil
@@ -97,6 +104,14 @@ public struct LeeoFamilyView<Spec: LeeoAppSpec>: View {
                             }
                             .buttonStyle(.plain)
                         }
+                        #if !os(watchOS)
+                        // 긴 소개가 없는 나머지 앱 - 누르면 바로 App Store.
+                        ForEach(storeApps) { item in
+                            LeeoFamilyStoreAppRow(item: item) {
+                                storePage = LeeoStorePage(appStoreID: item.app.appStoreID, surface: .family)
+                            }
+                        }
+                        #endif
                     }
                 }
 
@@ -122,9 +137,24 @@ public struct LeeoFamilyView<Spec: LeeoAppSpec>: View {
             .frame(maxWidth: .infinity)
         }
         .background(style.bg)
+        #if !os(watchOS)
+        .leeoStorePage($storePage)
+        .task {
+            guard includesStoreApps, storeApps.isEmpty else { return }
+            storeApps = await LeeoFamilyStoreApps.load(for: Spec.self)
+        }
+        #endif
         .navigationTitle(L("함께 쓰는 앱", comment: "Family screen title"))
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
+        #endif
+    }
+
+    private var hasStoreApps: Bool {
+        #if os(watchOS)
+        false
+        #else
+        !storeApps.isEmpty
         #endif
     }
 

@@ -516,6 +516,12 @@ static let dataPromise = LeeoDataPromise(onDevice: ["장표 · 녹음 · 받아�
 내가 만든 앱들이 **서로를 소개한다.** 목록·문구·이야기는 `LeeoFamilyCatalog` 한 곳에만 있어서,
 앱을 새로 내면 LeeoKit 만 올려도 나머지 앱들이 그 앱을 소개하기 시작한다.
 
+- **모든 앱에 저절로 있다** (v3.87): `LeeoSupportSection` 이 "함께 쓰는 앱" 줄을 단다. 설정의 다른 곳에
+  `LeeoFamilySettingsRow` 를 따로 둔 앱은 `LeeoSupportSection<Spec>(showFamily: false)` 로 한 번만 나오게 한다.
+- **내가 낸 앱 전부가 보인다** (v3.87): 긴 소개 · 이야기가 있는 카탈로그 앱 아래에, `family-apps.json` 의 나머지 앱이
+  그 나라 App Store 이름 · 아이콘으로 선다(`LeeoFamilyStoreApps`). 앱을 새로 내면 JSON 에 한 줄이면 된다.
+  그 나라 스토어에 없는 앱은 보이지 않는다.
+
 ```swift
 // 설정 List/Form 안에 한 줄
 Section {
