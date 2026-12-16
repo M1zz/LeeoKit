@@ -763,6 +763,8 @@ Siri 에게 할 말은 `AppShortcuts.xcstrings`(앱 타겟), 단축어 · 인텐
 1. **이 기기** — 매일 한 번, 그리고 **업데이트 직후 첫 실행에서 저장소를 열기 전에** Documents · Application Support ·
    앱 그룹 · UserDefaults 를 통째로 떠 둔다(`Library/LeeoVault`). APFS 복제라 즉시 끝나고 바뀐 만큼만 자리를 쓴다.
    구조 이전이 어긋나도 "업데이트 직전" 으로 되돌린다. 기기 백업에서는 뺀다(원본은 이미 백업된다).
+   샌드박스 없는 맥 앱(v3.84.1)은 Documents · Application Support 가 사용자 전체 폴더라 `Application Support/<번들ID>` 만 뜨고,
+   금고도 `Library/LeeoVault/<번들ID>` 에 따로 둔다. 도중에 실패한 반쪽짜리는 남기지 않는다.
 2. **iCloud** — 하루 한 번 최신 한 벌을 묶어(Apple Archive) 사용자 iCloud 의 **private DB** 에 올린다.
    폰을 바꾸거나 앱을 지워도 되살린다. 개발자는 볼 수 없다. 앱마다 칸 3개를 돌려 써서 조회·인덱스가 필요 없다.
 3. **파일** — `.leeobackup` 으로 내보내고 가져온다.
