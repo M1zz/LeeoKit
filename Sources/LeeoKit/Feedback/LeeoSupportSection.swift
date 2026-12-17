@@ -22,6 +22,7 @@ public struct LeeoSupportSection<Spec: LeeoAppSpec>: View {
     private let emailFallback: ((String, String) -> Bool)?
     private let showLegalLinks: Bool
     private let showFamily: Bool
+    private let showDataPromise: Bool
 
     /// - Parameters:
     ///   - showInbox: 개발자(마스터 모드) 인박스 행 노출 여부
@@ -29,16 +30,20 @@ public struct LeeoSupportSection<Spec: LeeoAppSpec>: View {
     ///     기본 true — 링크가 앱 어딘가에 반드시 있어야 하는데 매번 손으로 넣다 빠뜨리기 때문이다.
     ///   - showFamily: "함께 쓰는 앱"(내가 만든 다른 앱 소개) 행 노출 여부. 기본 true - 모든 앱이 같은 자리에 갖는다.
     ///     설정의 다른 곳에 `LeeoFamilySettingsRow` 를 따로 둔 앱만 false 로 둔다(두 번 나오지 않게).
+    ///   - showDataPromise: "내 데이터는 어디에"(개발자에게 보내는 데이터를 끄는 스위치가 있는 화면) 행 노출 여부.
+    ///     기본 true - 보내는 것을 끌 길이 모든 앱에 있어야 한다. `LeeoDataPromiseLink` 를 따로 둔 앱만 false 로 둔다.
     ///   - emailFallback: 앱 자체 메일 컴포저 (LeeoFeedbackView와 동일 규약)
     public init(
         showInbox: Bool = false,
         showLegalLinks: Bool = true,
         showFamily: Bool = true,
+        showDataPromise: Bool = true,
         emailFallback: ((String, String) -> Bool)? = nil
     ) {
         self.showInbox = showInbox
         self.showLegalLinks = showLegalLinks
         self.showFamily = showFamily
+        self.showDataPromise = showDataPromise
         self.emailFallback = emailFallback
     }
 
@@ -81,6 +86,10 @@ public struct LeeoSupportSection<Spec: LeeoAppSpec>: View {
         // 함께 쓰는 앱 - 같은 사람이 만든 다른 앱. 모든 앱에 같은 자리에 뜬다
         if showFamily {
             LeeoFamilySettingsRow<Spec>()
+        }
+        // 내 데이터는 어디에 - 개발자에게 보내는 데이터를 여기서 끈다. 모든 앱에 같은 자리에 뜬다
+        if showDataPromise {
+            LeeoDataPromiseLink<Spec>()
         }
         // 계약에 선언된 법적/지원 링크 — 앱이 따로 넣지 않아도 항상 존재한다.
         if showLegalLinks {
