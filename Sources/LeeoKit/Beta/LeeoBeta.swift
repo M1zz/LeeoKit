@@ -172,17 +172,34 @@ public enum LeeoBeta {
         let sentFeedback: () -> [LeeoSentFeedback]
         /// 모집 중인지 서버에 묻는다. 못 물으면 마지막으로 알던 값.
         let refreshRecruiting: () async -> Bool
-        /// 사용 통계로 바로 보낸다. 분석 창구(`LeeoAnalyticsCenter`)를 거치면 그것을 잇지 않은 앱에서 조용히 버려진다.
+        /// 앱이 계약에 적은 분석 싱크로 보낸다 — 앱 안의 통계 끄기를 따르게. 싱크가 없는 앱은
+        /// 조용히 버려지지 않게 사용 통계(`LeeoUsageReporter`)로 바로 보낸다.
         let log: (String) -> Void
     }
     nonisolated(unsafe) static var registration: Registration?
+
+    /// 모집을 켠다 — 제안 카드 · 지원 기록이 이 뒤로 돈다. `LeeoKit.bootstrap` 이 부르므로,
+    /// **bootstrap 을 쓰지 않는 앱만** 앱 시작 때 한 번 직접 부른다(빠뜨리면 카드가 안 뜨고 기록도 없다).
+    public static func start<Spec: LeeoAppSpec>(_ spec: Spec.Type, checksBuild: Bool = true) {
+        register(spec)
+        // 테스트 빌드인지 미리 물어 둔다 — 설정의 모집 · 테스터 줄이 처음 그릴 때 바로 읽는다.
+        if Spec.beta != nil, checksBuild { Task { _ = await isBetaBuild() } }
+    }
 
     static func register<Spec: LeeoAppSpec>(_ spec: Spec.Type) {
         guard let config = Spec.beta else { registration = nil; return }
         registration = Registration(config: config,
                                     sentFeedback: { LeeoFeedbackService(spec: Spec.self).sentFeedback },
                                     refreshRecruiting: { await fetchRecruiting(Spec.feedback) },
-                                    log: { LeeoUsageReporter(spec: Spec.self).logEventInBackground($0) })
+                                    log: { log($0, spec: spec) })
+    }
+
+    private static func log<Spec: LeeoAppSpec>(_ name: String, spec: Spec.Type) {
+        if Spec.analytics is LeeoNoopAnalytics {
+            LeeoUsageReporter(spec: spec).logEventInBackground(name)
+        } else {
+            Spec.analytics.track(.custom(name: name, parameters: [:]))
+        }
     }
 
     /// 앱 `RemoteFlags` 레코드의 `betaRecruiting` 하나만 읽는다. 앱 플래그 갱신의 간격 기록은 건드리지 않는다.
