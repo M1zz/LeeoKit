@@ -22,6 +22,8 @@ import StoreKit
 // MARK: - 앱이 쓰는 문구
 
 public enum LeeoTipText {
+    /// 설정 첫 칸의 머리. 그 칸에는 요금제 · 개발자 응원하기 · 선물하기 가 이 순서로 선다.
+    public static var planSection: String { L("요금제와 응원", comment: "Settings: first section header (plan, tip, gift)") }
     /// 설정 행 이름.
     public static var entry: String { L("개발자 응원하기", comment: "Tip jar: settings entry") }
     /// 설정 행 아래 한 줄.
