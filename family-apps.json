@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "providerToken": "",
+  "providerToken": "121139664",
   "apps": [
     {"id": "worryparking", "bundleID": "com.devkoan.worryparking", "appStoreID": "6813391278", "platforms": ["iPhone", "iPad"], "pairs": ["mochimo", "burning", "jujob"]},
     {"id": "goldweek", "bundleID": "com.Ysoup.LeaveWise", "appStoreID": "6755983135", "platforms": ["iPhone", "iPad"], "pairs": ["rainbow-ios", "japan-navi", "matjip"]},
