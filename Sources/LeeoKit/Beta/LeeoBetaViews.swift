@@ -73,7 +73,7 @@ struct LeeoBetaInviteHost: ViewModifier {
                 if let config {
                     LeeoPromptScrim(onDismiss: { self.config = nil }) {
                         LeeoBetaInviteCard(audience: audience,
-                                           onJoin: { openURL(config.testFlightURL); self.config = nil },
+                                           onJoin: { LeeoBeta.trackJoin(); openURL(config.testFlightURL); self.config = nil },
                                            onStory: { story = LeeoBeta.storyURL(config) },
                                            onLater: { self.config = nil })
                     }
@@ -108,6 +108,7 @@ struct LeeoBetaInviteHost: ViewModifier {
         defaults.set(true, forKey: LeeoBeta.offeredKey)
         self.audience = audience
         config = registration.config
+        LeeoBeta.trackShown()
     }
 }
 
@@ -186,6 +187,7 @@ public struct LeeoBetaInviteView: View {
             }
             Section {
                 Button {
+                    LeeoBeta.trackJoin()
                     openURL(config.testFlightURL)
                 } label: {
                     Label(LeeoBetaText.join, systemImage: "arrow.up.forward.app")
@@ -205,6 +207,7 @@ public struct LeeoBetaInviteView: View {
         }
         .leeoSafariSheet(url: $story)
         .navigationTitle(LeeoBetaText.become)
+        .task { LeeoBeta.trackShown() }
     }
 }
 

@@ -172,6 +172,8 @@ public enum LeeoBeta {
         let sentFeedback: () -> [LeeoSentFeedback]
         /// 모집 중인지 서버에 묻는다. 못 물으면 마지막으로 알던 값.
         let refreshRecruiting: () async -> Bool
+        /// 사용 통계로 바로 보낸다. 분석 창구(`LeeoAnalyticsCenter`)를 거치면 그것을 잇지 않은 앱에서 조용히 버려진다.
+        let log: (String) -> Void
     }
     nonisolated(unsafe) static var registration: Registration?
 
@@ -179,7 +181,8 @@ public enum LeeoBeta {
         guard let config = Spec.beta else { registration = nil; return }
         registration = Registration(config: config,
                                     sentFeedback: { LeeoFeedbackService(spec: Spec.self).sentFeedback },
-                                    refreshRecruiting: { await fetchRecruiting(Spec.feedback) })
+                                    refreshRecruiting: { await fetchRecruiting(Spec.feedback) },
+                                    log: { LeeoUsageReporter(spec: Spec.self).logEventInBackground($0) })
     }
 
     /// 앱 `RemoteFlags` 레코드의 `betaRecruiting` 하나만 읽는다. 앱 플래그 갱신의 간격 기록은 건드리지 않는다.
@@ -201,6 +204,17 @@ public enum LeeoBeta {
 
     /// 제안 모달은 한 번만 — 닫아도 설정의 모집 줄은 남는다.
     static let offeredKey = "leeo.beta.inviteOffered"
+
+    // MARK: 지원 기록
+
+    /// 허브 '베타 테스터' 칸이 "제안을 본 사람 → 지원한 사람" 으로 센다. 이름을 바꾸면 허브 숫자가 끊긴다.
+    static let shownEvent = "beta_invite_shown"
+    static let joinEvent = "beta_join"
+
+    /// 제안 카드나 모집 화면을 보였다.
+    static func trackShown() { registration?.log(shownEvent) }
+    /// 참여 단추를 눌러 TestFlight 링크를 열었다. 실제로 들어왔는지는 TestFlight 만 안다.
+    static func trackJoin() { registration?.log(joinEvent) }
 
     // MARK: 모집을 접었는가
 
