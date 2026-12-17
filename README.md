@@ -477,7 +477,8 @@ LeeoTipAskSlot<MyAppSpec>(tipJar: tipJar, reached: MyTipMoments.reachedNow)
 
 ## 친구에게 소개하기 (LeeoShareAppLink, v3.24)
 
-팔 것이 없는 무료 앱에서 **선물하기 자리**에 선다. 줄 수 있는 것이 앱 자체뿐이라 App Store 링크를 공유 시트로 보낸다.
+설정의 지원 칸에 모든 앱이 둔다. App Store 링크를 공유 시트로 보내고, 링크에 `ct=<앱>-friend` 가 붙어
+친구가 데려온 설치를 App Store Connect ▸ 분석 ▸ 캠페인에서 센다.
 
 ```swift
 // 설정에서 한 줄. Spec.appStoreID 가 없으면(아직 안 나온 앱) 줄을 그리지 않는다.
@@ -485,7 +486,7 @@ LeeoShareAppLink<MyAppSpec>()
 ```
 
 - 문구(`LeeoShareText`)는 패키지 카탈로그에 23개 언어로 들어 있다. 앱 카탈로그에 다시 적지 않는다.
-- 유료 기능이 있는 앱은 이것 대신 Pro 선물(`LeeoGiftConfig`)을 쓴다.
+- 유료 기능이 있는 앱도 둔다. Pro 선물(`LeeoGiftConfig`)은 사서 주는 것이고, 이것은 그냥 알려 주는 것이다.
 
 ## 내 데이터는 어디에 (LeeoDataPromise, v3.41)
 
