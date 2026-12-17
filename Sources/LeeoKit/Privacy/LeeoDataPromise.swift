@@ -16,7 +16,7 @@
 //     이 스위치를 지나게 하고, 이 화면의 '개발자의 부탁' 설명에 그것을 적는다.
 //  ⚠️ 사용자에게 보이는 말에 '통계' 를 쓰지 않는다. 개발자가 앱을 고치려고 **부탁하는** 데이터다.
 //
-//  설정에서 한 줄:
+//  `LeeoSupportSection` 이 설정에 저절로 단다(v3.90). 지원 칸을 직접 그리는 앱만 한 줄:
 //      LeeoDataPromiseLink<MyAppSpec>()
 //
 
@@ -88,10 +88,9 @@ public struct LeeoDataPromiseView<Spec: LeeoAppSpec>: View {
 
     private var promise: LeeoDataPromise { Spec.dataPromise }
 
-    /// 이 기기에만. 앱이 적지 않았으면 두루 맞는 말 한 줄.
-    private var onDevice: [String] {
-        promise.onDevice.isEmpty ? [L("이 앱에서 만든 모든 기록", comment: "Data promise: default on-device item")] : promise.onDevice
-    }
+    /// 이 기기에만. 앱이 적은 것만 보인다 — 적지 않은 앱에 "기기 밖 어디에도 저장하지 않아요" 를
+    /// 대신 말해 주면, iCloud 로 맞추는 앱에서는 거짓이 된다.
+    private var onDevice: [String] { promise.onDevice }
 
     /// 내 iCloud에만. 금고가 iCloud 를 쓰면 백업이 먼저 선다.
     private var inICloud: [String] {
@@ -101,12 +100,14 @@ public struct LeeoDataPromiseView<Spec: LeeoAppSpec>: View {
 
     public var body: some View {
         Form {
-            Section {
-                ForEach(onDevice, id: \.self) { Label($0, systemImage: "iphone") }
-            } header: {
-                Text(L("이 기기에만", comment: "Data promise: section, stays on this device"))
-            } footer: {
-                Text(L("기기 밖 어디에도 저장하지 않아요. 개발자도 볼 수 없어요.", comment: "Data promise: on-device footer"))
+            if !onDevice.isEmpty {
+                Section {
+                    ForEach(onDevice, id: \.self) { Label($0, systemImage: "iphone") }
+                } header: {
+                    Text(L("이 기기에만", comment: "Data promise: section, stays on this device"))
+                } footer: {
+                    Text(L("기기 밖 어디에도 저장하지 않아요. 개발자도 볼 수 없어요.", comment: "Data promise: on-device footer"))
+                }
             }
 
             if !inICloud.isEmpty {

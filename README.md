@@ -494,8 +494,8 @@ LeeoShareAppLink<MyAppSpec>()
 사용자가 "이 개발자의 앱은 다 이렇다" 를 알게 된다.
 
 ```swift
-// 설정에서 한 줄
-LeeoDataPromiseLink<MyAppSpec>()
+// 설정 행은 LeeoSupportSection 이 저절로 단다 (v3.90). 지원 칸을 직접 그리는 앱만 한 줄
+LeeoDataPromiseLink<MyAppSpec>()   // 이미 따로 둔 앱은 LeeoSupportSection(showDataPromise: false)
 
 // Spec — 이 기기에만 있는 것 · 내 iCloud 에 가는 것(백업은 금고가 iCloud 를 쓰면 저절로)
 static let dataPromise = LeeoDataPromise(onDevice: ["장표 · 녹음 · 받아쓴 글"],
@@ -509,6 +509,7 @@ static let dataPromise = LeeoDataPromise(onDevice: ["장표 · 녹음 · 받아�
    **정말로 보내지 않는다**. 사용자가 직접 보내는 의견과는 따로다.
 3. **직접 확인하기** — iOS 앱 개인정보 보호 리포트, `worksOffline` 이면 비행기 모드 한 줄.
 
+- ⚠️ '이 기기에만' 칸은 앱이 `onDevice` 를 적었을 때만 선다. 적지 않은 앱에 대신 말해 주지 않는다 — iCloud 로 맞추는 앱에서는 거짓이 된다.
 - ⚠️ 사용자에게 보이는 말에 **'통계' 를 쓰지 않는다.** 개발자가 앱을 고치려고 부탁하는 데이터다.
 - ⚠️ 개발자에게 무언가를 새로 보내는 코드는 이 스위치를 지나게 하고, '개발자의 부탁' 설명에 그것을 적는다.
 
