@@ -959,6 +959,8 @@ static let beta: LeeoBetaConfig? = LeeoBetaConfig(
   `everyday` 는 버전과 상관없이 늘 써 보면 좋은 핵심 흐름, `focus` 는 이번 업데이트에서 특히 볼 것으로 **적은 버전의 빌드에서만** 보인다(버전이 다르면 TestFlight 의 "테스트할 내용" 을 가리킨다).
   테스터 화면 차례: 이번 업데이트에서 특히 → 늘 써 보면 좋은 것 → "쓰다가 불편하거나 헷갈렸던 것도 모두 좋은 보고예요" → 보고하는 법. 글은 앱의 String Catalog 로 번역해 넘긴다(`String(localized:)`).
 - 테스트 빌드의 인앱 구매는 샌드박스라 유료 기능이 저절로 무료다. 따로 열어 주지 않는다.
+- 지원 기록 (v3.89): 제안 카드 · 모집 화면을 보이면 `beta_invite_shown`, 참여 단추를 누르면 `beta_join` 이 사용 통계로 나간다. 허브 '베타 테스터' 칸이 지원한 사람 수로 센다.
+- `LeeoKit.bootstrap` 을 쓰지 않는 앱은 시작할 때 `LeeoBeta.start(MyAppSpec.self)` 를 한 번 부른다(v3.89). 없으면 제안 카드가 안 뜨고 지원 기록도 남지 않는다.
 - 운영 규칙: https://m1zz.github.io/portfolio-github-pages/beta/ (2주 주기 · 과제 1개 · 두 주기 연속 보고 없으면 쉬는 중 · 6주기면 1개월 이용권). App Store 리뷰 · 별점은 조건에도 보상에도 넣지 않는다.
 - 다른 자리에 두려면 `LeeoBetaInviteView(config:)` · `LeeoBetaTesterView(config:)` · `LeeoBetaBadge()` 를 직접 쓴다.
 

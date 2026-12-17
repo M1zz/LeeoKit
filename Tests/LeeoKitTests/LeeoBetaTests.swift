@@ -65,6 +65,18 @@ final class LeeoBetaTests: XCTestCase {
                                                           focus: LeeoBetaFocus(version: "1", items: [])), appVersion: "1"))
     }
 
+    /// 허브가 이 이름으로 지원한 사람을 센다 — 바꾸면 숫자가 끊긴다. 지원은 한 번 누르면 한 번.
+    func testJoinIsRecordedForHub() {
+        var names: [String] = []
+        let before = LeeoBeta.registration
+        defer { LeeoBeta.registration = before }
+        LeeoBeta.registration = .init(config: config, sentFeedback: { [] }, refreshRecruiting: { true },
+                                      log: { names.append($0) })
+        LeeoBeta.trackShown()
+        LeeoBeta.trackJoin()
+        XCTAssertEqual(names, ["beta_invite_shown", "beta_join"])
+    }
+
     func testOnlySandboxIsBeta() {
         XCTAssertTrue(LeeoBeta.isSandbox("Sandbox"))
         XCTAssertFalse(LeeoBeta.isSandbox("Production"))

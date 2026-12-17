@@ -172,14 +172,34 @@ public enum LeeoBeta {
         let sentFeedback: () -> [LeeoSentFeedback]
         /// 모집 중인지 서버에 묻는다. 못 물으면 마지막으로 알던 값.
         let refreshRecruiting: () async -> Bool
+        /// 앱이 계약에 적은 분석 싱크로 보낸다 — 앱 안의 통계 끄기를 따르게. 싱크가 없는 앱은
+        /// 조용히 버려지지 않게 사용 통계(`LeeoUsageReporter`)로 바로 보낸다.
+        let log: (String) -> Void
     }
     nonisolated(unsafe) static var registration: Registration?
+
+    /// 모집을 켠다 — 제안 카드 · 지원 기록이 이 뒤로 돈다. `LeeoKit.bootstrap` 이 부르므로,
+    /// **bootstrap 을 쓰지 않는 앱만** 앱 시작 때 한 번 직접 부른다(빠뜨리면 카드가 안 뜨고 기록도 없다).
+    public static func start<Spec: LeeoAppSpec>(_ spec: Spec.Type, checksBuild: Bool = true) {
+        register(spec)
+        // 테스트 빌드인지 미리 물어 둔다 — 설정의 모집 · 테스터 줄이 처음 그릴 때 바로 읽는다.
+        if Spec.beta != nil, checksBuild { Task { _ = await isBetaBuild() } }
+    }
 
     static func register<Spec: LeeoAppSpec>(_ spec: Spec.Type) {
         guard let config = Spec.beta else { registration = nil; return }
         registration = Registration(config: config,
                                     sentFeedback: { LeeoFeedbackService(spec: Spec.self).sentFeedback },
-                                    refreshRecruiting: { await fetchRecruiting(Spec.feedback) })
+                                    refreshRecruiting: { await fetchRecruiting(Spec.feedback) },
+                                    log: { log($0, spec: spec) })
+    }
+
+    private static func log<Spec: LeeoAppSpec>(_ name: String, spec: Spec.Type) {
+        if Spec.analytics is LeeoNoopAnalytics {
+            LeeoUsageReporter(spec: spec).logEventInBackground(name)
+        } else {
+            Spec.analytics.track(.custom(name: name, parameters: [:]))
+        }
     }
 
     /// 앱 `RemoteFlags` 레코드의 `betaRecruiting` 하나만 읽는다. 앱 플래그 갱신의 간격 기록은 건드리지 않는다.
@@ -201,6 +221,17 @@ public enum LeeoBeta {
 
     /// 제안 모달은 한 번만 — 닫아도 설정의 모집 줄은 남는다.
     static let offeredKey = "leeo.beta.inviteOffered"
+
+    // MARK: 지원 기록
+
+    /// 허브 '베타 테스터' 칸이 "제안을 본 사람 → 지원한 사람" 으로 센다. 이름을 바꾸면 허브 숫자가 끊긴다.
+    static let shownEvent = "beta_invite_shown"
+    static let joinEvent = "beta_join"
+
+    /// 제안 카드나 모집 화면을 보였다.
+    static func trackShown() { registration?.log(shownEvent) }
+    /// 참여 단추를 눌러 TestFlight 링크를 열었다. 실제로 들어왔는지는 TestFlight 만 안다.
+    static func trackJoin() { registration?.log(joinEvent) }
 
     // MARK: 모집을 접었는가
 

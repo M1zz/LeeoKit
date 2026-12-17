@@ -114,8 +114,7 @@ public enum LeeoKit {
         if cloud { LeeoNotices.configure(Spec.feedback) }
 
         // 6. 베타 테스터 — 테스트 빌드인지 미리 물어 둔다. 설정의 모집 · 테스터 줄이 처음 그릴 때 바로 읽는다.
-        LeeoBeta.register(spec)
-        if Spec.beta != nil, cloud { Task { _ = await LeeoBeta.isBetaBuild() } }
+        LeeoBeta.start(spec, checksBuild: cloud)
 
         // 7. 계약 감사 — DEBUG 에서만 출력된다.
         if preflight {
