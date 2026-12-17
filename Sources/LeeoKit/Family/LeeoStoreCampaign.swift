@@ -32,6 +32,8 @@ public enum LeeoStoreSurface: String, Sendable, CaseIterable {
     case promo
     /// 평생 패스 화면의 앱 목록.
     case pass
+    /// 설정의 "친구에게 소개하기"로 친구에게 간 링크.
+    case friend
 }
 
 public enum LeeoStoreCampaign {

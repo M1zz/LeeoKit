@@ -26,9 +26,10 @@ public enum LeeoShareText {
     }
 
     /// 그 앱의 App Store 링크. 나라를 붙이지 않아 받는 사람의 스토어로 열린다.
+    /// 꼬리표(`ct=<앱>-friend`)가 붙어, 친구가 보낸 링크로 몇 명이 받았는지 캠페인 분석에서 보인다.
     public static func appStoreURL(appStoreID: String?) -> URL? {
         guard let appStoreID, !appStoreID.isEmpty else { return nil }
-        return URL(string: "https://apps.apple.com/app/id\(appStoreID)")
+        return LeeoStoreCampaign.url(appStoreID: appStoreID, surface: .friend)
     }
 }
 
