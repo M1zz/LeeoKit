@@ -488,6 +488,28 @@ LeeoShareAppLink<MyAppSpec>()
 - 문구(`LeeoShareText`)는 패키지 카탈로그에 23개 언어로 들어 있다. 앱 카탈로그에 다시 적지 않는다.
 - 유료 기능이 있는 앱도 둔다. Pro 선물(`LeeoGiftConfig`)은 사서 주는 것이고, 이것은 그냥 알려 주는 것이다.
 
+## 공유 카드 틀 (LeeoShareCard, v3.92)
+
+앱이 굽는 공유 그림(문장 · 초대 · 기록 카드)을 감싸, 아래에 조용한 띠(둥근 앱 아이콘 · 앱 이름 ·
+"App Store에서 받기" · QR)를 붙인다. 카드 안의 자기 브랜드 줄(앱 이름 글자 · "앱스토어에서 검색")은 뺀다.
+QR 링크에는 `ct=<앱>-card` 가 붙는다.
+
+```swift
+let image = LeeoShareCard(spec: MyAppSpec.self, shape: .post,       // .post 4:5 · .story 9:16 · .square · .fit
+                          colorScheme: .dark, locale: cardLocale) {  // 화면 밖에서 구우니 다크 · 언어를 값으로
+    MyCardBody(...)
+}.image()                                                            // 1080 폭, scale ≥ 3
+LeeoShareCardLink(image: image!, title: "…", appName: MyAppSpec.displayName,
+                  appStoreID: MyAppSpec.appStoreID) { Label("공유", systemImage: "square.and.arrow.up") }
+```
+
+- 본문에 이미 QR(초대 링크)이 있으면 `showsQR: false` — 띠엔 아이콘 · 이름만.
+- 비율이 정해진 카드의 본문 높이는 `LeeoShareCardShape.post.bodyHeight!` (띠를 뺀 높이). 길이가 들쭉날쭉한
+  본문(문장 카드)은 `.fit` 에 `.frame(minHeight: bodyHeight)` 를 주면 짧을 땐 4:5, 길면 길어진다.
+- `locale` 을 안 주면 앱이 지금 보이는 언어로 띠를 쓴다.
+- `LeeoShareCardLink` 는 `SharePreview` 와 꼬리표 붙은 App Store 주소가 든 글을 함께 보낸다.
+  `UIActivityViewController` 를 쓰는 앱은 `LeeoShareCardText.shareMessage(appName:appStoreID:)` 를 글로 넣는다.
+
 ## 내 데이터는 어디에 (LeeoDataPromise, v3.41)
 
 리이오의 앱이 하는 약속을 한 화면에 — **내가 만든 것은 이 기기와 내 iCloud 에만.** 모든 앱이 같은 모양이라

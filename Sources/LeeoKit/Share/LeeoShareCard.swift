@@ -24,26 +24,7 @@ import CoreImage.CIFilterBuiltins
 
 public struct LeeoShareCard<Content: View>: View {
 
-    /// 그림 비율. 폭은 늘 360pt(scale 3 → 1080px). 띠까지 합친 전체 비율이다.
-    public enum Shape: Sendable, Equatable {
-        /// 4:5 — 인스타 피드 · 메신저. 가장 무난하다.
-        case post
-        /// 9:16 — 스토리 · 릴스.
-        case story
-        /// 1:1
-        case square
-        /// 내용 높이 그대로(+ 띠).
-        case fit
-
-        var height: CGFloat? {
-            switch self {
-            case .post: return LeeoShareCardMetrics.width * 5 / 4
-            case .story: return LeeoShareCardMetrics.width * 16 / 9
-            case .square: return LeeoShareCardMetrics.width
-            case .fit: return nil
-            }
-        }
-    }
+    public typealias Shape = LeeoShareCardShape
 
     /// 띠를 둘 자리.
     public enum BandEdge: Sendable { case bottom, top }
@@ -53,6 +34,7 @@ public struct LeeoShareCard<Content: View>: View {
     let icon: Image?
     let shape: Shape
     let edge: BandEdge
+    let showsQR: Bool
     let colorScheme: ColorScheme
     let locale: Locale
     let layoutDirection: LayoutDirection
@@ -61,20 +43,24 @@ public struct LeeoShareCard<Content: View>: View {
     /// - Parameters:
     ///   - icon: 앱 아이콘 그림. nil 이면 앱 번들의 앱 아이콘을 읽는다.
     ///   - appStoreID: 없으면(아직 안 나온 앱) QR 없이 아이콘 · 이름만 그린다.
+    ///   - showsQR: 카드 본문에 이미 QR(초대 등)이 있으면 false — 띠에는 아이콘 · 이름 · "App Store 에서 받기"만.
     public init(appName: String,
                 appStoreID: String?,
                 icon: Image? = nil,
                 shape: Shape = .post,
                 edge: BandEdge = .bottom,
+                showsQR: Bool = true,
                 colorScheme: ColorScheme = .light,
-                locale: Locale = .current,
+                locale: Locale? = nil,
                 layoutDirection: LayoutDirection? = nil,
                 @ViewBuilder content: () -> Content) {
+        let locale = locale ?? LeeoShareCardText.appLocale
         self.appName = appName
         self.appStoreID = appStoreID
         self.icon = icon ?? LeeoBundleAppIcon.image
         self.shape = shape
         self.edge = edge
+        self.showsQR = showsQR
         self.colorScheme = colorScheme
         self.locale = locale
         self.layoutDirection = layoutDirection ?? LeeoShareCardText.direction(of: locale)
@@ -86,12 +72,13 @@ public struct LeeoShareCard<Content: View>: View {
                                    icon: Image? = nil,
                                    shape: Shape = .post,
                                    edge: BandEdge = .bottom,
+                                   showsQR: Bool = true,
                                    colorScheme: ColorScheme = .light,
-                                   locale: Locale = .current,
+                                   locale: Locale? = nil,
                                    layoutDirection: LayoutDirection? = nil,
                                    @ViewBuilder content: () -> Content) {
         self.init(appName: Spec.displayName, appStoreID: Spec.appStoreID, icon: icon, shape: shape, edge: edge,
-                  colorScheme: colorScheme, locale: locale, layoutDirection: layoutDirection, content: content)
+                  showsQR: showsQR, colorScheme: colorScheme, locale: locale, layoutDirection: layoutDirection, content: content)
     }
 
     var storeURL: URL? {
@@ -125,7 +112,7 @@ public struct LeeoShareCard<Content: View>: View {
     }
 
     private var band: some View {
-        LeeoShareCardBand(appName: appName, icon: icon, storeURL: storeURL,
+        LeeoShareCardBand(appName: appName, icon: icon, storeURL: storeURL, showsQR: showsQR,
                           caption: LeeoShareCardText.download(locale: locale), dark: colorScheme == .dark,
                           hairlineOnTop: edge == .bottom)
     }
@@ -154,6 +141,36 @@ public struct LeeoShareCard<Content: View>: View {
     #endif
 }
 
+/// 그림 비율. 폭은 늘 360pt(scale 3 → 1080px). 띠까지 합친 전체 비율이다.
+public enum LeeoShareCardShape: Sendable, Equatable {
+    /// 4:5 — 인스타 피드 · 메신저. 가장 무난하다.
+    case post
+    /// 9:16 — 스토리 · 릴스.
+    case story
+    /// 1:1
+    case square
+    /// 내용 높이 그대로(+ 띠).
+    case fit
+
+    var height: CGFloat? {
+        switch self {
+        case .post: return LeeoShareCardMetrics.width * 5 / 4
+        case .story: return LeeoShareCardMetrics.width * 16 / 9
+        case .square: return LeeoShareCardMetrics.width
+        case .fit: return nil
+        }
+    }
+
+    /// 띠를 뺀 본문 높이(pt). 본문을 이 높이에 맞춰 그리면 잘리지 않는다. `.fit` 은 nil.
+    public var bodyHeight: CGFloat? { height.map { $0 - LeeoShareCardMetrics.bandHeight } }
+
+    /// 띠 높이(pt). 그림 전체 비율을 앱이 정해야 할 때(`.fit` 으로 1200×675 같은 규격) 본문 높이를 셈하는 데 쓴다.
+    public static var bandHeight: CGFloat { LeeoShareCardMetrics.bandHeight }
+
+    /// 그림 폭(pt). scale 3 이면 1080px.
+    public static var width: CGFloat { LeeoShareCardMetrics.width }
+}
+
 enum LeeoShareCardMetrics {
     static let width: CGFloat = 360
     static let bandHeight: CGFloat = 62
@@ -168,6 +185,7 @@ struct LeeoShareCardBand: View {
     let appName: String
     let icon: Image?
     let storeURL: URL?
+    let showsQR: Bool
     let caption: String
     let dark: Bool
     let hairlineOnTop: Bool
@@ -201,7 +219,7 @@ struct LeeoShareCardBand: View {
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             Spacer(minLength: 8)
-            if let storeURL, let qr = LeeoQRCode.image(for: storeURL.absoluteString) {
+            if showsQR, let storeURL, let qr = LeeoQRCode.image(for: storeURL.absoluteString) {
                 qr
                     .interpolation(.none)
                     .resizable()
@@ -257,10 +275,18 @@ public enum LeeoShareCardText {
     }
 
     /// 그림과 함께 가는 글. `message` 가 없으면 "<앱> 한번 써 봐요." 를 쓴다. 끝에 꼬리표 붙은 App Store 주소.
+    /// `message` 에 이미 App Store 주소가 있으면(초대 글 등) 그대로 둔다.
     public static func shareMessage(appName: String, appStoreID: String?, message: String? = nil) -> String {
         let text = message ?? LeeoShareText.message(appName: appName)
-        guard let id = appStoreID, let url = LeeoStoreCampaign.url(appStoreID: id, surface: .shareCard) else { return text }
+        guard !text.contains("apps.apple.com"), let id = appStoreID, let url = LeeoStoreCampaign.url(appStoreID: id, surface: .shareCard) else { return text }
         return "\(text)\n\(url.absoluteString)"
+    }
+
+    /// 앱이 지금 보이는 언어(기기 언어 중 앱이 고른 번역) + 기기 지역. 카드 기본 언어.
+    public static var appLocale: Locale {
+        guard let language = Bundle.main.preferredLocalizations.first, language != "Base" else { return .current }
+        let region = Locale.current.region?.identifier
+        return Locale(identifier: region.map { "\(language)_\($0)" } ?? language)
     }
 
     static func direction(of locale: Locale) -> LayoutDirection {
