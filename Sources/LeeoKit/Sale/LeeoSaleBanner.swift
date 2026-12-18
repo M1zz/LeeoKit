@@ -287,21 +287,6 @@ struct LeeoSaleAppIcon: View {
         }
     }
 
-    private static var image: Image? {
-        #if canImport(UIKit)
-        guard let icons = Bundle.main.object(forInfoDictionaryKey: "CFBundleIcons") as? [String: Any],
-              let primary = icons["CFBundlePrimaryIcon"] as? [String: Any] else { return nil }
-        let names = (primary["CFBundleIconFiles"] as? [String]) ?? []
-        let candidates = names.reversed() + [(primary["CFBundleIconName"] as? String)].compactMap { $0 }
-        for name in candidates {
-            if let ui = UIImage(named: name) { return Image(uiImage: ui) }
-        }
-        return nil
-        #elseif canImport(AppKit)
-        return Image(nsImage: NSApplication.shared.applicationIconImage)
-        #else
-        return nil
-        #endif
-    }
+    private static var image: Image? { LeeoBundleAppIcon.image }
 }
 #endif

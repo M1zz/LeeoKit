@@ -34,6 +34,8 @@ public enum LeeoStoreSurface: String, Sendable, CaseIterable {
     case pass
     /// 설정의 "친구에게 소개하기"로 친구에게 간 링크.
     case friend
+    /// 앱이 그려 보낸 공유 카드(`LeeoShareCard`)의 QR · 링크.
+    case shareCard = "card"
 }
 
 public enum LeeoStoreCampaign {
