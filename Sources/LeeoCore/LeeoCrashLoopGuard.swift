@@ -30,6 +30,9 @@
 //  이 둘을 세던 3.26 까지는 낫마템포 1.0.10 이 크래시 0건에 "크래시 없는 설치 69%"로 나왔다.
 //  뒤에서 깨운 실행을 세던 3.46 까지는 Siri 로 메트로놈을 켜는 낫마템포, iCloud 알림을 받는
 //  골드위크, 단축어가 있는 불타는내인생이 크래시 보고 없이 설치 열에 둘꼴로 "끊김"이 찍혔다.
+//  내린 것을 프로세스당 한 번만 듣던 3.90 까지는, 뒤에서 깨워진 프로세스가 그 한 번을 화면이 뜨기
+//  전에 써 버렸다. 그 뒤 사용자가 열면 표식이 다시 남고 지울 길이 없어, 몇 주 만에 돌아온 사용자의
+//  다음 실행이 "끊김"으로 찍혔다(불타는내인생 2026.50.2, 크래시 0건에 87.5%). 이제 내릴 때마다 듣는다.
 //
 //  익스텐션 안전: Foundation 만 쓴다. `UIApplication.shared` 같은 익스텐션 금지 API 가 없다.
 //
@@ -176,6 +179,14 @@ public final class LeeoCrashLoopGuard: @unchecked Sendable {
     private let lock = NSLock()
     private var safeMode = false
     private var observers: [NSObjectProtocol] = []
+    private var observesBackground = false
+    /// 보고가 겹치지 않게 한다. 첫 화면의 `onAppear` 는 여러 번 불릴 수 있다.
+    private var isReporting = false
+
+    /// 켜진 뒤 이보다 늦게 앞으로 나오면 뒤에서 깨워져 있던 프로세스다.
+    static let wokenAfter: TimeInterval = 2
+    /// 세는 규칙의 판. 올리면 옛 규칙이 쌓아 둔 기록을 한 번 버린다(`discardRecordsOfOlderRules`).
+    static let rules = 2
 
     /// 프로세스마다 하나. 같은 프로세스 안의 재호출을 "직전 실행이 죽었다"로 세지 않기 위한 값.
     private static let processSession = UUID().uuidString
@@ -189,6 +200,7 @@ public final class LeeoCrashLoopGuard: @unchecked Sendable {
         self.session = Self.processSession
         self.build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
         self.isPrewarm = ProcessInfo.processInfo.environment["ActivePrewarm"] == "1"
+        discardRecordsOfOlderRules()
     }
 
     /// 테스트용. 서로 다른 프로세스를 세션 값으로 흉내 낸다.
@@ -201,6 +213,17 @@ public final class LeeoCrashLoopGuard: @unchecked Sendable {
         self.session = session
         self.build = build
         self.isPrewarm = isPrewarm
+        discardRecordsOfOlderRules()
+    }
+
+    /// 옛 규칙이 센 것은 믿을 수 없다(사용자가 켜지 않은 실행이 섞였다). 새 버전 이름으로 허브에
+    /// 보내지 않게 한 번 버린다. 진짜 루프라면 새 규칙이 두 번 만에 다시 알아챈다.
+    private func discardRecordsOfOlderRules() {
+        guard defaults.integer(forKey: rulesKey) < Self.rules else { return }
+        store(LeeoCrashLoopState())
+        defaults.removeObject(forKey: stageKey)
+        defaults.removeObject(forKey: deadStageKey)
+        defaults.set(Self.rules, forKey: rulesKey)
     }
 
     deinit {
@@ -240,14 +263,34 @@ public final class LeeoCrashLoopGuard: @unchecked Sendable {
             commitLaunch()
         }
         observeOnce(Self.launchNotification) { [weak self] note in self?.didFinishLaunching(note) }
-        observeOnce(Self.backgroundNotification) { [weak self] _ in self?.markLaunchSucceeded() }
+        observeBackgroundOnce()
         return isInSafeMode
     }
 
-    /// 실제로 켜졌다. 표식을 남기고, 직전 실행의 표식이 남아 있었으면 센다.
-    func commitLaunch() {
+    /// 내린 것은 **매번** 듣는다. 한 번만 들으면, 뒤에서 깨워진 프로세스가 그 한 번을 먼저 써 버려
+    /// 사용자가 열었다 내린 것을 못 듣는다. `beginLaunch()` 를 여러 번 불러도 한 번만 건다.
+    private func observeBackgroundOnce() {
+        guard let name = Self.backgroundNotification else { return }
         lock.lock(); defer { lock.unlock() }
-        let result = LeeoCrashLoopPolicy.begin(load(), session: session, build: build, threshold: threshold)
+        guard !observesBackground else { return }
+        observesBackground = true
+        observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+            self?.markLaunchSucceeded()
+        })
+    }
+
+    /// 실제로 켜졌다. 표식을 남기고, 직전 실행의 표식이 남아 있었으면 센다.
+    ///
+    /// `stage` 는 이 실행이 어디까지 왔는지다(앞으로 나왔으면 `front`, 뒤에서 깨워져 있다가 나왔으면
+    /// `woken`, 아직 켜는 중이면 nil). 죽으면 다음 실행이 이 값을 읽어 이벤트 이름에 싣는다.
+    func commitLaunch(stage: String? = nil) {
+        lock.lock(); defer { lock.unlock() }
+        let before = load()
+        let result = LeeoCrashLoopPolicy.begin(before, session: session, build: build, threshold: threshold)
+        if result.state.unreportedIncomplete > before.unreportedIncomplete {
+            defaults.set(defaults.string(forKey: stageKey), forKey: deadStageKey)
+        }
+        defaults.set(stage, forKey: stageKey)
         store(result.state)
         safeMode = result.safeMode
         if result.state.consecutiveIncomplete > 0 {
@@ -263,7 +306,12 @@ public final class LeeoCrashLoopGuard: @unchecked Sendable {
         // `UIApplication.shared` 는 익스텐션에서 못 쓰므로 알림이 실어 온 인스턴스를 읽는다.
         guard let app = note.object as? UIApplication, app.applicationState == .background else { return }
         withdrawLaunch()
-        observeOnce(UIApplication.willEnterForegroundNotification) { [weak self] _ in self?.commitLaunch() }
+        // 화면이 있는 앱은 사용자가 켠 실행도 여기서는 background 다. 곧바로(0.1초쯤) 앞으로 나온다.
+        // 한참 뒤에 나오면 뒤에서 깨워져 있던 프로세스를 사용자가 연 것이다.
+        let launched = Date()
+        observeOnce(UIApplication.willEnterForegroundNotification) { [weak self] _ in
+            self?.commitLaunch(stage: Date().timeIntervalSince(launched) > Self.wokenAfter ? "woken" : "front")
+        }
         #endif
     }
 
@@ -299,10 +347,12 @@ public final class LeeoCrashLoopGuard: @unchecked Sendable {
     }
 
     /// 무사히 떴다. 첫 화면을 그린 뒤, 또는 `survivalDelay` 만큼 살아 있은 뒤에 부른다.
-    /// 여러 번 불러도 된다.
+    /// 여러 번 불러도 된다(바뀐 것이 없으면 디스크에 쓰지 않는다).
     public func markLaunchSucceeded() {
         lock.lock(); defer { lock.unlock() }
-        store(LeeoCrashLoopPolicy.succeed(load(), session: session))
+        let current = load()
+        let next = LeeoCrashLoopPolicy.succeed(current, session: session)
+        if next != current { store(next) }
     }
 
     /// `survivalDelay` 뒤에 성공 표시를 한다. 그 전에 죽으면 표시는 남지 않는다.
@@ -337,6 +387,7 @@ public final class LeeoCrashLoopGuard: @unchecked Sendable {
     public static let maxEventsPerReport = 3
 
     /// 끝나지 못한 실행을 `launch_incomplete:<name>` 이벤트로 보낸다. 한 번에 최대 3건.
+    /// 본 앱이 앞으로 나온 뒤 죽었으면 이름 끝에 단계가 붙는다(`-front`, 뒤에서 깨워져 있다 나왔으면 `-woken`).
     ///
     /// **보통 본 앱에서 부른다.** 익스텐션에서 CloudKit 을 쓰려면 키보드는 전체 접근 허용,
     /// 모든 익스텐션은 iCloud 권한(entitlement)이 따로 있어야 하고, 위젯·공유 익스텐션은 실행
@@ -353,9 +404,13 @@ public final class LeeoCrashLoopGuard: @unchecked Sendable {
     /// LeeoKit 을 쓰는 앱은 `reportIncompleteLaunches(to: LeeoUsageReporter)` 를 그대로 부르면 된다.
     @discardableResult
     public func reportIncompleteLaunches(using send: (String) async -> Bool) async -> Int {
+        guard startReporting() else { return 0 }
+        defer { finishReporting() }
         let pending = unreportedIncompleteLaunches
         guard pending > 0 else { return 0 }
-        let event = "\(Self.incompleteLaunchEvent):\(name)"
+        // 죽은 실행이 어디까지 갔는지 이름에 싣는다: `launch_incomplete:app-front`.
+        let stage = defaults.string(forKey: deadStageKey).map { "-\($0)" } ?? ""
+        let event = "\(Self.incompleteLaunchEvent):\(name)\(stage)"
         let batch = min(pending, Self.maxEventsPerReport)
         var sent = 0
         for _ in 0..<batch {
@@ -367,6 +422,18 @@ public final class LeeoCrashLoopGuard: @unchecked Sendable {
             print("📈 [LeeoCrashLoopGuard.report] '\(name)' 끝나지 못한 실행 \(pending)회 중 \(sent)건 전송")
         }
         return sent
+    }
+
+    private func startReporting() -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        guard !isReporting else { return false }
+        isReporting = true
+        return true
+    }
+
+    private func finishReporting() {
+        lock.lock(); defer { lock.unlock() }
+        isReporting = false
     }
 
     /// 보고 결과를 기록에 반영한다. async 함수 안에서는 락을 못 잡으므로 따로 둔다.
@@ -386,6 +453,10 @@ public final class LeeoCrashLoopGuard: @unchecked Sendable {
     private var consecutiveKey: String { "leeo.crashloop.\(name).consecutive" }
     private var unreportedKey: String { "leeo.crashloop.\(name).unreported" }
     private var buildKey: String { "leeo.crashloop.\(name).build" }
+    private var rulesKey: String { "leeo.crashloop.\(name).rules" }
+    /// 지금 표식을 남긴 실행의 단계, 그리고 가장 최근에 죽은 실행의 단계.
+    private var stageKey: String { "leeo.crashloop.\(name).stage" }
+    private var deadStageKey: String { "leeo.crashloop.\(name).deadStage" }
 
     private func load() -> LeeoCrashLoopState {
         LeeoCrashLoopState(

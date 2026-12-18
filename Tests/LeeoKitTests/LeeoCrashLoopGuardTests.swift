@@ -222,4 +222,69 @@ final class LeeoCrashLoopGuardTests: XCTestCase {
         XCTAssertFalse(g.isInSafeMode)
         XCTAssertFalse(process("4").beginLaunch(), "초기화 뒤에는 표식도 없다")
     }
+
+    // MARK: - 3.91: 사용자가 본 실행만 센다
+
+    #if canImport(UIKit)
+    /// 뒤에서 깨워진 프로세스는 화면이 뜨기 전에 "내렸다"를 한 번 받는다. 그 뒤 사용자가 열었다 내린 것도
+    /// 들어야 한다 — 한 번만 듣던 3.90 까지는 여기서 표식이 남아 다음 실행이 끊김으로 셌다.
+    func testOpeningAWokenProcessThenLeavingIsNotADeath() {
+        let g = process("1")
+        g.beginLaunch()
+        g.withdrawLaunch()                       // didFinishLaunching, 뒤에서 깨움
+        NotificationCenter.default.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+        g.commitLaunch(stage: "woken")           // 한참 뒤 사용자가 엶
+        NotificationCenter.default.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+        let next = process("2")
+        XCTAssertFalse(next.beginLaunch())
+        XCTAssertEqual(next.unreportedIncompleteLaunches, 0, "열었다 내린 뒤 정리된 것은 죽은 것이 아니다")
+    }
+    #endif
+
+    /// 옛 규칙이 쌓아 둔 횟수는 새 버전 이름으로 보내지 않는다.
+    func testRecordsOfOlderRulesAreDiscardedOnce() {
+        defaults.set("old", forKey: "leeo.crashloop.keyboard.session")
+        defaults.set(2, forKey: "leeo.crashloop.keyboard.consecutive")
+        defaults.set(5, forKey: "leeo.crashloop.keyboard.unreported")
+        let g = process("1")
+        XCTAssertEqual(g.unreportedIncompleteLaunches, 0)
+        XCTAssertFalse(g.beginLaunch(), "옛 표식도 세지 않는다")
+        // 새 규칙으로 센 것은 다음 가드가 버리지 않는다.
+        let next = process("2")
+        next.beginLaunch()
+        XCTAssertEqual(process("3").unreportedIncompleteLaunches, 1)
+    }
+
+    /// 죽은 실행이 어디까지 갔는지 이벤트 이름에 실린다.
+    func testReportNamesTheStageTheDeadLaunchReached() async {
+        process("1").commitLaunch(stage: "front")   // 앞으로 나온 뒤 죽음
+        let g = process("2")
+        g.beginLaunch()
+        var sent: [String] = []
+        await g.reportIncompleteLaunches(using: { sent.append($0); return true })
+        XCTAssertEqual(sent, ["launch_incomplete:keyboard-front"])
+        g.markLaunchSucceeded()
+
+        process("3").beginLaunch()                  // 켜는 중에 죽음 → 단계 없음
+        let after = process("4")
+        after.beginLaunch()
+        sent = []
+        await after.reportIncompleteLaunches(using: { sent.append($0); return true })
+        XCTAssertEqual(sent, ["launch_incomplete:keyboard"])
+    }
+
+    /// 보고가 겹쳐도 한 번만 나간다(첫 화면의 onAppear 는 여러 번 불린다).
+    func testOverlappingReportsSendOnce() async {
+        process("1").beginLaunch()
+        let g = process("2")
+        g.beginLaunch()
+        var inner = -1
+        let outer = await g.reportIncompleteLaunches(using: { _ in
+            inner = await g.reportIncompleteLaunches(using: { _ in true })
+            return true
+        })
+        XCTAssertEqual(outer, 1)
+        XCTAssertEqual(inner, 0)
+        XCTAssertEqual(g.unreportedIncompleteLaunches, 0)
+    }
 }
