@@ -28,7 +28,7 @@ final class LeeoVaultTests: XCTestCase {
             base: tmp.appendingPathComponent("vault"),
             roots: [LeeoVaultRoot(key: "home/Documents", url: docs),
                     LeeoVaultRoot(key: "home/Application Support", url: support),
-                    LeeoVaultRoot(key: "group/g", url: group, excluded: ["Library/Caches"])],
+                    LeeoVaultRoot(key: "group/g", url: group, excluded: LeeoVault.groupExcluded)],
             groups: ["g"], defaults: [(suite, defaults)], appVersion: version, device: "Test")
     }
 
@@ -88,6 +88,22 @@ final class LeeoVaultTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: copied.path))
         try store.restore(snap)
         XCTAssertEqual(read(group.appendingPathComponent("Library/Caches/c.bin")), "cache", "캐시는 건드리지 않는다")
+    }
+
+    /// 앱 그룹 폴더에는 앱이 읽지 못하는 iOS 표식 파일이 있다. 그것 때문에 백업이 통째로 실패했다.
+    func testSystemMarkerInGroupFolderDoesNotStopBackupOrRestore() throws {
+        let store = makeStore()
+        let marker = group.appendingPathComponent(".com.apple.mobile_container_manager.metadata.plist")
+        try write("system", marker)
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: marker.path)
+        try write("widget", group.appendingPathComponent("shared.json"))
+
+        let snap = try store.take(.manual)
+        try write("깨짐", group.appendingPathComponent("shared.json"))
+        try store.restore(snap)
+
+        XCTAssertEqual(read(group.appendingPathComponent("shared.json")), "widget")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: marker.path), "복원이 시스템 파일을 지우지 않는다")
     }
 
     func testPendingRestoreKeepsBeforeRestoreCopy() throws {
