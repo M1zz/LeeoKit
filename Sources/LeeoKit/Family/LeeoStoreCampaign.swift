@@ -130,7 +130,9 @@ struct LeeoStorePageModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         #if os(iOS) && !targetEnvironment(macCatalyst)
-        content.background(LeeoStoreSheet(page: $page) { url in openURL(url) })
+        // 빈 컨트롤러의 뷰는 투명해도 터치를 받는다. 이 판이 화면 위에 얹히면(예: 빈 overlay 에 건 `.leeoCelebrations`)
+        // 그 아래 버튼이 전부 죽으므로 터치를 받지 않게 한다. 띄운 스토어 시트는 따로 서므로 영향이 없다.
+        content.background(LeeoStoreSheet(page: $page) { url in openURL(url) }.allowsHitTesting(false))
         #else
         content.onChange(of: page) { _, value in
             guard let value else { return }
