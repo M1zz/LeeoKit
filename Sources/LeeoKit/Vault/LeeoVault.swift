@@ -426,6 +426,11 @@ public enum LeeoVault {
         }
     }
 
+    /// 앱 그룹 폴더에서 담지도 지우지도 않는 것. 맨 끝은 iOS 가 두는 표식으로, 앱은 읽을 권한이 없다 —
+    /// 건드리면 권한 오류로 백업 · 복원 전체가 멈춘다.
+    static let groupExcluded: Set<String> = ["Library/Caches", "Library/Preferences", "Library/LeeoVault",
+                                             ".com.apple.mobile_container_manager.metadata.plist"]
+
     static func makeStore(appGroups: [String]) -> LeeoVaultStore? {
         let fm = FileManager.default
         guard let library = fm.urls(for: .libraryDirectory, in: .userDomainMask).first,
@@ -454,8 +459,7 @@ public enum LeeoVault {
         for g in appGroups {
             guard let url = fm.containerURL(forSecurityApplicationGroupIdentifier: g) else { continue }
             groups.append(g)
-            roots.append(LeeoVaultRoot(key: "group/\(g)", url: url,
-                                       excluded: ["Library/Caches", "Library/Preferences", "Library/LeeoVault"]))
+            roots.append(LeeoVaultRoot(key: "group/\(g)", url: url, excluded: groupExcluded))
             if let d = UserDefaults(suiteName: g) { defaults.append((g, d)) }
         }
         let info = Bundle.main.infoDictionary
