@@ -1,3 +1,4 @@
+import CloudKit
 import XCTest
 @testable import LeeoKit
 
@@ -168,5 +169,89 @@ final class LeeoVaultTests: XCTestCase {
         try write("나중에 생김", support.appendingPathComponent("x"))
         try store.restore(snap)
         XCTAssertNil(read(support.appendingPathComponent("x")))
+    }
+
+    // MARK: iCloud 칸 고르기
+
+    private func day(_ n: Int) -> Date { Date(timeIntervalSince1970: 1_800_000_000 + Double(n) * 86_400) }
+
+    /// 한 설치가 `days` 동안 날마다 한 벌씩 올린다. 자리가 없으면 올리지 않는다.
+    private func upload(_ days: ClosedRange<Int>, to cloud: inout [LeeoVaultSlot], mine: inout [Date]) {
+        for d in days {
+            guard let slot = LeeoVault.slotToWrite(cloud, mine: mine) else { continue }
+            cloud.removeAll { $0.index == slot }
+            cloud.append(LeeoVaultSlot(index: slot, createdAt: day(d)))
+            mine.append(day(d))
+        }
+    }
+
+    /// 새로 깐 기기의 빈 백업이 사흘이면 옛 폰의 백업을 모두 밀어냈다.
+    func testFreshInstallNeverPushesOutOlderBackups() {
+        let old = (0..<3).map { LeeoVaultSlot(index: $0, createdAt: day($0)) }
+        var cloud = old
+        var mine: [Date] = []
+        upload(100...130, to: &cloud, mine: &mine)
+        for backup in old { XCTAssertTrue(cloud.contains(backup), "묻기 전에는 옛 백업이 남아야 한다") }
+        XCTAssertTrue(cloud.contains { $0.createdAt == day(130) }, "새 기기의 기록도 날마다 올라간다")
+    }
+
+    func testOneInstallRotatesThreeSlots() {
+        var cloud: [LeeoVaultSlot] = []
+        var mine: [Date] = []
+        upload(0...9, to: &cloud, mine: &mine)
+        XCTAssertEqual(Set(cloud.map(\.createdAt)), [day(7), day(8), day(9)])
+    }
+
+    /// 두 기기가 날마다 번갈아 올려도 서로의 마지막 백업을 지우지 않고, 하나를 안 쓰게 된 뒤에도 남는다.
+    func testTwoDevicesKeepEachOthersBackups() {
+        var cloud: [LeeoVaultSlot] = []
+        var phone: [Date] = [], pad: [Date] = []
+        upload(0...5, to: &cloud, mine: &phone)
+        upload(6...40, to: &cloud, mine: &pad)
+        XCTAssertTrue(cloud.contains { $0.createdAt == day(5) })
+        XCTAssertTrue(cloud.contains { $0.createdAt == day(40) })
+        XCTAssertLessThanOrEqual(cloud.count, LeeoVault.slots)
+    }
+
+    /// 칸이 모두 남의 것이면 올리지 않는다. 사용자가 하나를 지우면 다시 올라간다.
+    func testFullOfOthersWaitsForTheUser() {
+        var cloud = (0..<LeeoVault.slots).map { LeeoVaultSlot(index: $0, createdAt: day($0)) }
+        XCTAssertNil(LeeoVault.slotToWrite(cloud, mine: []))
+        cloud.removeAll { $0.index == 2 }
+        XCTAssertEqual(LeeoVault.slotToWrite(cloud, mine: []), 2)
+    }
+
+    /// 이미 쓰던 사람: v3.92.2 까지 올린 것은 이 기기 금고에 같은 날짜로 남은 것으로 알아본다.
+    /// 새 폰에서 옛 판을 하루 쓰다 올린 사람의 옛 백업 둘은 남의 것으로 남는다.
+    func testEarlierUploadsAreRecognizedWithoutLosingOlderPhone() throws {
+        let store = makeStore()
+        try store.take(.daily, now: day(50))
+        try Data(#"{"cloudEnabled":true,"lastUpload":0,"lastVersion":"1.0 (1)"}"#.utf8)
+            .write(to: tmp.appendingPathComponent("vault/state.json"))   // 옛 판이 적은 모양
+        store.adoptEarlierUploads()
+        let mine = try XCTUnwrap(store.state().uploaded)
+        XCTAssertEqual(store.state().lastVersion, "1.0 (1)")
+
+        let held = [LeeoVaultSlot(index: 0, createdAt: day(50)),
+                    LeeoVaultSlot(index: 1, createdAt: day(10)), LeeoVaultSlot(index: 2, createdAt: day(11))]
+        XCTAssertEqual(LeeoVault.slotToWrite(held, mine: mine), 0, "내가 올린 칸만 덮는다")
+    }
+
+    /// 받아 온 옛 폰의 백업은 이 설치가 올린 것이 아니다.
+    func testDownloadedBackupIsNotMine() throws {
+        let store = makeStore()
+        let snap = try store.take(.daily, now: day(1))
+        let file = tmp.appendingPathComponent("x.leeobackup")
+        try store.archive(snap, to: file)
+        try FileManager.default.removeItem(at: store.directory(of: snap))
+        _ = try store.unarchive(file, as: .cloud)
+        store.adoptEarlierUploads()
+        XCTAssertEqual(store.state().uploaded, [])
+    }
+
+    /// 읽지 못한 칸을 빈 칸으로 여기면 남의 백업을 덮는다.
+    func testOnlyMissingRecordCountsAsEmptySlot() throws {
+        XCTAssertNil(try LeeoVault.filled(.failure(CKError(.unknownItem))))
+        XCTAssertThrowsError(try LeeoVault.filled(.failure(CKError(.networkFailure))))
     }
 }
