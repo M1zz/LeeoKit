@@ -35,6 +35,9 @@ import UIKit
 public struct LeeoVaultSnapshot: Codable, Identifiable, Hashable, Sendable {
     public enum Reason: String, Codable, Sendable {
         case daily, update, manual, beforeRestore, imported, cloud
+
+        /// 이 기기에서 뜬 것인가. 받아 온 것은 남의 백업이다.
+        var isFromHere: Bool { self != .imported && self != .cloud }
     }
     public let id: String
     public let createdAt: Date
@@ -52,7 +55,7 @@ public struct LeeoVaultSnapshot: Codable, Identifiable, Hashable, Sendable {
 }
 
 public enum LeeoVaultError: LocalizedError {
-    case notStarted, unreadableArchive, tooLarge(Int64), cloudUnavailable, notFound
+    case notStarted, unreadableArchive, tooLarge(Int64), cloudUnavailable, cloudFull, notFound
 
     public var errorDescription: String? {
         switch self {
@@ -60,6 +63,7 @@ public enum LeeoVaultError: LocalizedError {
         case .unreadableArchive: return L("백업 파일을 읽지 못했어요.", comment: "Vault: import failed")
         case .tooLarge: return L("용량이 커서 iCloud에는 올리지 못했어요. 파일로 내보내 보관해 주세요.", comment: "Vault: too large for iCloud")
         case .cloudUnavailable: return L("iCloud에 로그인하면 사용할 수 있어요.", comment: "Vault: iCloud unavailable")
+        case .cloudFull: return L("iCloud 백업 자리가 다 찼어요. 아래에서 안 쓰는 백업을 밀어 지우면 이 기기도 백업됩니다.", comment: "Vault: every iCloud slot holds another device's backup; swipe a row below to delete")
         case .notFound: return L("백업을 찾지 못했어요.", comment: "Vault: backup not found")
         }
     }
@@ -116,6 +120,18 @@ final class LeeoVaultStore: @unchecked Sendable {
         var cloudNote: String?
         var lastRestoredID: String?
         var lastRestoredAt: Date?
+        /// 이 설치가 iCloud 에 올린 백업의 날짜. 이것만 덮어쓴다.
+        var uploaded: [Date]?
+        /// iCloud 칸이 다른 기기 · 옛 폰의 백업으로 다 차서 올리지 못했다.
+        var cloudFull: Bool?
+    }
+
+    /// v3.92.2 까지 올린 것은 적어 두지 않았다. 이 기기 금고에 같은 날짜로 남은 것이 이 설치가 올린 것이다.
+    /// 새로 뜨면 오래된 것이 치워지므로 그 전에 부른다.
+    func adoptEarlierUploads() {
+        guard state().uploaded == nil else { return }
+        let here = snapshots().filter(\.reason.isFromHere).map(\.createdAt)
+        updateState { $0.uploaded = here }
     }
 
     func state() -> State {
@@ -409,6 +425,7 @@ public enum LeeoVault {
         guard store == nil, let s = makeStore(appGroups: appGroups) else { return }
         store = s
         self.cloudContainer = cloudContainer
+        s.adoptEarlierUploads()
         s.applyPendingRestore()
 
         let current = s.appVersion
@@ -508,6 +525,8 @@ public enum LeeoVault {
     public static var supportsICloud: Bool { cloudContainer != nil }
     public static var lastUpload: Date? { store?.state().lastUpload }
     public static var cloudNote: String? { store?.state().cloudNote }
+    /// iCloud 칸이 다른 기기 · 옛 폰의 백업으로 다 차서 이 기기가 못 올리고 있다.
+    public static var isCloudFull: Bool { store?.state().cloudFull ?? false }
 
     public static var iCloudEnabled: Bool {
         get { store?.state().cloudEnabled ?? false }
@@ -566,12 +585,41 @@ public struct LeeoVaultCloudBackup: Identifiable, Hashable, Sendable {
     public let bytes: Int64
 }
 
+/// iCloud 칸 하나에 든 백업.
+struct LeeoVaultSlot: Equatable {
+    let index: Int
+    let createdAt: Date
+}
+
+extension LeeoVault {
+    /// 앱마다 두는 칸. v3.92.2 까지는 앞의 세 칸(0~2)만 썼다 — 이름은 그대로라 옛 백업도 그대로 보인다.
+    static let slots = 6
+    /// 한 설치가 돌려 쓰는 칸.
+    static let slotsPerInstall = 3
+
+    /// 올릴 칸. **이 설치가 올린 백업만 덮어쓴다** — 새로 깐 기기의 빈 백업이 옛 폰의 백업을 밀어내지 않게.
+    /// 남의 백업(옛 폰 · 다른 기기)은 사용자가 화면에서 지울 때만 사라진다. 그것이 있으면 한 칸만 써서 자리를 아낀다.
+    /// 쓸 칸이 없으면 nil.
+    static func slotToWrite(_ held: [LeeoVaultSlot], mine: [Date]) -> Int? {
+        let own = held.filter { isMine($0.createdAt, mine) }.sorted { $0.createdAt < $1.createdAt }
+        let limit = own.count < held.count ? 1 : slotsPerInstall
+        if own.count < limit, let empty = (0..<slots).first(where: { i in !held.contains { $0.index == i } }) {
+            return empty
+        }
+        return own.first?.index
+    }
+
+    /// 백업 날짜는 초 단위로 적힌다.
+    static func isMine(_ date: Date, _ mine: [Date]) -> Bool {
+        mine.contains { abs($0.timeIntervalSince(date)) < 1 }
+    }
+}
+
 #if canImport(CloudKit)
 extension LeeoVault {
     static let recordType = "LeeoBackup"
-    /// 앱마다 칸 세 개를 돌려 쓴다. 이름이 정해져 있어 조회(쿼리 · 인덱스) 없이 ID 로 바로 가져온다 —
+    /// 칸을 돌려 쓴다. 이름이 정해져 있어 조회(쿼리 · 인덱스) 없이 ID 로 바로 가져온다 —
     /// 새 폰에서 처음 열어도 어느 레코드를 찾을지 안다.
-    static let slots = 3
 
     static func slotIDs() -> [CKRecord.ID] {
         let app = Bundle.main.bundleIdentifier ?? "app"
@@ -592,13 +640,13 @@ extension LeeoVault {
         try await uploadLatest()
     }
 
-    /// 가장 최근 한 벌을 iCloud 에 올린다. 칸 세 개 중 비었거나 가장 오래된 칸에 덮어쓴다.
+    /// 가장 최근 한 벌을 iCloud 에 올린다. 빈 칸이나 이 설치가 올린 가장 오래된 칸에 쓴다(`slotToWrite`).
     public static func uploadLatest() async throws {
         guard let s = store else { throw LeeoVaultError.notStarted }
         guard !uploading else { return }
         uploading = true
         defer { uploading = false }
-        guard let snap = s.snapshots().first(where: { $0.reason != .beforeRestore }) else { return }
+        guard let snap = s.snapshots().first(where: { $0.reason.isFromHere && $0.reason != .beforeRestore }) else { return }
         let db = try await database()
 
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(snap.id).leeobackup")
@@ -610,36 +658,63 @@ extension LeeoVault {
             throw LeeoVaultError.tooLarge(size)
         }
 
-        let existing = try await fetchSlots(db, withAsset: false)
-        let slot = slotIDs().first { id in !existing.contains { $0.recordID == id } }
-            ?? existing.min { ($0["createdAt"] as? Date ?? .distantPast) < ($1["createdAt"] as? Date ?? .distantPast) }!.recordID
-        let record = CKRecord(recordType: recordType, recordID: slot)
+        let existing = try await fetchSlots(db)
+        let held = existing.map { LeeoVaultSlot(index: $0.key, createdAt: $0.value["createdAt"] as? Date ?? .distantPast) }
+        let mine = s.state().uploaded ?? []
+        if isMine(snap.createdAt, mine), held.contains(where: { isMine($0.createdAt, [snap.createdAt]) }) {
+            return s.updateState { $0.lastUpload = Date() }   // 이미 올라가 있다
+        }
+        guard let slot = slotToWrite(held, mine: mine) else {
+            s.updateState { $0.cloudFull = true }
+            throw LeeoVaultError.cloudFull
+        }
+        // 올리기 전에 적는다 — 올라갔는데 답만 못 받아도 다음에 내 것으로 알아본다
+        s.updateState { st in
+            st.uploaded = mine.filter { date in held.contains { isMine($0.createdAt, [date]) } } + [snap.createdAt]
+        }
+        let record = existing[slot] ?? CKRecord(recordType: recordType, recordID: slotIDs()[slot])
         record["appId"] = Bundle.main.bundleIdentifier
         record["createdAt"] = snap.createdAt
         record["appVersion"] = snap.appVersion
         record["device"] = snap.device
         record["bytes"] = snap.bytes
         record["archive"] = CKAsset(fileURL: file)
-        _ = try await db.modifyRecords(saving: [record], deleting: [], savePolicy: .allKeys)
-        s.updateState { $0.lastUpload = Date(); $0.lastUploadedID = snap.id; $0.cloudNote = nil }
+        _ = try await db.save(record)   // 그사이 다른 기기가 그 칸에 썼으면 덮지 않고 실패한다 — 다음에 다시 고른다
+        s.updateState { $0.lastUpload = Date(); $0.lastUploadedID = snap.id; $0.cloudNote = nil; $0.cloudFull = nil }
     }
 
-    static func fetchSlots(_ db: CKDatabase, withAsset: Bool) async throws -> [CKRecord] {
-        let keys: [CKRecord.FieldKey]? = withAsset ? nil : ["createdAt", "appVersion", "device", "bytes"]
-        let result = try await db.records(for: slotIDs(), desiredKeys: keys)
-        return result.values.compactMap { try? $0.get() }
+    /// 찬 칸만. 읽지 못한 칸을 빈 칸으로 여기면 남의 백업을 덮으므로, 없다고 답한 칸만 비었다고 본다.
+    static func fetchSlots(_ db: CKDatabase) async throws -> [Int: CKRecord] {
+        let ids = slotIDs()
+        let result = try await db.records(for: ids, desiredKeys: ["createdAt", "appVersion", "device", "bytes"])
+        var held: [Int: CKRecord] = [:]
+        for (index, id) in ids.enumerated() {
+            guard let answer = result[id] else { throw CKError(.partialFailure) }
+            held[index] = try filled(answer)
+        }
+        return held
+    }
+
+    static func filled(_ answer: Result<CKRecord, Error>) throws -> CKRecord? {
+        do { return try answer.get() } catch let error as CKError where error.code == .unknownItem { return nil }
     }
 
     /// iCloud 에 있는 이 앱의 백업 (새 것부터). 다른 기기에서 올린 것도 나온다.
     public static func cloudBackups() async throws -> [LeeoVaultCloudBackup] {
         let db = try await database()
-        return try await fetchSlots(db, withAsset: false).map {
+        return try await fetchSlots(db).values.map {
             LeeoVaultCloudBackup(id: $0.recordID.recordName,
                                  createdAt: $0["createdAt"] as? Date ?? .distantPast,
                                  appVersion: $0["appVersion"] as? String ?? "?",
                                  device: $0["device"] as? String ?? "",
                                  bytes: $0["bytes"] as? Int64 ?? 0)
         }.sorted { $0.createdAt > $1.createdAt }
+    }
+
+    /// 사용자가 고른 iCloud 백업 하나를 지운다.
+    public static func deleteCloudBackup(_ backup: LeeoVaultCloudBackup) async throws {
+        try await database().deleteRecord(withID: CKRecord.ID(recordName: backup.id))
+        store?.updateState { $0.cloudFull = nil }
     }
 
     /// iCloud 백업을 받아 이 기기 금고에 한 벌로 넣는다. 그다음 `stageRestore` 로 되돌린다.

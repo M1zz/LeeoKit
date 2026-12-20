@@ -51420,6 +51420,155 @@
         }
       }
     },
+    "iCloud 백업 자리가 다 찼어요. 아래에서 안 쓰는 백업을 밀어 지우면 이 기기도 백업됩니다." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "امتلأت أماكن النسخ الاحتياطي في iCloud. اسحب أدناه لحذف نسخة لا تحتاج إليها، وسيُنسخ هذا الجهاز أيضًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Místa pro zálohy na iCloudu jsou plná. Přejetím níže smažte zálohu, kterou nepotřebujete, a zálohuje se i toto zařízení."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der er ikke plads til flere sikkerhedskopier i iCloud. Stryg nedenfor for at slette en, du ikke bruger, så bliver denne enhed også sikkerhedskopieret."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Backup-Plätze in iCloud sind belegt. Wische unten ein Backup weg, das du nicht brauchst, dann wird auch dieses Gerät gesichert."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι θέσεις αντιγράφων στο iCloud γέμισαν. Σύρετε παρακάτω για να διαγράψετε ένα που δεν χρειάζεστε και θα δημιουργηθεί αντίγραφο και για αυτή τη συσκευή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your iCloud backup slots are full. Swipe to delete a backup below that you don't need, and this device will be backed up too."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No quedan huecos para copias en iCloud. Desliza abajo para eliminar una que no necesites y este dispositivo también se guardará."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloudin varmuuskopiopaikat ovat täynnä. Pyyhkäise alta pois kopio, jota et tarvitse, niin myös tämä laite varmuuskopioidaan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les emplacements de sauvegarde iCloud sont pleins. Balayez ci-dessous pour supprimer une sauvegarde inutile, et cet appareil sera sauvegardé aussi."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempat cadangan di iCloud sudah penuh. Geser untuk menghapus cadangan di bawah yang tidak diperlukan, lalu perangkat ini juga akan dicadangkan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gli spazi per i backup su iCloud sono pieni. Scorri qui sotto per eliminare un backup che non ti serve e verrà salvato anche questo dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloudのバックアップ枠がいっぱいです。下の一覧で不要なバックアップをスワイプして削除すると、このデバイスもバックアップされます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud 백업 자리가 다 찼어요. 아래에서 안 쓰는 백업을 밀어 지우면 이 기기도 백업됩니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det er ikke plass til flere sikkerhetskopier i iCloud. Sveip nedenfor for å slette en du ikke trenger, så blir denne enheten også sikkerhetskopiert."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De reservekopieplekken in iCloud zijn vol. Veeg hieronder een reservekopie weg die je niet nodig hebt, dan wordt ook dit apparaat bewaard."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miejsca na kopie w iCloud są zajęte. Przesuń poniżej, aby usunąć niepotrzebną kopię, a to urządzenie też zostanie zapisane."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os espaços de backup no iCloud estão cheios. Deslize abaixo para apagar um backup de que não precisa, e este aparelho também será salvo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Места для резервных копий в iCloud заняты. Смахните ниже ненужную копию, чтобы удалить её, и это устройство тоже будет сохраняться."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Platserna för säkerhetskopior i iCloud är fulla. Svep nedan för att radera en du inte behöver, så säkerhetskopieras även den här enheten."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "พื้นที่สำรองข้อมูลใน iCloud เต็มแล้ว ปัดเพื่อลบข้อมูลสำรองด้านล่างที่ไม่ใช้ แล้วอุปกรณ์นี้จะได้รับการสำรองด้วย"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud yedekleme yerleri dolu. Aşağıda ihtiyacın olmayan bir yedeği kaydırıp sil, bu aygıt da yedeklensin."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các chỗ sao lưu trên iCloud đã đầy. Vuốt để xóa một bản sao lưu không cần bên dưới, thiết bị này cũng sẽ được sao lưu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud 备份位置已满。在下方滑动删除不需要的备份，这台设备也会开始备份。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud 備份位置已滿。在下方滑動刪除不需要的備份，這部裝置也會開始備份。"
+          }
+        }
+      }
+    },
     "용량이 커서 iCloud에는 올리지 못했어요. 파일로 내보내 보관해 주세요." : {
       "extractionState" : "manual",
       "localizations" : {

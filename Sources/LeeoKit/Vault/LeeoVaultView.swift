@@ -95,7 +95,16 @@ public struct LeeoVaultView: View {
                     }
                     ForEach(cloud) { item in
                         Button { confirmCloud = item } label: {
-                            row(date: item.createdAt, detail: item.device, version: item.appVersion, current: false)
+                            // 크기를 보인다 — 새로 깐 기기의 빈 백업과 옛 폰의 백업을 가려 고르게
+                            row(date: item.createdAt,
+                                detail: [item.device, item.bytes.formatted(.byteCount(style: .file))]
+                                    .filter { !$0.isEmpty }.joined(separator: " · "),
+                                version: item.appVersion, current: false)
+                        }
+                        .swipeActions(allowsFullSwipe: false) {
+                            Button(L("삭제", comment: "Vault: delete one iCloud backup"), role: .destructive) {
+                                run { try await LeeoVault.deleteCloudBackup(item); return nil }
+                            }
                         }
                     }
                 } header: {
@@ -170,7 +179,7 @@ public struct LeeoVaultView: View {
         guard LeeoVault.supportsICloud else { return }
         do {
             cloud = try await LeeoVault.cloudBackups()
-            cloudError = LeeoVault.cloudNote
+            cloudError = LeeoVault.isCloudFull ? LeeoVaultError.cloudFull.errorDescription : LeeoVault.cloudNote
         } catch {
             cloud = []
             cloudError = (error as? LeeoVaultError)?.errorDescription
