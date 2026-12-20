@@ -120,7 +120,7 @@ struct LeeoCelebrationHost: ViewModifier {
         content
             .overlay {
                 if let moment = center.current {
-                    LeeoCelebrationView(moment: moment) { center.dismiss() }
+                    LeeoCelebrationView(moment: moment, appName: LeeoAppDisplayName.resolve(fallback: appName)) { center.dismiss() }
                         .transition(.opacity)
                 }
             }
@@ -141,6 +141,7 @@ struct LeeoCelebrationHost: ViewModifier {
 
 struct LeeoCelebrationView: View {
     let moment: LeeoCelebrationMoment
+    var appName = ""
     let onClose: () -> Void
     /// 미리 보기 · 스크린샷용 — 콘페티를 이 시각(초)에 멈춘다.
     var confettiFrozenAt: Double? = nil
@@ -156,7 +157,7 @@ struct LeeoCelebrationView: View {
                 .accessibilityHidden(true)
 
             VStack(spacing: 14) {
-                LeeoDrawnMark(kind: moment.mark, size: 80)
+                head
                     .scaleEffect(markShown || reduceMotion || confettiFrozenAt != nil ? 1 : 0.4)
                     .opacity(markShown || reduceMotion || confettiFrozenAt != nil ? 1 : 0)
                     .padding(.bottom, 2)
@@ -197,11 +198,22 @@ struct LeeoCelebrationView: View {
             #endif
         }
     }
+
+    /// 머리 그림. 유료가 되면 이제 내 것이 된 회원 카드를, 응원에는 하트를 보여 준다.
+    @ViewBuilder private var head: some View {
+        if case .upgraded(let tier) = moment, !appName.isEmpty {
+            LeeoMemberCard(appName: appName, tier: tier)
+                .frame(maxWidth: 240)
+                .padding(.bottom, 6)
+        } else {
+            LeeoDrawnMark(kind: moment.mark, size: 80)
+        }
+    }
 }
 
 #if DEBUG
 #Preview("축하 — 유료") {
-    LeeoCelebrationView(moment: .upgraded(tier: "Pro"), onClose: {})
+    LeeoCelebrationView(moment: .upgraded(tier: "Pro"), appName: "클립키보드", onClose: {})
 }
 
 #Preview("감사 — 팁") {
