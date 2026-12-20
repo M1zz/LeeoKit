@@ -1071,3 +1071,38 @@ LeeoKit 이 **다른 내 앱**의 App Store 페이지를 여는 곳은 모두 �
 **결과 보기**: App Store Connect ▸ 앱 분석 ▸ (받은 쪽 앱) ▸ 획득 ▸ 캠페인. 캠페인 이름(`sunflower-promo` 등)마다
 페이지 조회 · 첫 다운로드 · 판매가 나온다. 앞쪽은 보낸 앱, 뒤쪽은 자리다. 사용자가 공유를 허락한 기기만 세고, 하루쯤 늦게 들어온다.
 카드가 몇 번 뜨고 눌렸는지는 허브의 `cross_promo_*` 이벤트로 본다.
+
+## 진짜 같은 효과 (LeeoEffects, v3.93) — 불 · 비 · 눈 · 빛 · 만지는 것, 스무 가지
+
+그림 파일 없이 셰이더로 그린다. 한 줄씩 붙인다. 모두 움직인다.
+
+| 묶음 | 효과 | 쓰는 법 |
+|---|---|---|
+| 불과 열 | 불 | `badge.leeoFlames()` · `LeeoFlame()` |
+| | 아지랑이 | `card.leeoHeatHaze(from: .bottom)` |
+| | 연기 | `LeeoSmoke()` |
+| | 타서 사라지기 | `coupon.leeoBurnAway(progress:)` |
+| 날씨와 하늘 | 유리에 맺힌 빗방울 | `screen.leeoRainOnGlass(isRaining)` |
+| | 눈 · 성에 · 안개 | `.leeoSnow()` · `.leeoFrost()` · `.leeoFog()` |
+| | 번개 · 햇살 | `.leeoLightning()` · `.leeoSunbeams()` |
+| | 별 · 오로라 | `.leeoStars()` · `.leeoAurora()` |
+| 물 | 물결 · 물빛 | `.leeoRipples()` · `.leeoCaustics()` |
+| 꾸밈 | 반짝이 · 홀로그램 | `.leeoSparkle()` · `.leeoFoil(tilt:)` |
+| | 빛 훑기 | `badge.leeoShine()` |
+| 만지는 것 | 김 서림 닦기 | `photo.leeoMistedGlass()` |
+| | 은박 긁기 | `prize.leeoScratchOff { reveal() }` |
+| | 스티커 떼어 내기 | `sticker.leeoPeel(progress:)` |
+
+세기는 모두 같은 눈금으로 고른다: `.leeoFlames(level: .subtle)`. 은은한 쪽부터 `.subtle` · `.regular`(기본) · `.strong` · `.intense`,
+그 사이는 `LeeoEffectLevel(0.4)` 처럼 0...1. 늘 떠 있는 목록에는 `.subtle`, 잠깐 보이는 전면 화면에만 `.intense`.
+
+- **홀로그램은 기기 기울기를 따른다**: 아이폰 · 아이패드에서는 폰을 기울이는 대로 무지개와 글리터가 흐른다(권한을 묻지 않고, 화면에 보이는 동안만 센서를 켠다). 맥 · 비전에서는 저절로 흔들린다. 직접 움직이려면 `leeoFoil(tilt:)` 에 손가락 · 마우스 위치(가로 · 세로 −1...1)를 넣는다.
+- **유료 회원 카드**: `LeeoMemberCard(appName:tier:)` — 홀로그램이 입혀진 카드. 유료가 된 순간의 축하 카드(`.leeoCelebrations`)에 저절로 나오므로 앱이 할 일은 없다. 설정 · 요금제 화면에 직접 놓아도 된다.
+- **할인 배너**: 할인 마지막 날에는 "오늘 마지막 날" 배지에 불이 붙는다. 앱이 할 일은 없다.
+- **만지는 효과**: 김 서림은 문지른 자리만 맑아졌다가 몇 초 뒤 다시 서린다(뒤 화면의 단추는 그대로 눌린다). 은박은 반쯤 긁으면 다 걷히며 `onReveal` 을 한 번 부르고, 그때까지 뒤 화면을 막는다 — VoiceOver 에서는 두 번 두드리면 걷히니, 무엇이 가려졌는지 `.accessibilityLabel` 로 알려 준다. 떼어 내기 · 타서 사라지기의 `progress` 는 `withAnimation` 으로 움직인다.
+- **뒤 화면을 뭉개는 효과(빗방울 · 성에)는 배경에만 건다.** 글자는 그 위에 따로 올린다 — 같이 걸면 글자도 읽을 수 없게 된다.
+- **데모 앱**: `scripts/build-effects-demo.sh --install` — 모든 효과를 세기를 바꿔 가며 보는 맥 앱(`Demo/`)을 만들어 `/Applications` 에 넣고 연다.
+- 동작 줄이기를 켠 사람에게는 멈춘 한 장면으로 보이고, 화면을 흔드는 것(아지랑이 · 물결)과 번쩍이는 것(번개)은 꺼진다. 저전력 모드는 초당 30장.
+- 뒤 화면을 바꾸는 효과(아지랑이 · 빗방울 · 성에 · 물결)는 SwiftUI 가 그린 화면에만 듣는다. 지도 · 웹뷰 같은 UIKit 뷰는 그대로 남는다.
+- 워치에는 없다. `swift build` 로 만든 빌드에는 셰이더가 없어 원래 화면 그대로 보인다(Xcode 빌드에서만 그려진다).
+- 꾸밈이다. 불 · 비로만 뜻을 전하지 않는다 — 글자(핫딜, 비)가 함께 있어야 한다.

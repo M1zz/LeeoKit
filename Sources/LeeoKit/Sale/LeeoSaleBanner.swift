@@ -194,11 +194,15 @@ struct LeeoSaleBannerView: View {
                     shape.strokeBorder(gold, lineWidth: 1.5)
                 }
             }
+            // 마지막 날에는 배지에 불이 붙는다.
+            .leeoFlames(isLastDay, height: 34)
     }
+
+    private var isLastDay: Bool { isLive && offer.campaign.daysLeft(on: Date()) == 0 }
 
     private var badgeText: String {
         if isLive {
-            return offer.campaign.daysLeft(on: Date()) == 0
+            return isLastDay
                 ? L("오늘 마지막 날", comment: "Sale banner badge: today is the last day of the sale")
                 : L("지금 할인 중", comment: "Sale banner badge: the sale is on now")
         }
