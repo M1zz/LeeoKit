@@ -55,4 +55,12 @@ final class LeeoMembershipTests: XCTestCase {
         XCTAssertEqual(LeeoStore.tierFromProducts(["month"]).id, "pro")
         XCTAssertEqual(LeeoStore.tierFromProducts(["com.leeo.productive.plus.year"]).id, "plus", "낱말 단위로만 본다")
     }
+
+    /// 권한을 열지 않는 곁 스토어(한땀 필터 팩)는 회원 카드의 요금제를 지우지 않는다.
+    func testSideStoreWithoutEntitlementsDoesNotTouchMembership() {
+        let packs = LeeoPaywallConfig(productIDs: ["com.app.pack.retro"], entitlementIDs: [])
+        XCTAssertFalse(LeeoStore.speaksForMembership(packs))
+        let plan = LeeoPaywallConfig(productIDs: ["com.app.pro.yearly"])
+        XCTAssertTrue(LeeoStore.speaksForMembership(plan))
+    }
 }

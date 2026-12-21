@@ -363,7 +363,7 @@ public final class LeeoStore: ObservableObject {
     private func celebrateIfPaid() {
         let level = paidLevel
         defer { lastPaidLevel = level }
-        guard unlockOverride?() != true else { return }
+        guard unlockOverride?() != true, Self.speaksForMembership(config) else { return }
         // 권한을 다 읽었는데 유료가 아니면(구독이 끝남) 회원 카드의 요금제를 지운다.
         guard level > 0 else { return LeeoMembership.shared.notePlan(id: nil, name: nil) }
         let tier = currentTier.map { (id: $0.id, name: $0.name) } ?? Self.tierFromProducts(purchasedProductIDs)
@@ -371,6 +371,10 @@ public final class LeeoStore: ObservableObject {
                                          tierName: tier.name,
                                          justNow: lastPaidLevel.map { level > $0 } ?? false)
     }
+
+    /// 이 스토어가 회원 카드의 요금제를 말해도 되는가. 아무 권한도 열지 않는 곁 스토어(필터 팩 · 낱개 상품만 파는 두 번째
+    /// `LeeoStore`, `entitlementIDs: []`)는 늘 '무료' 로 읽혀서, 말하게 두면 요금제 스토어가 적은 Pro 카드를 지운다(한땀).
+    static func speaksForMembership(_ config: LeeoPaywallConfig) -> Bool { !config.entitlementIDs.isEmpty }
 
     /// 등급을 `gate.tiers` 로 적지 않은 앱은 산 상품 ID 의 낱말(`…plus.monthly`, `…pro.yearly`)로 등급을 본다.
     /// 가장 높은 것을 고르고, 낱말이 없으면(예: "month") Pro 다.
