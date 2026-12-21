@@ -169,7 +169,7 @@ public extension View {
         _ spec: Spec.Type,
         policy: LeeoReviewPolicy = .default,
         engagement: LeeoEngagement = .shared,
-        delay: Double = 1.2
+        delay: Double = LeeoPromptStage.askDelay
     ) -> some View {
         modifier(LeeoAutoSatisfactionModifier<Spec>(
             policy: policy, engagement: engagement, delay: delay))

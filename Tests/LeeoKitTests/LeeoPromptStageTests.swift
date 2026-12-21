@@ -31,4 +31,27 @@ final class LeeoPromptStageTests: XCTestCase {
         stage.end("reply")
         XCTAssertEqual(stage.showing, "update")
     }
+
+    /// 온보딩 · 업데이트 소식처럼 앱이 띄운 화면이 섰으면 그 실행에는 묻지 않는다 — 닫힌 뒤에도.
+    func testNoAskInLaunchWithAppScreen() {
+        let stage = LeeoPromptStage()
+        var presenting = true
+        stage.isAppPresenting = { presenting }
+        XCTAssertFalse(stage.begin("voice.useful", .ask))
+        presenting = false
+        XCTAssertFalse(stage.begin("voice.useful", .ask))
+        // 소식은 겹치지만 않으면 된다.
+        XCTAssertTrue(stage.begin("reply", .notice))
+        stage.end("reply")
+        stage.reset()
+        XCTAssertTrue(stage.begin("voice.useful", .ask))
+    }
+
+    /// 화면을 갈아 끼우는 온보딩은 앱이 알린다.
+    func testQuietAsks() {
+        let stage = LeeoPromptStage()
+        stage.isAppPresenting = { false }
+        stage.quietAsks()
+        XCTAssertFalse(stage.begin("satisfaction", .ask))
+    }
 }
