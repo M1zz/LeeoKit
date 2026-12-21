@@ -423,7 +423,7 @@ public extension View {
     func leeoVoiceCheck<Spec: LeeoAppSpec>(_ spec: Spec.Type,
                                            policy: LeeoVoicePolicy = .default,
                                            engagement: LeeoEngagement = .shared,
-                                           delay: Double = 1.2) -> some View {
+                                           delay: Double = LeeoPromptStage.askDelay) -> some View {
         modifier(LeeoVoiceCheckModifier<Spec>(policy: policy, engagement: engagement, delay: delay))
     }
 }
