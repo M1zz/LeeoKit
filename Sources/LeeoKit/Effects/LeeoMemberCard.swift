@@ -4,7 +4,9 @@
 //
 //  유료 회원 카드 — 홀로그램 포일이 입혀져 있고, 폰을 기울이면 카드가 따라 기울며 빛이 흐른다.
 //
-//      LeeoMemberCard(appName: "클립키보드", tier: "Pro")
+//      LeeoMemberCard(appName: "클립키보드", tier: "Pro", grade: .gold)
+//
+//  등급(`LeeoCardGrade` — 브론즈 · 실버 · 골드 · 플래티넘)이 금속 바탕과 포일 세기를 정한다(→ LeeoMembership.swift).
 //
 //  유료가 된 순간의 축하 카드(`.leeoCelebrations`)에 저절로 나온다. 설정 · 요금제 화면에 직접 놓아도 된다.
 //  기울기는 아이폰 · 아이패드의 움직임 센서에서 읽는다(권한을 묻지 않는다). 센서가 없는 기기(맥 · 비전)에서는
@@ -93,14 +95,20 @@ struct LeeoTiltClock<Content: View>: View {
 public struct LeeoMemberCard: View {
     let appName: String
     let tier: String
-    @Environment(\.leeoStyle) private var theme
+    let grade: LeeoCardGrade
+    let caption: String?
 
     /// - Parameters:
     ///   - appName: 카드 위쪽에 적는 앱 이름.
-    ///   - tier: 등급 이름(Pro · Plus).
-    public init(appName: String, tier: String) {
+    ///   - tier: 가운데 큰 글자(요금제 이름 Pro · Plus, 응원만 했으면 "고마운 사람").
+    ///   - grade: 카드 금속. 정하지 않으면 지금 내 등급, 그것도 없으면 골드.
+    ///   - caption: 아래 작은 글자(응원 단계 이름 등).
+    @MainActor
+    public init(appName: String, tier: String, grade: LeeoCardGrade? = nil, caption: String? = nil) {
         self.appName = appName
         self.tier = tier
+        self.grade = grade ?? LeeoMembership.shared.grade ?? .gold
+        self.caption = caption
     }
 
     public var body: some View {
@@ -108,7 +116,7 @@ public struct LeeoMemberCard: View {
             if LeeoShader.isAvailable {
                 LeeoTiltClock { _, lean in
                     face
-                        .leeoFoil(tilt: lean)
+                        .leeoFoil(level: grade.foil, tilt: lean)
                         .overlay { labels }
                         .rotation3DEffect(.degrees(Double(lean.width) * 9), axis: (x: 0, y: 1, z: 0), perspective: 0.6)
                         .rotation3DEffect(.degrees(Double(lean.height) * -9), axis: (x: 1, y: 0, z: 0), perspective: 0.6)
@@ -120,20 +128,16 @@ public struct LeeoMemberCard: View {
         .aspectRatio(1.586, contentMode: .fit)
         .shadow(color: .black.opacity(0.3), radius: 14, y: 8)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(appName) \(tier)")
+        .accessibilityLabel([appName, grade.title, tier, caption].compactMap { $0 }.joined(separator: ", "))
     }
 
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 16, style: .continuous) }
 
-    /// 포일이 입혀지는 바탕 — 짙은 남색에 앱의 강조색이 비친다.
+    /// 포일이 입혀지는 바탕 — 등급의 금속.
     private var face: some View {
         shape
-            .fill(Color(red: 0.10, green: 0.11, blue: 0.19))
-            .overlay {
-                shape.fill(LinearGradient(colors: [theme.accent.opacity(0.15), theme.accent.opacity(0.6)],
-                                          startPoint: .topLeading, endPoint: .bottomTrailing))
-            }
-            .overlay { shape.strokeBorder(.white.opacity(0.22), lineWidth: 1) }
+            .fill(LinearGradient(colors: grade.metal, startPoint: .topLeading, endPoint: .bottomTrailing))
+            .overlay { shape.strokeBorder(.white.opacity(0.28), lineWidth: 1) }
     }
 
     /// 글자는 포일 위에 따로 얹는다 — 무지개가 글자를 물들이지 않게.
@@ -145,13 +149,23 @@ public struct LeeoMemberCard: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Spacer(minLength: 8)
-                LeeoDrawnMark(kind: .star, size: 26)
+                VStack(alignment: .trailing, spacing: 2) {
+                    LeeoDrawnMark(kind: .star, size: 26)
+                    Text(grade.title.uppercased())
+                        .font(.caption2.weight(.bold))
+                        .tracking(1.5)
+                }
             }
             Spacer(minLength: 0)
             Text(tier)
                 .font(.system(.largeTitle, design: .rounded).weight(.heavy))
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
+            if let caption {
+                Text(caption)
+                    .font(.footnote.weight(.semibold))
+                    .lineLimit(1)
+            }
         }
         .foregroundStyle(.white)
         .shadow(color: .black.opacity(0.35), radius: 3, y: 1)

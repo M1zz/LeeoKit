@@ -363,10 +363,23 @@ public final class LeeoStore: ObservableObject {
     private func celebrateIfPaid() {
         let level = paidLevel
         defer { lastPaidLevel = level }
-        guard level > 0, unlockOverride?() != true else { return }
-        LeeoCelebration.shared.noteOwned(tierID: currentTier?.id ?? "pro",
-                                         tierName: currentTier?.name ?? "Pro",
+        guard unlockOverride?() != true else { return }
+        // 권한을 다 읽었는데 유료가 아니면(구독이 끝남) 회원 카드의 요금제를 지운다.
+        guard level > 0 else { return LeeoMembership.shared.notePlan(id: nil, name: nil) }
+        let tier = currentTier.map { (id: $0.id, name: $0.name) } ?? Self.tierFromProducts(purchasedProductIDs)
+        LeeoCelebration.shared.noteOwned(tierID: tier.id,
+                                         tierName: tier.name,
                                          justNow: lastPaidLevel.map { level > $0 } ?? false)
+    }
+
+    /// 등급을 `gate.tiers` 로 적지 않은 앱은 산 상품 ID 의 낱말(`…plus.monthly`, `…pro.yearly`)로 등급을 본다.
+    /// 가장 높은 것을 고르고, 낱말이 없으면(예: "month") Pro 다.
+    static func tierFromProducts(_ productIDs: Set<String>) -> (id: String, name: String) {
+        let words = Set(productIDs.flatMap { $0.lowercased().split(whereSeparator: { ".-_".contains($0) }).map(String.init) })
+        if words.contains("max") { return ("max", "Max") }
+        if words.contains("pro") { return ("pro", "Pro") }
+        if words.contains("plus") { return ("plus", "Plus") }
+        return ("pro", "Pro")
     }
 
     // MARK: - 내부

@@ -58,7 +58,10 @@ public final class LeeoTipJar: ObservableObject {
     /// 이 앱에서 낸 팁 횟수(다른 기기에서 낸 것도 iCloud 로 합친다).
     @Published public private(set) var tipCount: Int
     /// 리이오의 모든 앱에서 낸 것을 커피 잔으로 센 합(`LeeoSupporterLedger`). 팁 · 구독 · 평생 구매 · 선물.
-    @Published public private(set) var points: Int
+    @Published public private(set) var points: Int {
+        // 회원 카드가 읽는 응원 단계.
+        didSet { LeeoMembership.shared.noteSupporter(points: points) }
+    }
     /// 방금 냈다. 화면이 고맙다고 말할 차례.
     @Published public var justTipped = false
     @Published public private(set) var lastError: String?

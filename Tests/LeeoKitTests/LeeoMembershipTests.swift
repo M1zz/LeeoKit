@@ -1,0 +1,58 @@
+//
+//  LeeoMembershipTests.swift
+//  LeeoKitTests
+//
+//  회원 카드 등급: 요금제와 응원 중 높은 쪽. Plus 실버 · Pro 골드 · Max 플래티넘, Pro 에 커피 30잔이면 플래티넘.
+//
+
+import XCTest
+@testable import LeeoKit
+
+@MainActor
+final class LeeoMembershipTests: XCTestCase {
+
+    func testGradeFromPlanOnly() {
+        XCTAssertNil(LeeoCardGrade.of(planID: nil, supporter: nil))
+        XCTAssertEqual(LeeoCardGrade.of(planID: "plus", supporter: nil), .silver)
+        XCTAssertEqual(LeeoCardGrade.of(planID: "pro", supporter: nil), .gold)
+        XCTAssertEqual(LeeoCardGrade.of(planID: "premium", supporter: nil), .gold)
+        XCTAssertEqual(LeeoCardGrade.of(planID: "max", supporter: nil), .platinum)
+    }
+
+    func testGradeFromSupportOnly() {
+        XCTAssertEqual(LeeoCardGrade.of(planID: nil, supporter: .supporter), .bronze)
+        XCTAssertEqual(LeeoCardGrade.of(planID: nil, supporter: .regular), .bronze)
+        XCTAssertEqual(LeeoCardGrade.of(planID: nil, supporter: .patron), .silver)
+        XCTAssertEqual(LeeoCardGrade.of(planID: nil, supporter: .companion), .gold)
+        XCTAssertEqual(LeeoCardGrade.of(planID: nil, supporter: .honorary), .platinum)
+    }
+
+    func testHigherOfTheTwo() {
+        XCTAssertEqual(LeeoCardGrade.of(planID: "plus", supporter: .supporter), .silver)
+        XCTAssertEqual(LeeoCardGrade.of(planID: "plus", supporter: .companion), .gold)
+        XCTAssertEqual(LeeoCardGrade.of(planID: "pro", supporter: .patron), .gold)
+        XCTAssertEqual(LeeoCardGrade.of(planID: "pro", supporter: .companion), .platinum)
+    }
+
+    func testMembershipRemembersAndClearsPlan() {
+        let defaults = UserDefaults(suiteName: "LeeoMembershipTests")!
+        defaults.removePersistentDomain(forName: "LeeoMembershipTests")
+        let m = LeeoMembership(defaults: defaults)
+        XCTAssertNil(m.grade)
+        m.notePlan(id: "plus", name: "Plus")
+        m.noteSupporter(points: 3)
+        XCTAssertEqual(LeeoMembership(defaults: defaults).grade, .silver, "다시 켜도 남는다")
+        XCTAssertEqual(m.cardTitle, "Plus")
+        m.notePlan(id: nil, name: nil)
+        XCTAssertEqual(m.grade, .bronze, "구독이 끝나도 응원한 사람은 브론즈")
+        XCTAssertEqual(m.cardTitle, LeeoMemberCardText.thanks)
+    }
+
+    func testTierFromProductIDs() {
+        XCTAssertEqual(LeeoStore.tierFromProducts(["com.leeo.app.plus.monthly"]).id, "plus")
+        XCTAssertEqual(LeeoStore.tierFromProducts(["com.leeo.app.plus.monthly", "com.leeo.app.pro.yearly"]).id, "pro")
+        XCTAssertEqual(LeeoStore.tierFromProducts(["com.leeo.app.max_lifetime"]).id, "max")
+        XCTAssertEqual(LeeoStore.tierFromProducts(["month"]).id, "pro")
+        XCTAssertEqual(LeeoStore.tierFromProducts(["com.leeo.productive.plus.year"]).id, "plus", "낱말 단위로만 본다")
+    }
+}

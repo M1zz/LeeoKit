@@ -84,6 +84,8 @@ public final class LeeoCelebration: ObservableObject {
     /// `justNow` 일 때만(이 실행에서 생겼거나 올랐을 때) 축하한다. 이미 유료였으면 아무것도 띄우지 않는다.
     /// TestFlight · 개발 강제 해제처럼 산 게 아닌 권한으로는 부르지 않는다.
     public func noteOwned(tierID: String, tierName: String, justNow: Bool) {
+        // 회원 카드가 읽는 요금제 — 축하하든 안 하든 적는다.
+        LeeoMembership.shared.notePlan(id: tierID, name: tierName)
         guard justNow else { return }
         let key = "tier." + tierID
         guard !upgradedThisRun.contains(key) else { return }
