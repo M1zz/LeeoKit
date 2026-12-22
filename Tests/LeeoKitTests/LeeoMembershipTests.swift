@@ -63,4 +63,15 @@ final class LeeoMembershipTests: XCTestCase {
         let plan = LeeoPaywallConfig(productIDs: ["com.app.pro.yearly"])
         XCTAssertTrue(LeeoStore.speaksForMembership(plan))
     }
+
+    /// Pro 권한 없이 Plus 상품만 가진 사람도 회원 카드에 Plus 등급이 선다(권한은 열지 않는다).
+    func testPlusOnlyBuyerGetsPlusTier() {
+        let plus = LeeoTier(id: "plus", name: "Plus", productIDs: ["app.plus.lifetime"], features: [])
+        let pro = LeeoTier(id: "pro", name: "Pro", productIDs: ["app.pro.yearly"], features: [])
+        let gate = LeeoGatePolicy(freeLimits: [:], proOnly: [], tiers: [plus, pro])
+        XCTAssertEqual(LeeoStore.lowerTierIndex(gate, owned: ["app.plus.lifetime"], hasPro: false), 0)
+        XCTAssertNil(LeeoStore.lowerTierIndex(gate, owned: [], hasPro: false))
+        XCTAssertNil(LeeoStore.lowerTierIndex(gate, owned: ["app.plus.lifetime"], hasPro: true))
+        XCTAssertEqual(LeeoCardGrade.of(planID: "plus", supporter: nil), .silver)
+    }
 }
