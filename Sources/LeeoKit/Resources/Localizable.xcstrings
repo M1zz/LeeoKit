@@ -79998,152 +79998,449 @@
         }
       }
     },
-    "기대했는데 안 돼서 아쉬웠던 게 있나요?" : {
-      "comment" : "Voice question: unmet expectation",
-      "extractionState" : "manual",
+    "기대했는데 안 돼서 가장 아쉬웠던 건 무엇인가요?" : {
+      "comment" : "Voice question: unmet expectation — asks WHAT it was (not a yes/no question)",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "هل كان هناك شيء توقعت أن يفعله التطبيق ولم يفعله؟"
+            "value" : "ما أكثر شيء توقعت أن يفعله التطبيق ولم يفعله؟"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Čekali jste od aplikace něco, co neuměla?"
+            "value" : "Co vám nejvíc chybělo z toho, co jste od aplikace čekali?"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Var der noget, du forventede, at appen kunne, men som den ikke kunne?"
+            "value" : "Hvad savnede du mest af det, du forventede, at appen kunne?"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gab es etwas, das du erwartet hast, das aber nicht ging?"
+            "value" : "Was hast du erwartet, das dann nicht ging – und was davon fehlt dir am meisten?"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Υπήρξε κάτι που περιμένατε να κάνει η εφαρμογή, αλλά δεν το έκανε;"
+            "value" : "Τι σας έλειψε περισσότερο από όσα περιμένατε να κάνει η εφαρμογή;"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was there something you expected it to do that it didn't?"
+            "value" : "What did you expect it to do that it didn't? Tell us the one you missed most."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Esperabas que hiciera algo que al final no hizo?"
+            "value" : "¿Qué esperabas que hiciera y al final no hizo? Cuéntanos lo que más echaste en falta."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oliko jotain, mitä odotit sovelluksen tekevän, mutta se ei tehnyt?"
+            "value" : "Mitä odotit sovelluksen tekevän, mutta se ei tehnyt? Kerro se, mitä kaipasit eniten."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Y a-t-il quelque chose que vous attendiez et qui n’a pas marché ?"
+            "value" : "Qu’attendiez-vous de l’app qui n’a pas marché ? Dites-nous ce qui vous a le plus manqué."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adakah yang Anda harapkan bisa dilakukan, tapi ternyata tidak?"
+            "value" : "Apa yang Anda harapkan bisa dilakukan, tapi ternyata tidak? Ceritakan yang paling terasa kurang."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "C’è qualcosa che ti aspettavi e che invece non fa?"
+            "value" : "Che cosa ti aspettavi che facesse e invece non fa? Dicci quella che ti è mancata di più."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "できると思っていたのに、できなくて残念だったことはありますか？"
+            "value" : "できると思っていたのにできなくて、いちばん残念だったことは何ですか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기대했는데 안 돼서 아쉬웠던 게 있나요?"
+            "value" : "기대했는데 안 돼서 가장 아쉬웠던 건 무엇인가요?"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Var det noe du forventet at appen skulle klare, men som den ikke gjorde?"
+            "value" : "Hva savnet du mest av det du forventet at appen skulle klare?"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was er iets wat je verwachtte, maar wat niet lukte?"
+            "value" : "Wat verwachtte je dat de app zou doen, maar lukte niet? Vertel ons wat je het meest miste."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Czy było coś, czego się spodziewałeś, a aplikacja tego nie zrobiła?"
+            "value" : "Czego najbardziej Ci zabrakło z tego, czego oczekiwałeś od aplikacji?"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teve algo que você esperava que ele fizesse e não fez?"
+            "value" : "O que você esperava que ele fizesse e não fez? Conte o que mais fez falta."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Было ли что-то, чего вы ждали от приложения, но не получили?"
+            "value" : "Чего вы ждали от приложения, но не получили? Расскажите о том, чего не хватило больше всего."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fanns det något du väntade dig att appen skulle klara, men som den inte gjorde?"
+            "value" : "Vad saknade du mest av det du väntade dig att appen skulle klara?"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "มีอะไรที่คุณคาดว่าแอปจะทำได้ แต่กลับทำไม่ได้ไหม"
+            "value" : "สิ่งที่คุณคาดว่าแอปจะทำได้แต่กลับทำไม่ได้ และเสียดายที่สุดคืออะไร"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yapmasını beklediğiniz ama yapmadığı bir şey oldu mu?"
+            "value" : "Yapmasını beklediğiniz ama yapmadığı şeylerden en çok hangisinin eksikliğini hissettiniz?"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Có điều gì bạn mong ứng dụng làm được nhưng lại không?"
+            "value" : "Điều bạn mong ứng dụng làm được nhưng lại không, và thấy tiếc nhất, là gì?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "有没有你以为能做到、却没做到的事？"
+            "value" : "你以为能做到、却没做到的事里，最让你遗憾的是哪一件？"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "有沒有你以為能做到、卻沒做到的事？"
+            "value" : "你以為能做到、卻沒做到的事裡，最讓你遺憾的是哪一件？"
+          }
+        }
+      }
+    },
+    "가장 아쉬웠던 것 하나만 적어 주세요" : {
+      "comment" : "Voice: answer placeholder for the unmet-expectation question — name just one thing",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اكتب شيئًا واحدًا فقط، الأهم عندك"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napište jen jednu věc – tu nejdůležitější"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skriv bare én ting – den vigtigste"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreib nur eine Sache – die wichtigste"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Γράψτε μόνο ένα πράγμα – το πιο σημαντικό"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Just one thing — the one that matters most"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe solo una cosa, la más importante"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirjoita vain yksi asia – se tärkein"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une seule chose, la plus importante"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tulis satu hal saja, yang paling penting"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrivi una sola cosa, la più importante"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いちばん残念だったことをひとつだけ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가장 아쉬웠던 것 하나만 적어 주세요"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skriv bare én ting – den viktigste"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schrijf maar één ding – het belangrijkste"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napisz tylko jedną rzecz – tę najważniejszą"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escreva só uma coisa, a mais importante"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напишите только одно — самое важное"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skriv bara en sak – den viktigaste"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เขียนแค่เรื่องเดียวที่สำคัญที่สุด"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca bir şey yazın, en önemlisini"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ cần viết một điều quan trọng nhất"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只写最在意的一件就好"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只寫最在意的一件就好"
+          }
+        }
+      }
+    },
+    "답하기" : {
+      "comment" : "Sent feedback: button under the developer's reply — write back to the developer",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رد"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpovědět"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svar"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antworten"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Απάντηση"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reply"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Responder"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vastaa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Répondre"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rispondi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返信する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "답하기"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svar"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antwoorden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpowiedz"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Responder"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ответить"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svara"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตอบกลับ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yanıtla"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trả lời"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回复"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回覆"
           }
         }
       }

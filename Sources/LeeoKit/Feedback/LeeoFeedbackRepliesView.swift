@@ -30,6 +30,8 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
     @State private var spending: String?
     @State private var spendFailed = false
     @Environment(\.openURL) private var openURL
+    /// 답장에 답하는 중인 의견.
+    @State private var answering: LeeoSentFeedback?
 
     private var service: LeeoFeedbackService { LeeoFeedbackService(spec: Spec.self) }
 
@@ -58,6 +60,10 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
         #endif
         .task { await load() }
         .refreshable { await load() }
+        // 개발자가 되물었을 때 그 자리에서 답하게 — 어느 의견에 대한 답인지 허브가 알도록 줄을 붙인다.
+        .sheet(item: $answering) { item in
+            LeeoFeedbackView<Spec>(initialType: .other, extraInfo: LeeoFeedbackLedger.answerLines(for: item))
+        }
     }
 
     private func load() async {
@@ -101,6 +107,16 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
 
             if let reply = item.reply {
                 replyBubble(reply, isFresh: freshIDs.contains(item.id))
+                Button {
+                    answering = item
+                } label: {
+                    Label(L("답하기", comment: "Sent feedback: button under the developer's reply — write back to the developer"),
+                          systemImage: "arrowshape.turn.up.left")
+                        .font(.body.weight(.semibold))
+                        .frame(minHeight: 44)
+                }
+                .buttonStyle(.borderless)
+                .tint(theme.accent)
                 if let gift = item.gift {
                     giftCard(gift, for: item.id)
                 }
@@ -378,8 +394,9 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
+    /// 한 문장 질문에 한 답은 유형 이름이 없다 — 그때 받은 질문을 그대로 보인다.
     private func typeName(_ raw: String) -> String {
-        LeeoFeedbackType(rawValue: raw)?.localizedName ?? raw
+        LeeoFeedbackType(rawValue: raw)?.localizedName ?? LeeoVoiceQuestion(rawValue: raw)?.title ?? raw
     }
 }
 

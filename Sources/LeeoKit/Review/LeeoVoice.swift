@@ -45,9 +45,18 @@ public enum LeeoVoiceQuestion: String, CaseIterable, Identifiable, Sendable {
     public var title: String {
         switch self {
         case .useful: return L("요즘 가장 쓸모 있었던 순간은 언제였나요?", comment: "Voice question: most useful moment")
-        case .unmet:  return L("기대했는데 안 돼서 아쉬웠던 게 있나요?", comment: "Voice question: unmet expectation")
+        // "있나요?" 로 물으면 "많아요" 한마디로 끝난다 — 무엇인지를 묻는다.
+        case .unmet:  return L("기대했는데 안 돼서 가장 아쉬웠던 건 무엇인가요?", comment: "Voice question: unmet expectation — asks WHAT it was (not a yes/no question)")
         case .wish:   return L("딱 하나 더 생긴다면 무엇이면 좋겠어요?", comment: "Voice question: one wished feature")
         case .notPaid: return L("이 앱의 유료 기능을 구매하지 않은 이유를 알려주세요.", comment: "Voice question: asked rarely to people who use the app but have not bought the paid version — why not")
+        }
+    }
+
+    /// 빈 입력 칸의 안내. 아쉬운 점은 "많아요" 로 뭉뚱그리기 쉬워 하나만 짚어 달라고 한다.
+    var placeholder: String {
+        switch self {
+        case .unmet: return L("가장 아쉬웠던 것 하나만 적어 주세요", comment: "Voice: answer placeholder for the unmet-expectation question — name just one thing")
+        default: return L("한 문장이면 충분해요", comment: "Voice: answer placeholder")
         }
     }
 
@@ -298,7 +307,7 @@ struct LeeoVoiceSheet<Spec: LeeoAppSpec>: View {
 
     /// 테두리 없는 둥근 칸. 앱 색과 상관없이 바탕보다 한 겹 짙게.
     private var answerField: some View {
-        TextField(L("한 문장이면 충분해요", comment: "Voice: answer placeholder"), text: $text, axis: .vertical)
+        TextField(question.placeholder, text: $text, axis: .vertical)
             .lineLimit(3...6)
             .font(.body)
             .focused($focused)

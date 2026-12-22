@@ -112,6 +112,11 @@ public enum LeeoFeedbackLedger {
     /// 읽음 확인 레코드의 이름. 답장과 같은 타입, 사용자가 만든다.
     public static func receiptRecordName(forFeedback id: String) -> String { "read-\(id)" }
 
+    /// 답장에 답할 때 붙는 줄. 허브가 `답장에 답함:` 줄로 원래 의견을 찾는다 — 이름을 바꾸지 않는다.
+    public static func answerLines(for item: LeeoSentFeedback) -> [String] {
+        ["답장에 답함: \(item.id)", "원래 의견: \(item.excerpt)"]
+    }
+
     /// 앞부분 120자. 줄바꿈은 한 칸으로.
     public static func excerpt(of message: String) -> String {
         let flat = message
