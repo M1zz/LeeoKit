@@ -356,7 +356,17 @@ public final class LeeoStore: ObservableObject {
 
     /// 이 실행에서 마지막으로 본 유료 단계(0=무료, 1부터 등급). nil 이면 아직 권한을 한 번도 안 읽었다.
     private var lastPaidLevel: Int?
-    private var paidLevel: Int { hasPro ? (currentTierIndex ?? 0) + 1 : 0 }
+    private var paidLevel: Int { hasPro ? (currentTierIndex ?? 0) + 1 : (lowerTierIndex.map { $0 + 1 } ?? 0) }
+
+    /// Pro 권한은 없지만 `gate.tiers` 에 적힌 아래 등급(Plus) 상품을 가졌을 때 그 등급의 순번.
+    /// 권한(`hasPro`)은 열지 않는다 — 회원 카드 · 감사에만 쓴다. 없으면 Plus 만 산 사람은 카드가 아예 안 떴다.
+    private var lowerTierIndex: Int? {
+        Self.lowerTierIndex(config.gate, owned: purchasedProductIDs, hasPro: hasPro)
+    }
+
+    static func lowerTierIndex(_ gate: LeeoGatePolicy, owned: Set<String>, hasPro: Bool) -> Int? {
+        hasPro ? nil : gate.tierIndex(owning: owned)
+    }
 
     /// 유료면 알린다 — 이 실행에서 단계가 올랐으면 축하, 아니면(이미 유료) 등급마다 한 번 감사.
     /// 개발 · 맥 강제 해제는 산 게 아니라서 건너뛴다.
@@ -366,7 +376,8 @@ public final class LeeoStore: ObservableObject {
         guard unlockOverride?() != true, Self.speaksForMembership(config) else { return }
         // 권한을 다 읽었는데 유료가 아니면(구독이 끝남) 회원 카드의 요금제를 지운다.
         guard level > 0 else { return LeeoMembership.shared.notePlan(id: nil, name: nil) }
-        let tier = currentTier.map { (id: $0.id, name: $0.name) } ?? Self.tierFromProducts(purchasedProductIDs)
+        let tier = (currentTier ?? lowerTierIndex.map { config.gate.tiers[$0] }).map { (id: $0.id, name: $0.name) }
+            ?? Self.tierFromProducts(purchasedProductIDs)
         LeeoCelebration.shared.noteOwned(tierID: tier.id,
                                          tierName: tier.name,
                                          justNow: lastPaidLevel.map { level > $0 } ?? false)
