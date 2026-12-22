@@ -63,6 +63,18 @@ final class LeeoVoiceTests: XCTestCase {
         XCTAssertEqual(LeeoVoice.nextQuestion(engagement: engagement, now: later.addingTimeInterval(6 * day)), .wish)
     }
 
+    /// 아쉬운 점은 "많아요" 한마디로 끝나기 쉽다 — 이 질문만 하나를 짚어 달라는 안내를 따로 쓴다.
+    func testUnmetAsksForOneThing() {
+        XCTAssertNotEqual(LeeoVoiceQuestion.unmet.placeholder, LeeoVoiceQuestion.wish.placeholder)
+        XCTAssertEqual(LeeoVoiceQuestion.useful.placeholder, LeeoVoiceQuestion.wish.placeholder)
+    }
+
+    /// 답장에 답하면 허브가 원래 의견을 찾을 줄이 붙는다.
+    func testAnswerCarriesOriginalFeedback() {
+        let item = LeeoSentFeedback(id: "abc", type: "voice.unmet", excerpt: "很多", sentAt: Date())
+        XCTAssertEqual(LeeoFeedbackLedger.answerLines(for: item), ["답장에 답함: abc", "원래 의견: 很多"])
+    }
+
     func testNotRightAfterReviewPrompt() {
         use(launches: 5, events: 3)
         LeeoReviewRequest.markRequested(engagement: engagement)
