@@ -2,16 +2,19 @@
 //  LeeoMembership.swift
 //  LeeoKit
 //
-//  회원 카드 등급 — 요금제(Plus · Pro · Max)와 응원(커피 잔 수) 중 높은 쪽이 카드의 금속을 정한다.
+//  회원 카드 — 요금제(Plus · Pro · Max)를 구독하거나 산 사람에게만 있다. 응원만 한 사람에게는 없다(2026-12-23).
+//  금속은 요금제가 정하고, 응원(커피 잔 수)이 더 높으면 그만큼 올라간다.
 //
-//      브론즈    응원한 고마운 사람 (커피 1잔부터)
-//      실버      Plus, 또는 커피 10잔
+//      실버      Plus
 //      골드      Pro, 또는 커피 30잔
 //      플래티넘  Max, 커피 100잔, 또는 Pro 이면서 커피 30잔
 //
-//  앱은 설정의 요금제 칸에 한 줄만 넣는다. 등급이 없는 사람(무료 · 응원 전)에게는 줄이 서지 않는다.
+//  카드는 설정의 요금제 줄을 눌러 들어간 화면에 있다. 앱은 지금 요금제를 보여 주는 줄을 감싸기만 한다 —
+//  요금제가 없으면 감싼 줄이 그대로 보이고, 있으면 눌러서 카드로 들어간다.
 //
-//      LeeoMemberCardRow<MyAppSpec>()
+//      LeeoPlanLink<MyAppSpec> { LabeledContent("지금 쓰는 칸", value: tier.title) }
+//
+//  그런 줄이 없는 앱은 `LeeoMemberCardRow<MyAppSpec>()` 한 줄. 요금제 이름이 적힌 줄이고 산 사람에게만 선다.
 //
 //  요금제는 `LeeoStore` 가 권한을 읽을 때, 자체 스토어 앱은 `LeeoCelebration.noteOwned` 를 부를 때 저절로 적힌다.
 //  응원은 `LeeoTipJar` 가 커피 잔 수를 맞출 때 적힌다. 앱이 따로 부를 것은 없다.
@@ -133,7 +136,10 @@ public final class LeeoMembership: ObservableObject {
         supporter = LeeoSupporterLevel.of(points: defaults.integer(forKey: Self.pointsKey))
     }
 
-    public var grade: LeeoCardGrade? { LeeoCardGrade.of(planID: planID, supporter: supporter) }
+    /// 카드의 등급. 요금제가 없으면 카드도 없다 — 응원은 가진 카드를 올릴 뿐 새로 만들지 않는다.
+    public var grade: LeeoCardGrade? {
+        planID == nil ? nil : LeeoCardGrade.of(planID: planID, supporter: supporter)
+    }
 
     /// 카드 가운데 큰 글자 — 요금제 이름, 요금제가 없으면 "고마운 사람".
     public var cardTitle: String { planName ?? LeeoMemberCardText.thanks }
@@ -176,7 +182,25 @@ public enum LeeoMemberCardText {
 
 // MARK: - 설정 줄
 
-/// 설정의 요금제 칸에 넣는 한 줄. 등급이 있을 때만 선다.
+/// 앱의 요금제 줄을 감싼다. 요금제를 구독하거나 산 사람은 눌러서 회원 카드로 들어가고, 아니면 줄이 그대로 보인다.
+/// `NavigationStack` 안에서 쓴다.
+public struct LeeoPlanLink<Spec: LeeoAppSpec, Label: View>: View {
+    @ObservedObject private var membership = LeeoMembership.shared
+    private let label: Label
+
+    public init(@ViewBuilder label: () -> Label) { self.label = label() }
+
+    public var body: some View {
+        if membership.grade != nil {
+            NavigationLink { LeeoMemberCardView<Spec>() } label: { label }
+        } else {
+            label
+        }
+    }
+}
+
+/// 요금제 이름이 적힌 한 줄. 요금제를 구독하거나 산 사람에게만 서고, 누르면 회원 카드가 나온다.
+/// 지금 요금제를 보여 주는 줄이 이미 있는 앱은 이것 대신 그 줄을 `LeeoPlanLink` 로 감싼다.
 public struct LeeoMemberCardRow<Spec: LeeoAppSpec>: View {
     @ObservedObject private var membership = LeeoMembership.shared
 
@@ -189,11 +213,11 @@ public struct LeeoMemberCardRow<Spec: LeeoAppSpec>: View {
             } label: {
                 Label {
                     VStack(alignment: .leading, spacing: 2) {
+                        Text(membership.cardTitle)
                         Text(LeeoMemberCardText.entry)
-                        Text(grade.title)
-                            .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
+                    .font(.body)
                 } icon: {
                     Image(systemName: "creditcard.fill")
                         .foregroundStyle(grade.tint)
@@ -205,7 +229,7 @@ public struct LeeoMemberCardRow<Spec: LeeoAppSpec>: View {
 
 // MARK: - 카드 화면
 
-/// 내 카드를 크게 보이고, 그 아래 네 등급과 닿는 길을 적는다.
+/// 내 카드를 크게 보이고, 그 아래 등급과 닿는 길을 적는다. 브론즈(응원만)는 이 화면에 올 수 없으니 적지 않는다.
 public struct LeeoMemberCardView<Spec: LeeoAppSpec>: View {
     @ObservedObject private var membership = LeeoMembership.shared
     @Environment(\.leeoStyle) private var theme
@@ -227,7 +251,7 @@ public struct LeeoMemberCardView<Spec: LeeoAppSpec>: View {
                     Text(LeeoMemberCardText.grades)
                         .font(.headline)
                         .padding(.bottom, 10)
-                    ForEach(LeeoCardGrade.allCases.reversed(), id: \.self) { grade in
+                    ForEach(LeeoCardGrade.allCases.reversed().filter { $0 > .bronze }, id: \.self) { grade in
                         HStack(spacing: 12) {
                             Circle()
                                 .fill(LinearGradient(colors: grade.metal, startPoint: .top, endPoint: .bottom))

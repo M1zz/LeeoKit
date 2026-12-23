@@ -44,8 +44,19 @@ final class LeeoMembershipTests: XCTestCase {
         XCTAssertEqual(LeeoMembership(defaults: defaults).grade, .silver, "다시 켜도 남는다")
         XCTAssertEqual(m.cardTitle, "Plus")
         m.notePlan(id: nil, name: nil)
-        XCTAssertEqual(m.grade, .bronze, "구독이 끝나도 응원한 사람은 브론즈")
+        XCTAssertNil(m.grade, "구독이 끝나면 응원한 사람이어도 카드가 없다")
         XCTAssertEqual(m.cardTitle, LeeoMemberCardText.thanks)
+    }
+
+    /// 카드는 요금제를 구독하거나 산 사람에게만. 응원은 아무리 많아도 카드를 만들지 않고, 가진 카드만 올린다.
+    func testCardNeedsAPlan() {
+        let defaults = UserDefaults(suiteName: "LeeoMembershipTests.plan")!
+        defaults.removePersistentDomain(forName: "LeeoMembershipTests.plan")
+        let m = LeeoMembership(defaults: defaults)
+        m.noteSupporter(points: 1000)
+        XCTAssertNil(m.grade)
+        m.notePlan(id: "plus", name: "Plus")
+        XCTAssertEqual(m.grade, .platinum)
     }
 
     func testTierFromProductIDs() {
