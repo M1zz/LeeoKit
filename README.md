@@ -820,6 +820,22 @@ enum MySpec: LeeoAppSpec {
   [docs/VAULT.md](docs/VAULT.md). 없으면 올리기만 실패하고(화면에 이유가 뜬다) 이 기기 · 파일 백업은 그대로 돈다.
 - 200MB 를 넘는 묶음은 iCloud 에 올리지 않고 "파일로 내보내 보관" 을 권한다.
 
+## 공휴일 (LeeoHolidays, v3.98) — 43개 나라, 캘린더 권한 없이
+
+골드위크의 공휴일 표를 옮겨 왔다. **공휴일이 필요한 앱은 모두 이것을 쓴다** — 앱마다 표를 두면 한쪽만 고쳐진다.
+`import LeeoKit` 에는 딸려 오지 않는다. 쓰는 타겟에 `LeeoHolidays` 제품을 따로 연결한다.
+
+```swift
+import LeeoHolidays
+
+PublicHolidays.name(on: day)                    // "크리스마스" 같은 이름. 기기 지역의 나라 · 앱 언어. 아니면 nil
+PublicHolidays.all(in: 2027, country: .korea)   // 한 해 전부. 지역은 region: "DE-BY"
+PublicHolidays.isReliable(2031, country: .korea) // 그해 날짜가 확정인가 (어림이면 false)
+```
+
+- 대체공휴일 · 정해진 선거일은 든다. **임시공휴일은 정해지면 `HolidayTables` 를 고치고 버전을 올린다.**
+- 해마다 고칠 표: 한국 음력 · 선거일(2030년까지), 중국 · 러시아(2027년까지), 인도네시아 · 싱가포르 정부 발표, 스페인 자치주.
+
 ## 다국어
 
 원문은 한국어(카탈로그 `sourceLanguage = ko`)이고 22개 언어 번역을 담는다
