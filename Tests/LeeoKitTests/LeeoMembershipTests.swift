@@ -5,8 +5,36 @@
 //  회원 카드 등급: 요금제와 응원 중 높은 쪽. Plus 실버 · Pro 골드 · Max 플래티넘, Pro 에 커피 30잔이면 플래티넘.
 //
 
+import SwiftUI
 import XCTest
 @testable import LeeoKit
+
+private enum PlanRowSpec: LeeoAppSpec {
+    static let appName = "ClipKeyboard"
+    static let developerEmail = "leeo@kakao.com"
+    static let feedback = LeeoFeedbackConfig(containerIdentifier: "iCloud.com.Ysoup.Clip")
+    static let legal = LeeoLegalConfig(privacyURL: URL(string: "https://example.com/privacy")!, supportURL: URL(string: "https://example.com/support")!)
+    static let monetization = LeeoMonetization.free
+    static let appStoreID: String? = "1543660502"
+}
+
+#if !os(watchOS)
+/// 앱이 쓰는 모양 그대로 — Spec 하나만 적는다. 3.97.0 은 타입 인자가 둘이라 앱에서 컴파일되지 않았다.
+private struct PlanRowAsAppsWriteIt: View {
+    var body: some View {
+        Section {
+            LeeoPlanLink<PlanRowSpec> {
+                LabeledContent("지금 쓰는 칸", value: "Pro")
+            }
+            LeeoPlanLink<PlanRowSpec> {
+                HStack { Text("지금 쓰는 칸"); Spacer(); Text("Pro") }
+                    .accessibilityElement(children: .combine)
+            }
+            LeeoMemberCardRow<PlanRowSpec>()
+        }
+    }
+}
+#endif
 
 @MainActor
 final class LeeoMembershipTests: XCTestCase {
@@ -58,6 +86,12 @@ final class LeeoMembershipTests: XCTestCase {
         m.notePlan(id: "plus", name: "Plus")
         XCTAssertEqual(m.grade, .platinum)
     }
+
+    #if !os(watchOS)
+    func testPlanRowBuildsWithOneTypeArgument() {
+        _ = PlanRowAsAppsWriteIt().body
+    }
+    #endif
 
     func testTierFromProductIDs() {
         XCTAssertEqual(LeeoStore.tierFromProducts(["com.leeo.app.plus.monthly"]).id, "plus")

@@ -184,11 +184,12 @@ public enum LeeoMemberCardText {
 
 /// 앱의 요금제 줄을 감싼다. 요금제를 구독하거나 산 사람은 눌러서 회원 카드로 들어가고, 아니면 줄이 그대로 보인다.
 /// `NavigationStack` 안에서 쓴다.
-public struct LeeoPlanLink<Spec: LeeoAppSpec, Label: View>: View {
+public struct LeeoPlanLink<Spec: LeeoAppSpec>: View {
     @ObservedObject private var membership = LeeoMembership.shared
-    private let label: Label
+    /// 앱이 `LeeoPlanLink<MyAppSpec> { … }` 처럼 Spec 하나만 적게, 줄의 타입은 여기서 감춘다.
+    private let label: AnyView
 
-    public init(@ViewBuilder label: () -> Label) { self.label = label() }
+    public init<Row: View>(@ViewBuilder label: () -> Row) { self.label = AnyView(label()) }
 
     public var body: some View {
         if membership.grade != nil {
