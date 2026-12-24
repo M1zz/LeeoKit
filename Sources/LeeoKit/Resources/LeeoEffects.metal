@@ -511,8 +511,10 @@ static float4 leeoBeads(float2 uv, float h, float t, float scale, float amount) 
         blur += layer.sample(clamp(position + float2(cos(ang), sin(ang)) * rad * (i % 2 == 0 ? 1.0 : 0.5), lo, hi));
     }
     blur /= 9.0;
-    half3 white = half3(0.90, 0.95, 1.0) * sharp.a;
-    half4 frozen = half4(mix(blur.rgb, white, half(saturate(0.30 + 0.30 * pow(crystal, 3.0) * glint))), blur.a);
+    // 그림이 있는 자리에만 언다 — 흐림이 둥근 모서리나 뷰 밖으로 번지지 않게 원래 투명도를 지킨다
+    half3 through = blur.rgb / max(blur.a, 0.001h);
+    half3 frost = mix(through, half3(0.90, 0.95, 1.0), half(saturate(0.30 + 0.30 * pow(crystal, 3.0) * glint)));
+    half4 frozen = half4(frost * sharp.a, sharp.a);
     return mix(sharp, frozen, half(ice));
 }
 // MARK: - 스티커 떼어 내기
