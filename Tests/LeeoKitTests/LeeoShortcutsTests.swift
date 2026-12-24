@@ -22,7 +22,7 @@ final class LeeoShortcutsTests: XCTestCase {
 
     /// 맥 모양 앱 번들을 만든다. `strings` 는 언어 → Localizable 표.
     private func makeApp(shortcuts: Bool, strings: [String: [String: String]],
-                         declaredLocalizations: [String]? = nil) throws -> Bundle {
+                         declaredLocalizations: [String]? = nil, phrases: [String: String]? = nil) throws -> Bundle {
         let app = root.appendingPathComponent("Fake.app")
         let resources = app.appendingPathComponent("Contents/Resources")
         let fm = FileManager.default
@@ -49,7 +49,7 @@ final class LeeoShortcutsTests: XCTestCase {
             try fm.createDirectory(at: lproj, withIntermediateDirectories: true)
             try PropertyListSerialization.data(fromPropertyList: table, format: .binary, options: 0)
                 .write(to: lproj.appendingPathComponent("Localizable.strings"))
-            try PropertyListSerialization.data(fromPropertyList: ["${applicationName} remaining leave": "${applicationName} \(lang)"],
+            try PropertyListSerialization.data(fromPropertyList: phrases ?? ["${applicationName} remaining leave": "${applicationName} \(lang)"],
                                                format: .binary, options: 0)
                 .write(to: lproj.appendingPathComponent("AppShortcuts.strings"))
         }
@@ -63,6 +63,16 @@ final class LeeoShortcutsTests: XCTestCase {
                                               phraseKeys: ["${applicationName} remaining leave"],
                                               systemImageName: "calendar.badge.clock")])
         XCTAssertEqual(LeeoShortcuts.phrase(list[0], appName: "Goldweek", in: bundle), "Goldweek en")
+    }
+
+    /// 번역 파일이 말을 한 묶음(stringSet)으로 적으면 키 모양이 다르다
+    func test_말_묶음으로_번역한_문장을_읽는다() throws {
+        let bundle = try makeApp(shortcuts: true, strings: ["en": ["Remaining Leave": "Remaining Leave"]], phrases: [
+            "#!SET#!_${applicationName} remaining leave[0]": "${applicationName} ${day} 며칠 남았어",
+            "#!SET#!_${applicationName} remaining leave[1]": "${applicationName} 남은 연차 알려줘"
+        ])
+        let list = LeeoShortcuts.load(from: bundle)
+        XCTAssertEqual(LeeoShortcuts.phrase(list[0], appName: "골드위크", in: bundle), "골드위크 남은 연차 알려줘")
     }
 
     func test_고를_칸이_있는_문장보다_칸_없는_문장을_보인다() {
