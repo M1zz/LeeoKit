@@ -83,6 +83,10 @@ public struct LeeoSupportSection<Spec: LeeoAppSpec>: View {
                 Label(LeeoShortcutsText.entry, systemImage: "square.2.layers.3d")
             }
         }
+        // 공유 창 맨 앞에 두기 — 앱에 공유 확장이 묶여 있으면 저절로 뜬다
+        #if os(iOS)
+        LeeoShareFavoriteRow()
+        #endif
         // 함께 쓰는 앱 - 같은 사람이 만든 다른 앱. 모든 앱에 같은 자리에 뜬다
         if showFamily {
             LeeoFamilySettingsRow<Spec>()

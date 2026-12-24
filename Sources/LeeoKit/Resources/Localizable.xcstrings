@@ -102727,6 +102727,1206 @@
           }
         }
       }
+    },
+    "공유 창 맨 앞에 두기" : {
+      "comment" : "Share favorite: settings entry. Put this app first in the system share sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وضعه أولًا في ورقة المشاركة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dát na začátek při sdílení"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sæt forrest, når du deler"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Teilen ganz nach vorne"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πρώτη στην κοινή χρήση"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put First in Share Sheet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poner primero al compartir"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aseta ensimmäiseksi jaettaessa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placer en premier au partage"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taruh Paling Depan saat Berbagi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metti per prima in condivisione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有シートの先頭に置く"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legg først når du deler"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vooraan zetten bij delen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustaw na początku udostępniania"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deixar em primeiro ao compartilhar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Первым в меню «Поделиться»"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg först när du delar"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไว้หน้าสุดในแผ่นแชร์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaşırken En Başa Koy"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đặt lên đầu khi chia sẻ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享时排在最前"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享時排在最前面"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유 창 맨 앞에 두기"
+          }
+        }
+      }
+    },
+    "다른 앱에서 공유할 때 %@ 아이콘이 앱 줄 맨 앞에 오게 할 수 있어요. 한 번만 해 두면 어디서 공유하든 그대로예요." : {
+      "comment" : "Share favorite: explanation at the top. %@ = app name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند المشاركة من تطبيق آخر، يمكن أن تكون أيقونة %@ الأولى في صف التطبيقات. اضبطها مرة واحدة وستبقى هكذا في كل مكان."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Když sdílíte z jiné aplikace, může být ikona %@ v řadě aplikací první. Stačí to nastavit jednou a zůstane to tak všude."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når du deler fra en anden app, kan %@ være det første symbol i rækken med apps. Du skal kun gøre det én gang, så gælder det overalt."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du aus einer anderen App teilst, kann %@ ganz vorne in der App-Reihe stehen. Einmal eingerichtet, bleibt es überall so."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όταν κοινοποιείτε από άλλη εφαρμογή, το εικονίδιο %@ μπορεί να είναι πρώτο στη σειρά εφαρμογών. Το ρυθμίζετε μία φορά και ισχύει παντού."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you share from another app, %@ can be the first icon in the app row. Set it once and it stays there everywhere."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al compartir desde otra app, el icono de %@ puede ser el primero de la fila de apps. Hazlo una vez y se quedará así en todas partes."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun jaat toisesta apista, %@ voi olla appirivin ensimmäinen kuvake. Tee tämä kerran, niin se pysyy siinä kaikkialla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand vous partagez depuis une autre app, l’icône %@ peut être la première de la rangée d’apps. Un seul réglage suffit, il vaut partout."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat berbagi dari app lain, ikon %@ bisa berada paling depan di deretan app. Cukup atur sekali dan akan tetap begitu di mana pun."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando condividi da un’altra app, l’icona %@ può essere la prima nella fila delle app. Basta farlo una volta e resta così ovunque."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかのアプリから共有するとき、%@のアイコンをアプリの列の先頭に置けます。一度設定すれば、どこから共有してもそのままです。"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når du deler fra en annen app, kan %@ være det første symbolet i apprekken. Gjør det én gang, så gjelder det overalt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als je vanuit een andere app deelt, kan %@ vooraan in de rij apps staan. Je stelt het één keer in en het geldt overal."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy udostępniasz z innej aplikacji, ikona %@ może być pierwsza w rzędzie aplikacji. Wystarczy ustawić to raz i działa wszędzie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ao compartilhar de outro app, o ícone %@ pode ser o primeiro da fileira de apps. Basta fazer uma vez e fica assim em todo lugar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда Вы делитесь из другого приложения, значок %@ может стоять первым в ряду приложений. Достаточно настроить один раз, и так будет везде."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När du delar från en annan app kan %@ vara den första symbolen i appraden. Gör det en gång så gäller det överallt."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เมื่อแชร์จากแอปอื่น ไอคอน %@ อยู่หน้าสุดในแถวแอปได้ ตั้งครั้งเดียวแล้วจะเป็นแบบนั้นทุกที่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka bir uygulamadan paylaşırken %@ simgesi uygulama sırasının en başında olabilir. Bir kez ayarlamanız yeterli, her yerde öyle kalır."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi chia sẻ từ ứng dụng khác, biểu tượng %@ có thể đứng đầu hàng ứng dụng. Chỉ cần đặt một lần là giữ nguyên ở mọi nơi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从其他 App 共享时，可以让 %@ 图标排在 App 一行的最前面。只需设置一次，在哪里共享都一样。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從其他 App 分享時，可以讓 %@ 圖像排在 App 列的最前面。只要設定一次，在哪裡分享都一樣。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 앱에서 공유할 때 %@ 아이콘이 앱 줄 맨 앞에 오게 할 수 있어요. 한 번만 해 두면 어디서 공유하든 그대로예요."
+          }
+        }
+      }
+    },
+    "공유 창에서 앱 줄을 끝까지 넘겨 ‘더 보기’를 눌러요." : {
+      "comment" : "Share favorite: step 1. 'More' must match the iOS share sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في ورقة المشاركة، مرّر إلى نهاية صف التطبيقات واضغط على «المزيد»."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na panelu sdílení přejeďte na konec řady aplikací a klepněte na „Více“."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stryg til enden af rækken med apps, når du deler, og tryk på “Mere”."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wische beim Teilen ans Ende der App-Reihe und tippe auf „Mehr“."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Στο φύλλο κοινής χρήσης, σαρώστε ως το τέλος της σειράς εφαρμογών και αγγίξτε «Περισσότερα»."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the share sheet, swipe to the end of the app row and tap “More”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al compartir, desliza hasta el final de la fila de apps y toca «Más»."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pyyhkäise jakovalikossa appirivin loppuun ja napauta ”Lisää”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au moment de partager, balayez jusqu’au bout de la rangée d’apps et touchez « Plus »."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di lembar berbagi, geser ke ujung deretan app lalu ketuk “Lainnya”."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando condividi, scorri fino alla fine della fila delle app e tocca “Altro”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有シートでアプリの列を端までスワイプし、「その他」をタップします。"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sveip til enden av apprekken når du deler, og trykk på «Mer»."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veeg in het deelpaneel naar het einde van de rij apps en tik op ‘Meer’."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W arkuszu udostępniania przesuń rząd aplikacji do końca i stuknij w „Więcej”."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ao compartilhar, deslize até o fim da fileira de apps e toque em “Mais”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В меню «Поделиться» пролистайте ряд приложений до конца и коснитесь «Еще»."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svep till slutet av appraden när du delar och tryck på ”Mer”."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ในแผ่นแชร์ ให้ปัดแถวแอปไปจนสุดแล้วแตะ “เพิ่มเติม”"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaşma sayfasında uygulama sırasını sonuna kadar kaydırıp “Daha Fazla”ya dokunun."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trong bảng chia sẻ, vuốt đến cuối hàng ứng dụng rồi chạm “Thêm”."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在共享菜单中，将 App 一行滑到最后，轻点“更多”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在分享選單中，將 App 列滑到最後，點一下「更多」。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유 창에서 앱 줄을 끝까지 넘겨 ‘더 보기’를 눌러요."
+          }
+        }
+      }
+    },
+    "위쪽의 ‘편집’을 눌러요." : {
+      "comment" : "Share favorite: step 2. 'Edit' must match the iOS share sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اضغط على «تعديل» في الأعلى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahoře klepněte na „Upravit“."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryk på “Rediger” øverst."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe oben auf „Bearbeiten“."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αγγίξτε «Αλλαγές» στο πάνω μέρος."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap “Edit” at the top."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca «Editar» en la parte superior."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napauta ylhäältä ”Muokkaa”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez « Modifier » en haut."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ketuk “Edit” di bagian atas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca “Modifica” in alto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上の「編集」をタップします。"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trykk på «Rediger» øverst."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tik bovenaan op ‘Wijzig’."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknij w „Edytuj” u góry."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque em “Editar” na parte superior."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коснитесь «Изменить» вверху."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryck på ”Ändra” högst upp."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แตะ “แก้ไข” ที่ด้านบน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üstteki “Düzenle”ye dokunun."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chạm “Sửa” ở phía trên."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点上方的“编辑”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下上方的「編輯」。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위쪽의 ‘편집’을 눌러요."
+          }
+        }
+      }
+    },
+    "%@ 옆의 더하기를 눌러 ‘즐겨찾기’에 넣어요." : {
+      "comment" : "Share favorite: step 3. %@ = app name. 'Favorites' must match the iOS share sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اضغط على علامة الزائد بجانب %@ لإضافته إلى «المفضلة»."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klepněte na plus vedle položky %@ a přidejte ji do „Oblíbené“."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryk på plusset ud for %@ for at føje den til “Favoritter”."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf das Plus neben %@, um die App zu „Favoriten“ hinzuzufügen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αγγίξτε το συν δίπλα στο %@ για να προστεθεί στα «Αγαπημένα»."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the plus next to %@ to add it to “Favorites”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca el signo más junto a %@ para añadirla a «Favoritos»."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lisää %@ kohtaan ”Suosikit” napauttamalla sen vieressä olevaa plusmerkkiä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez le signe plus à côté de %@ pour l’ajouter aux « Favoris »."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ketuk tanda plus di sebelah %@ untuk menambahkannya ke “Favorit”."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca il più accanto a %@ per aggiungerla ai “Preferiti”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@の横のプラスをタップして「よく使う項目」に追加します。"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trykk på plusstegnet ved siden av %@ for å legge den til i «Favoritter»."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tik op het plusteken naast %@ om de app aan ‘Favorieten’ toe te voegen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknij w plus obok pozycji %@, aby dodać ją do sekcji „Ulubione”."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque no sinal de mais ao lado de %@ para adicionar aos “Favoritos”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коснитесь плюса рядом с %@, чтобы добавить в «Избранное»."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryck på plustecknet bredvid %@ för att lägga till den i ”Favoriter”."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แตะเครื่องหมายบวกข้าง %@ เพื่อเพิ่มไปยัง “รายการโปรด”"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ yanındaki artıya dokunarak “Favoriler”e ekleyin."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chạm dấu cộng cạnh %@ để thêm vào “Mục ưa thích”."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点 %@ 旁边的加号，添加到“个人收藏”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下 %@ 旁邊的加號，加入「喜好項目」。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 옆의 더하기를 눌러 ‘즐겨찾기’에 넣어요."
+          }
+        }
+      }
+    },
+    "손잡이를 끌어 ‘즐겨찾기’ 맨 위로 올리고 ✓(완료)를 눌러요." : {
+      "comment" : "Share favorite: step 4. 'Favorites' and 'Done' must match the iOS share sheet; iOS 26+ shows only the checkmark",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسحب المقبض إلى أعلى «المفضلة»، ثم اضغط على ✓ (تم)."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přetáhněte ji za úchyt na začátek sekce „Oblíbené“ a klepněte na ✓ (Hotovo)."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Træk i håndtaget til toppen af “Favoritter”, og tryk på ✓ (OK)."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziehe sie am Griff an den Anfang von „Favoriten“ und tippe auf ✓ (Fertig)."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σύρετε τη λαβή στην κορυφή των «Αγαπημένα» και αγγίξτε ✓ (Τέλος)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag its handle to the top of “Favorites”, then tap ✓ (Done)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrastra el tirador hasta el principio de «Favoritos» y toca ✓ (OK)."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vedä kahvasta kohdan ”Suosikit” ylimmäksi ja napauta ✓ (Valmis)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faites glisser la poignée tout en haut des « Favoris », puis touchez ✓ (OK)."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seret gagangnya ke paling atas “Favorit”, lalu ketuk ✓ (Selesai)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trascina la maniglia in cima ai “Preferiti”, poi tocca ✓ (Fine)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "つまみをドラッグして「よく使う項目」の一番上に動かし、✓（完了）をタップします。"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dra håndtaket til toppen av «Favoritter», og trykk på ✓ (Ferdig)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sleep de greep naar de bovenkant van ‘Favorieten’ en tik op ✓ (Gereed)."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeciągnij uchwyt na samą górę sekcji „Ulubione” i stuknij w ✓ (Gotowe)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arraste a alça até o topo dos “Favoritos” e toque em ✓ (OK)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перетяните за маркер в самый верх раздела «Избранное» и коснитесь ✓ (Готово)."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dra handtaget till toppen av ”Favoriter” och tryck på ✓ (Klar)."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ลากที่จับขึ้นไปบนสุดของ “รายการโปรด” แล้วแตะ ✓ (เสร็จสิ้น)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutamacı “Favoriler”in en üstüne sürükleyip ✓ (Bitti) düğmesine dokunun."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kéo tay nắm lên đầu “Mục ưa thích” rồi chạm ✓ (Xong)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖移把手，将其移到“个人收藏”最上面，然后轻点✓（完成）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖移把手，將它移到「喜好項目」最上方，然後點一下✓（完成）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "손잡이를 끌어 ‘즐겨찾기’ 맨 위로 올리고 ✓(완료)를 눌러요."
+          }
+        }
+      }
+    },
+    "AirDrop은 늘 맨 앞에 있어서, 바로 그 다음 자리가 돼요." : {
+      "comment" : "Share favorite: footnote. AirDrop is always first",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإرسال السريع يأتي أولًا دائمًا، لذا سيظهر هذا التطبيق بعده مباشرة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirDrop je vždy první, takže tato aplikace bude hned za ním."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirDrop er altid først, så denne app kommer lige efter."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirDrop steht immer an erster Stelle, diese App kommt dann direkt danach."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το AirDrop είναι πάντα πρώτο, οπότε αυτή η εφαρμογή θα βρίσκεται αμέσως μετά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirDrop always comes first, so this app will be right after it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirDrop siempre va primero, así que esta app quedará justo después."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirDrop on aina ensimmäisenä, joten tämä appi tulee heti sen jälkeen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirDrop reste toujours en premier, cette app sera donc juste après."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirDrop selalu paling depan, jadi app ini akan berada tepat setelahnya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirDrop è sempre al primo posto, quindi questa app sarà subito dopo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirDropはいつも先頭にあるので、このアプリはそのすぐ次に並びます。"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirDrop er alltid først, så denne appen kommer rett etter."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirDrop staat altijd vooraan, dus deze app komt daar direct na."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirDrop jest zawsze pierwszy, więc ta aplikacja znajdzie się tuż za nim."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O AirDrop sempre vem primeiro, então este app fica logo depois."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirDrop всегда стоит первым, поэтому это приложение будет сразу за ним."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirDrop ligger alltid först, så den här appen hamnar precis efter."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirDrop อยู่หน้าสุดเสมอ แอปนี้จึงจะอยู่ถัดไปทันที"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirDrop her zaman en baştadır, bu uygulama da hemen ardından gelir."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirDrop luôn đứng đầu, nên ứng dụng này sẽ nằm ngay sau đó."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“隔空投送”始终排在第一位，这个 App 会紧随其后。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirDrop 永遠排在第一個，這個 App 會緊接在後。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirDrop은 늘 맨 앞에 있어서, 바로 그 다음 자리가 돼요."
+          }
+        }
+      }
+    },
+    "공유 창 열기" : {
+      "comment" : "Share favorite: button that opens the share sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح ورقة المشاركة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřít panel sdílení"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn delingsmenuen"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teilen-Menü öffnen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άνοιγμα φύλλου κοινής χρήσης"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Share Sheet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir menú de compartir"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa jakovalikko"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir le menu de partage"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka Lembar Berbagi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri menu di condivisione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有シートを開く"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpne delingsmenyen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open deelpaneel"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz arkusz udostępniania"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir menu de compartilhamento"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть меню «Поделиться»"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna delningsmenyn"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดแผ่นแชร์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaşma Sayfasını Aç"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở bảng chia sẻ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开共享菜单"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開分享選單"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유 창 열기"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
