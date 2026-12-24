@@ -9,6 +9,9 @@
 //          LeeoSupportSection<MyAppSpec>(showInbox: masterModeEnabled)
 //      }
 //
+//  새로 짜는 설정 화면은 이것을 직접 쓰지 않고 `LeeoSupportSections`(지원 · 정보 두 칸)나
+//  `LeeoSettingsList`(설정 뼈대)를 쓴다 — 모든 앱이 같은 칸, 같은 줄, 같은 순서다(Settings/LeeoSettingsSystem.swift).
+//
 
 // watchOS 에는 없다 — 리뷰 요청 · 메일 · 인박스가 손목에는 없다.
 #if !os(watchOS)
@@ -18,6 +21,17 @@ import StoreKit
 #endif
 
 public struct LeeoSupportSection<Spec: LeeoAppSpec>: View {
+    /// 어느 줄을 세울지. 한 칸에 열 줄 가까이 서던 것을 둘로 나눈다.
+    public enum Part: Sendable {
+        /// 예전처럼 한 칸에 모두(앞으로 만들 기능 · 친구에게 소개하기는 앱이 따로 단다).
+        case all
+        /// 사용자가 말을 거는 줄: 피드백 · 리뷰 · 앞으로 만들 기능 · 친구에게 소개하기.
+        case support
+        /// 읽고 확인하는 줄: Siri와 단축어 · 함께 쓰는 앱 · 내 데이터는 어디에 · 약관 · 백업 · 버전.
+        case about
+    }
+
+    private let part: Part
     private let showInbox: Bool
     private let emailFallback: ((String, String) -> Bool)?
     private let showLegalLinks: Bool
@@ -34,12 +48,14 @@ public struct LeeoSupportSection<Spec: LeeoAppSpec>: View {
     ///     기본 true - 보내는 것을 끌 길이 모든 앱에 있어야 한다. `LeeoDataPromiseLink` 를 따로 둔 앱만 false 로 둔다.
     ///   - emailFallback: 앱 자체 메일 컴포저 (LeeoFeedbackView와 동일 규약)
     public init(
+        part: Part = .all,
         showInbox: Bool = false,
         showLegalLinks: Bool = true,
         showFamily: Bool = true,
         showDataPromise: Bool = true,
         emailFallback: ((String, String) -> Bool)? = nil
     ) {
+        self.part = part
         self.showInbox = showInbox
         self.showLegalLinks = showLegalLinks
         self.showFamily = showFamily
@@ -59,6 +75,12 @@ public struct LeeoSupportSection<Spec: LeeoAppSpec>: View {
     }
 
     public var body: some View {
+        if part != .about { supportRows }
+        if part != .support { aboutRows }
+    }
+
+    @ViewBuilder
+    private var supportRows: some View {
         NavigationLink(destination: LeeoFeedbackView<Spec>(emailFallback: emailFallback)) {
             Label(L("피드백 보내기", comment: "Feedback view title"),
                   systemImage: "envelope.badge")
@@ -77,6 +99,19 @@ public struct LeeoSupportSection<Spec: LeeoAppSpec>: View {
         } label: {
             Label(L("리뷰 남기기", comment: "Write a review entry"), systemImage: "star.bubble")
         }
+        // 두 칸으로 나눈 설정에서는 이 두 줄도 여기서 단다 — 앱마다 자리가 달라지지 않게.
+        if part == .support {
+            if !Spec.roadmap.isEmpty {
+                NavigationLink(destination: LeeoRoadmapView<Spec>()) {
+                    Label(LeeoRoadmapText.entry, systemImage: "map")
+                }
+            }
+            LeeoShareAppLink<Spec>()
+        }
+    }
+
+    @ViewBuilder
+    private var aboutRows: some View {
         // Siri와 단축어 — 앱이 App Shortcuts 를 내놓았으면 모든 앱에 같은 자리에 뜬다
         if !LeeoShortcuts.current.isEmpty {
             NavigationLink(destination: LeeoShortcutsView(appName: Spec.displayName)) {

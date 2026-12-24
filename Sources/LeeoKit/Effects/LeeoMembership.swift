@@ -245,6 +245,15 @@ public struct LeeoPlanLink<Spec: LeeoAppSpec>: View {
         followsReceipt = false
     }
 
+    /// 카드 아래에 구독을 다루는 단추(구독 관리 · 평생으로 바꾸기)를 함께 둔다 — 설정의 요금제 칸에서 이리로 옮겨 온 줄이다.
+    public init<Row: View, Plans: View, Manage: View>(_ plan: LeeoPlan?, @ViewBuilder label: () -> Row,
+                                                      @ViewBuilder plans: @escaping () -> Plans,
+                                                      @ViewBuilder manage: @escaping () -> Manage) {
+        self.label = AnyView(label())
+        card = plan.map { LeeoMemberCardView($0, plans: plans, manage: manage) }
+        followsReceipt = false
+    }
+
     /// 이 앱의 영수증만 보고 카드를 세운다. 열린 기능과 요금제로 가는 길이 없으니 새로 쓰지 않는다.
     public init<Row: View>(@ViewBuilder label: () -> Row) {
         self.label = AnyView(label())
@@ -321,11 +330,21 @@ public struct LeeoMemberCardView<Spec: LeeoAppSpec>: View {
     @State private var showsPlans = false
     private let plan: LeeoPlan?
     private let plans: (() -> AnyView)?
+    /// 구독을 다루는 단추들(구독 관리 · 평생으로 바꾸기). '요금제 보기' 아래에 선다.
+    private var manage: (() -> AnyView)?
 
     /// - Parameter plans: 앱의 요금제 화면(페이월). 시트로 뜨므로 닫기 단추가 있는 것을 넘긴다.
     public init<Plans: View>(_ plan: LeeoPlan, @ViewBuilder plans: @escaping () -> Plans) {
         self.plan = plan
         self.plans = { AnyView(plans()) }
+    }
+
+    /// - Parameter manage: 구독을 다루는 단추들. 구독 중이 아니면 아무것도 그리지 않으면 된다.
+    public init<Plans: View, Manage: View>(_ plan: LeeoPlan, @ViewBuilder plans: @escaping () -> Plans,
+                                           @ViewBuilder manage: @escaping () -> Manage) {
+        self.plan = plan
+        self.plans = { AnyView(plans()) }
+        self.manage = { AnyView(manage()) }
     }
 
     /// 이 앱의 영수증만 보고 카드를 세운다. 열린 기능과 요금제로 가는 길이 없으니 새로 쓰지 않는다.
@@ -381,6 +400,14 @@ public struct LeeoMemberCardView<Spec: LeeoAppSpec>: View {
             .controlSize(.large)
             .tint(theme.accent)
             .padding(.top, 8)
+            if let manage {
+                VStack(spacing: 12) { manage() }
+                    .font(.body)
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                    .tint(theme.accent)
+                    .frame(maxWidth: .infinity)
+            }
         }
         .frame(maxWidth: 520, alignment: .leading)
     }
