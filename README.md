@@ -488,6 +488,15 @@ LeeoShareAppLink<MyAppSpec>()
 - 문구(`LeeoShareText`)는 패키지 카탈로그에 23개 언어로 들어 있다. 앱 카탈로그에 다시 적지 않는다.
 - 유료 기능이 있는 앱도 둔다. Pro 선물(`LeeoGiftConfig`)은 사서 주는 것이고, 이것은 그냥 알려 주는 것이다.
 
+## 공유 창 맨 앞에 두기 (LeeoShareFavoriteRow, v3.100)
+
+공유 확장(`com.apple.share-services`)이 있는 앱은 다른 앱의 공유 창에서 앱 줄 끝에 묻힌다. 순서는 사용자만 바꿀 수 있어서,
+더 보기 → 편집 → 즐겨찾기 맨 위로 가는 길을 보여 주고 공유 창을 바로 열어 준다. AirDrop 은 늘 맨 앞이다.
+
+- 앱에 공유 확장이 묶여 있으면 `LeeoSupportSection` 에 줄이 **저절로** 선다. 앱이 할 일은 LeeoKit 을 올리는 것뿐이다.
+- 지원 칸을 직접 그리는 앱은 설정에 `LeeoShareFavoriteRow()` 한 줄. 확장이 없는 앱에서는 아무것도 그리지 않는다.
+- 이름은 확장의 `CFBundleDisplayName`(공유 창에 보이는 이름)을 쓴다. 아이폰 · 아이패드에서만 보인다.
+
 ## 공유 카드 틀 (LeeoShareCard, v3.92)
 
 앱이 굽는 공유 그림(문장 · 초대 · 기록 카드)을 감싸, 아래에 조용한 띠(둥근 앱 아이콘 · 앱 이름 ·

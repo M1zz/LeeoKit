@@ -85,7 +85,7 @@ public struct LeeoShareFavoriteView: View {
         [L("공유 창에서 앱 줄을 끝까지 넘겨 ‘더 보기’를 눌러요.", comment: "Share favorite: step 1. 'More' must match the iOS share sheet"),
          L("위쪽의 ‘편집’을 눌러요.", comment: "Share favorite: step 2. 'Edit' must match the iOS share sheet"),
          String(format: L("%@ 옆의 더하기를 눌러 ‘즐겨찾기’에 넣어요.", comment: "Share favorite: step 3. %@ = app name. 'Favorites' must match the iOS share sheet"), target.name),
-         L("손잡이를 끌어 ‘즐겨찾기’ 맨 위로 올리고 ‘완료’를 눌러요.", comment: "Share favorite: step 4. 'Favorites' and 'Done' must match the iOS share sheet")]
+         L("손잡이를 끌어 ‘즐겨찾기’ 맨 위로 올리고 ✓(완료)를 눌러요.", comment: "Share favorite: step 4. 'Favorites' and 'Done' must match the iOS share sheet; iOS 26+ shows only the checkmark")]
     }
 
     public var body: some View {
