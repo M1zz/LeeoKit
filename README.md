@@ -394,7 +394,7 @@ RootView()
   (`MyAppSpec.appStoreID` 지정 시 작성 페이지 딥링크, 없으면 시스템 평점 프롬프트)
 - App Store ID(선택): `LeeoAppSpec`에 `static let appStoreID: String? = "1234567890"`
 
-## 설정 화면의 공통 시스템 (LeeoSettingsList · LeeoPlanSection, v3.101) — 어느 앱을 열어도 같은 자리에 같은 줄
+## 설정 화면의 공통 시스템 (LeeoSettingsList · LeeoPlanSection, v4.0) — 어느 앱을 열어도 같은 자리에 같은 줄
 
 칸 순서 · 줄 순서 · 문구 · 심볼은 LeeoKit 이 정하고, 앱은 고유 설정만 끼운다.
 
@@ -439,6 +439,36 @@ LeeoSettingsList<MyAppSpec> { LeeoCheerSection<MyAppSpec>(tipJar: tipJar) } cont
 
 - 주 구독처럼 사다리 밖의 기간은 '다른 기간 보기' 안에 선다. 상품은 그대로 판다.
 - 할인이 5% 미만이거나 평생이 연의 1배 이하 · 5배 초과면 그 말은 서지 않는다. 값이 뒤집히면(`isInverted`) DEBUG 빌드가 콘솔에 알린다.
+
+## 상태 표시 (LeeoStatus, v4.0) — 불러오는 중 · 비어 있음 · 실패 · 오프라인
+
+화면의 한 구역이 내용 대신 보여 주는 것. 문구 · 모양 · 다시 시도 단추는 LeeoKit 이 그린다 —
+앱마다 "불러오는 중...", "네트워크 연결을 확인해주세요" 를 따로 쓰지 않는다.
+
+```swift
+@State private var status: LeeoStatus? = .loading()
+
+List { … }
+    .leeoStatus(status, retry: { await load() })      // nil 이면 내용 그대로
+
+func load() async {
+    do {
+        items = try await fetch()
+        status = items.isEmpty ? .empty(title: "아직 기록이 없어요", message: "첫 기록을 남겨 보세요") : nil
+    } catch {
+        status = LeeoStatus(error: error)              // 인터넷이 없어 난 오류는 스스로 .offline
+    }
+}
+```
+
+- 상태는 넷: `.loading("…")` · `.empty(title:message:symbol:)` · `.failed("…")` · `.offline`. 글을 비우면 공통 문구가 선다.
+- **오프라인은 스스로 안다.** 인터넷이 끊겨 있으면 `.failed` 도 "인터넷에 연결되어 있지 않아요 · 연결되면 다시 불러올게요" 로
+  보이고, 이어지는 순간 `retry` 를 스스로 부른다(이때는 단추가 없다). 끊긴 것을 모를 때만 [다시 시도] 가 선다.
+- 비어 있음의 글은 앱마다 다르므로 앱이 준다(앱의 번역 파일에). 나머지 문구는 24개 언어로 들어 있다.
+- 좁은 자리(목록의 한 줄 · 카드 안)는 `LeeoStatusView(status, layout: .row, retry:)`.
+- 알림창으로 알리는 오류는 `.leeoErrorAlert($errorMessage, retry:)` — 제목 "문제가 생겼어요", [다시 시도] · [확인].
+- 인터넷 상태만 필요하면 `LeeoNetwork.shared.isOnline`(알기 전까지는 이어진 것으로 본다).
+- 시스템 오류 글(`localizedDescription`)은 보이지 않는다. 사용자에게 보일 글이 있으면 `.failed("…")` 로 직접 준다.
 
 ## 페이월 · 인앱 결제 (StoreKit 2)
 
@@ -906,6 +936,12 @@ PublicHolidays.isReliable(2031, country: .korea) // 그해 날짜가 확정인�
 - 앱 이름(교차 홍보 카드)은 그 언어의 **스토어 이름**을 쓴다. 한국어 이름을 다른 언어 값에 남기지 않는다.
 - 숫자가 붙는 줄(`%d일` 등)은 cs·pl 처럼 꼴이 여럿인 언어에서 복수형(variations)으로 넣는다.
 - 앱도 같은 모양이면 같은 세 가지(개발 지역 en · `CFBundleLocalizations` · 카탈로그 ko 값)가 필요하다.
+
+## 4.0 마이그레이션
+
+깨지는 변경은 없다. 3.x 에서 쓰던 코드는 그대로 빌드된다. 버전만 올리면 달라지는 것은 요금제 화면(`LeeoPaywallView`)의
+줄 순서와 문구 — 월 → 연 → 평생, 연간이 먼저 골라져 있다. 새로 쓸 수 있는 것은 설정 뼈대(`LeeoSettingsList`)와
+상태 표시(`LeeoStatus`).
 
 ## 3.0 마이그레이션
 

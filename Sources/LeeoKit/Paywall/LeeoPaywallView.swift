@@ -360,16 +360,20 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
                 }
                 .disabled(store.isRestoring)
                 .accessibilityLabel(L("구매 복원", comment: "Paywall: restore purchases"))
+                #if !os(watchOS)
                 if LeeoOfferCodeSheet.isSupported {
                     Button(L("코드 사용", comment: "Paywall: redeem an App Store offer code")) { redeemingCode = true }
                 }
+                #endif
             }
             .font(.body)
             .tint(theme.accent)
             .frame(minHeight: 44)
+            #if !os(watchOS)
             .modifier(LeeoOfferCodeSheet(isPresented: $redeemingCode) {
                 Task { await store.refreshEntitlements() }
             })
+            #endif
 
             // 구독 안내는 구독 상품을 팔 때만. 평생 상품만 파는 앱에 "해지할 수 있어요"를
             // 띄우면 구독인 줄 알고 망설이게 되고, 사실과도 다르다.
