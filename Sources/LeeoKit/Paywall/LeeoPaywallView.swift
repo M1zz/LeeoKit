@@ -91,9 +91,14 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
                 tierPicker
             }
         } plans: {
-            productSection
+            if !ownsForever { productSection }
         } button: {
-            purchaseButton
+            // 평생을 가진 사람에게는 더 팔지 않는다 — 회원 카드의 '요금제 보기' 로 다시 볼 수 있다.
+            if ownsForever {
+                LeeoPrimaryButton(title: L("닫기", comment: "Paywall: close")) { dismiss() }
+            } else {
+                purchaseButton
+            }
         } details: {
             VStack(spacing: 16) {
                 if let error = store.lastError, !visibleProducts.isEmpty {
@@ -393,6 +398,11 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
     private var visibleProducts: [Product] {
         guard let tier = selectedTier else { return store.products }
         return tier.productIDs.compactMap { id in store.products.first { $0.id == id } }
+    }
+
+    /// 지금 보이는 등급의 평생 상품을 이미 가졌는지
+    private var ownsForever: Bool {
+        visibleProducts.contains { $0.type == .nonConsumable && store.purchasedProductIDs.contains($0.id) }
     }
 
     /// 페이월을 닫아도 되는지 — 고른(또는 방금 막힌 기능이 요구하는) 등급에 닿았는지

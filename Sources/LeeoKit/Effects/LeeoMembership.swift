@@ -12,7 +12,10 @@
 //  카드는 설정의 요금제 줄을 눌러 들어간 화면에 있다. 앱은 지금 요금제를 보여 주는 줄을 감싸기만 한다 —
 //  요금제가 없으면 감싼 줄이 그대로 보이고, 있으면 눌러서 카드로 들어간다.
 //
-//      LeeoPlanLink<MyAppSpec> { LabeledContent("지금 쓰는 칸", value: tier.title) }
+//      LeeoPlanLink<MyAppSpec>(plan) { LabeledContent("지금 쓰는 칸", value: tier.title) } plans: { PaywallView() }
+//
+//  `plan` 은 **앱이 아는 지금 요금제**(`LeeoPlan`)다. 무료면 nil. 카드 아래에 열린 기능과 '요금제 보기' 가 함께 선다(v3.99).
+//  다른 쪽 앱에서 샀거나 언제나 평생 패스로 열린 사람은 이 앱에 영수증이 없으니, 앱이 넘겨 주어야 카드가 선다.
 //
 //  그런 줄이 없는 앱은 `LeeoMemberCardRow<MyAppSpec>()` 한 줄. 요금제 이름이 적힌 줄이고 산 사람에게만 선다.
 //
@@ -169,12 +172,54 @@ public enum LeeoMemberCardText {
     public static var entry: String { L("내 회원 카드", comment: "Member card: settings entry") }
     /// 요금제 없이 응원만 한 사람의 카드 이름.
     public static var thanks: String { L("고마운 사람", comment: "Member card: title for someone who only tipped") }
+    /// 카드 아래, 앱의 요금제 화면을 여는 단추.
+    public static var seePlans: String { L("요금제 보기", comment: "Support ask: button that opens the app's plans (paywall)") }
     /// 등급 표 머리.
     public static var grades: String { L("카드 등급", comment: "Member card: grade table header") }
     /// 등급 표 아래.
     public static var footnote: String {
         L("요금제와 응원 중 높은 쪽으로 카드가 정해져요. 폰을 기울여 보세요.",
           comment: "Member card: footnote under the grade table")
+    }
+}
+
+// MARK: - 앱이 아는 지금 요금제
+
+/// 지금 쓰는 유료 요금제와 그것이 여는 것들. 무료면 만들지 않는다(nil).
+public struct LeeoPlan {
+    /// 그 요금제에서 열린 기능 하나. 페이월에 적은 말과 같은 말을 쓴다.
+    public struct Feature {
+        /// SF Symbol 이름.
+        public let icon: String
+        public let title: String
+        public let detail: String?
+
+        public init(icon: String, title: String, detail: String? = nil) {
+            self.icon = icon
+            self.title = title
+            self.detail = detail
+        }
+
+        /// 페이월에 쓰던 잠금 기능 그대로.
+        public init(_ feature: some LeeoProFeature) {
+            self.init(icon: feature.leeoIcon, title: feature.leeoTitle, detail: feature.leeoDetail)
+        }
+    }
+
+    /// 카드의 금속을 정한다: "plus" 실버, "max" 플래티넘, 나머지 골드.
+    public let id: String
+    /// 카드 가운데 큰 글자. 예: "Pro"
+    public let name: String
+    /// 카드 아래 한 문장. 없어도 된다.
+    public let summary: String?
+    /// 새로 열린 것부터, 아래 요금제에서 열린 것까지.
+    public let features: [Feature]
+
+    public init(id: String, name: String, summary: String? = nil, features: [Feature]) {
+        self.id = id
+        self.name = name
+        self.summary = summary
+        self.features = features
     }
 }
 
@@ -188,11 +233,29 @@ public struct LeeoPlanLink<Spec: LeeoAppSpec>: View {
     @ObservedObject private var membership = LeeoMembership.shared
     /// 앱이 `LeeoPlanLink<MyAppSpec> { … }` 처럼 Spec 하나만 적게, 줄의 타입은 여기서 감춘다.
     private let label: AnyView
+    /// 앱이 요금제를 넘겼을 때의 카드 화면. 넘겼는데 무료면 nil 이고, 그때는 줄이 그대로 보인다.
+    private let card: LeeoMemberCardView<Spec>?
+    private let followsReceipt: Bool
 
-    public init<Row: View>(@ViewBuilder label: () -> Row) { self.label = AnyView(label()) }
+    /// 앱이 아는 요금제로 카드를 세운다. `plans` 는 앱의 요금제 화면(페이월) — '요금제 보기' 가 시트로 띄운다.
+    public init<Row: View, Plans: View>(_ plan: LeeoPlan?, @ViewBuilder label: () -> Row,
+                                        @ViewBuilder plans: @escaping () -> Plans) {
+        self.label = AnyView(label())
+        card = plan.map { LeeoMemberCardView($0, plans: plans) }
+        followsReceipt = false
+    }
+
+    /// 이 앱의 영수증만 보고 카드를 세운다. 열린 기능과 요금제로 가는 길이 없으니 새로 쓰지 않는다.
+    public init<Row: View>(@ViewBuilder label: () -> Row) {
+        self.label = AnyView(label())
+        card = nil
+        followsReceipt = true
+    }
 
     public var body: some View {
-        if membership.grade != nil {
+        if let card {
+            NavigationLink { card } label: { label }
+        } else if followsReceipt, membership.grade != nil {
             NavigationLink { LeeoMemberCardView<Spec>() } label: { label }
         } else {
             label
@@ -204,17 +267,37 @@ public struct LeeoPlanLink<Spec: LeeoAppSpec>: View {
 /// 지금 요금제를 보여 주는 줄이 이미 있는 앱은 이것 대신 그 줄을 `LeeoPlanLink` 로 감싼다.
 public struct LeeoMemberCardRow<Spec: LeeoAppSpec>: View {
     @ObservedObject private var membership = LeeoMembership.shared
+    private let plan: LeeoPlan?
+    private let card: LeeoMemberCardView<Spec>
+    private let followsReceipt: Bool
 
-    public init() {}
+    /// 앱이 아는 요금제로 카드를 세운다. 무료(nil)면 줄이 없다.
+    public init<Plans: View>(_ plan: LeeoPlan?, @ViewBuilder plans: @escaping () -> Plans) {
+        self.plan = plan
+        card = plan.map { LeeoMemberCardView($0, plans: plans) } ?? LeeoMemberCardView()
+        followsReceipt = false
+    }
+
+    /// 이 앱의 영수증만 보고 카드를 세운다. 열린 기능과 요금제로 가는 길이 없으니 새로 쓰지 않는다.
+    public init() {
+        plan = nil
+        card = LeeoMemberCardView()
+        followsReceipt = true
+    }
+
+    private var grade: LeeoCardGrade? {
+        plan.flatMap { .of(planID: $0.id, supporter: membership.supporter) }
+            ?? (followsReceipt ? membership.grade : nil)
+    }
 
     public var body: some View {
-        if let grade = membership.grade {
+        if let grade {
             NavigationLink {
-                LeeoMemberCardView<Spec>()
+                card
             } label: {
                 Label {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(membership.cardTitle)
+                        Text(plan?.name ?? membership.cardTitle)
                         Text(LeeoMemberCardText.entry)
                             .foregroundStyle(.secondary)
                     }
@@ -230,56 +313,125 @@ public struct LeeoMemberCardRow<Spec: LeeoAppSpec>: View {
 
 // MARK: - 카드 화면
 
-/// 내 카드를 크게 보이고, 그 아래 등급과 닿는 길을 적는다. 브론즈(응원만)는 이 화면에 올 수 없으니 적지 않는다.
+/// 내 카드를 크게 보이고, 그 아래 열린 기능들과 '요금제 보기' 를 둔다.
+/// 앱이 요금제를 넘기지 않으면(옛 방식) 등급과 닿는 길을 적는다. 브론즈(응원만)는 이 화면에 올 수 없으니 적지 않는다.
 public struct LeeoMemberCardView<Spec: LeeoAppSpec>: View {
     @ObservedObject private var membership = LeeoMembership.shared
     @Environment(\.leeoStyle) private var theme
+    @State private var showsPlans = false
+    private let plan: LeeoPlan?
+    private let plans: (() -> AnyView)?
 
-    public init() {}
+    /// - Parameter plans: 앱의 요금제 화면(페이월). 시트로 뜨므로 닫기 단추가 있는 것을 넘긴다.
+    public init<Plans: View>(_ plan: LeeoPlan, @ViewBuilder plans: @escaping () -> Plans) {
+        self.plan = plan
+        self.plans = { AnyView(plans()) }
+    }
+
+    /// 이 앱의 영수증만 보고 카드를 세운다. 열린 기능과 요금제로 가는 길이 없으니 새로 쓰지 않는다.
+    public init() {
+        plan = nil
+        plans = nil
+    }
+
+    private var grade: LeeoCardGrade? {
+        plan.map { .of(planID: $0.id, supporter: membership.supporter) } ?? membership.grade
+    }
 
     public var body: some View {
         ScrollView {
             VStack(spacing: 28) {
-                if let grade = membership.grade {
+                if let grade {
                     LeeoMemberCard(appName: Spec.displayName,
-                                   tier: membership.cardTitle,
+                                   tier: plan?.name ?? membership.cardTitle,
                                    grade: grade,
                                    caption: membership.supporter?.title)
                         .frame(maxWidth: 340)
                         .padding(.top, 12)
                 }
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(LeeoMemberCardText.grades)
-                        .font(.headline)
-                        .padding(.bottom, 10)
-                    ForEach(LeeoCardGrade.allCases.reversed().filter { $0 > .bronze }, id: \.self) { grade in
-                        HStack(spacing: 12) {
-                            Circle()
-                                .fill(LinearGradient(colors: grade.metal, startPoint: .top, endPoint: .bottom))
-                                .frame(width: 18, height: 18)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(grade.title).font(.body.weight(.semibold))
-                                Text(grade.howTo).font(.footnote).foregroundStyle(.secondary)
-                            }
-                            Spacer(minLength: 0)
-                            if grade == membership.grade {
-                                Image(systemName: "checkmark.circle.fill").foregroundStyle(theme.accent)
-                            }
-                        }
-                        .padding(.vertical, 8)
-                        .accessibilityElement(children: .combine)
-                    }
-                    Text(LeeoMemberCardText.footnote)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .padding(.top, 12)
+                if let plan {
+                    opened(by: plan)
+                } else {
+                    gradeTable
                 }
-                .frame(maxWidth: 520, alignment: .leading)
             }
             .padding(20)
             .frame(maxWidth: .infinity)
         }
-        .navigationTitle(LeeoMemberCardText.entry)
+        .navigationTitle(plan?.name ?? LeeoMemberCardText.entry)
+        .sheet(isPresented: $showsPlans) { plans?() }
+    }
+
+    private func opened(by plan: LeeoPlan) -> some View {
+        VStack(alignment: .leading, spacing: 20) {
+            if let summary = plan.summary {
+                Text(summary)
+                    .font(.body)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 8)
+            }
+            ForEach(plan.features.indices, id: \.self) { row(plan.features[$0]) }
+            Button { showsPlans = true } label: {
+                Text(LeeoMemberCardText.seePlans)
+                    .font(.body.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 6)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+            .tint(theme.accent)
+            .padding(.top, 8)
+        }
+        .frame(maxWidth: 520, alignment: .leading)
+    }
+
+    private func row(_ feature: LeeoPlan.Feature) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 14) {
+            Image(systemName: feature.icon)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(theme.accent)
+                .frame(width: 26)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(feature.title).font(.body.weight(.semibold))
+                if let detail = feature.detail {
+                    Text(detail).font(.body).foregroundStyle(.secondary)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var gradeTable: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(LeeoMemberCardText.grades)
+                .font(.headline)
+                .padding(.bottom, 10)
+            ForEach(LeeoCardGrade.allCases.reversed().filter { $0 > .bronze }, id: \.self) { grade in
+                HStack(spacing: 12) {
+                    Circle()
+                        .fill(LinearGradient(colors: grade.metal, startPoint: .top, endPoint: .bottom))
+                        .frame(width: 18, height: 18)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(grade.title).font(.body.weight(.semibold))
+                        Text(grade.howTo).font(.footnote).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                    if grade == membership.grade {
+                        Image(systemName: "checkmark.circle.fill").foregroundStyle(theme.accent)
+                    }
+                }
+                .padding(.vertical, 8)
+                .accessibilityElement(children: .combine)
+            }
+            Text(LeeoMemberCardText.footnote)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .padding(.top, 12)
+        }
+        .frame(maxWidth: 520, alignment: .leading)
     }
 }
 
