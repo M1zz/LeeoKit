@@ -64,8 +64,8 @@ public struct LeeoShareFavoriteRow: View {
     public init() {}
 
     public var body: some View {
-        // 맥에서 도는 아이폰 앱은 공유 창이 달라 이 길이 맞지 않는다.
-        if let target = LeeoShareExtension.current, !ProcessInfo.processInfo.isiOSAppOnMac {
+        // 맥(Catalyst · 맥에서 도는 아이폰 앱)은 공유 창이 달라 이 길이 맞지 않는다. 둘 다 isMacCatalystApp 이다.
+        if let target = LeeoShareExtension.current, !ProcessInfo.processInfo.isMacCatalystApp {
             NavigationLink(destination: LeeoShareFavoriteView(target)) {
                 Label(LeeoShareFavoriteText.entry, systemImage: "square.and.arrow.up.on.square")
             }
