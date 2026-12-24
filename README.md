@@ -495,7 +495,7 @@ LeeoShareAppLink<MyAppSpec>()
 
 - 앱에 공유 확장이 묶여 있으면 `LeeoSupportSection` 에 줄이 **저절로** 선다. 앱이 할 일은 LeeoKit 을 올리는 것뿐이다.
 - 지원 칸을 직접 그리는 앱은 설정에 `LeeoShareFavoriteRow()` 한 줄. 확장이 없는 앱에서는 아무것도 그리지 않는다.
-- 이름은 확장의 `CFBundleDisplayName`(공유 창에 보이는 이름)을 쓴다. 아이폰 · 아이패드에서만 보인다.
+- 이름은 앱의 `CFBundleDisplayName` 을 쓴다. 확장 이름이 따로 있어도 공유 창에는 앱 이름이 보인다. 아이폰 · 아이패드에서만 보인다.
 
 ## 공유 카드 틀 (LeeoShareCard, v3.92)
 
