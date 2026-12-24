@@ -68,12 +68,28 @@ public enum LeeoShortcuts {
     /// `${member}` 같은 고를 칸은 Siri 가 듣고 채우는 자리라 글로는 보여 줄 것이 없다. 그래서 칸 없이
     /// 끝까지 말이 되는 문장을 먼저 고르고, 모든 문장에 칸이 있으면 첫 문장의 칸을 "…" 로 보인다.
     public static func phrase(_ shortcut: LeeoAppShortcut, appName: String, in bundle: Bundle = .main) -> String? {
-        let lines = shortcut.phraseKeys.map { key in
-            bundle.localizedString(forKey: key, value: key, table: "AppShortcuts")
-                .replacingOccurrences(of: "${applicationName}", with: appName)
+        let lines = phrases(shortcut, in: bundle).map {
+            $0.replacingOccurrences(of: "${applicationName}", with: appName)
         }
         if let whole = lines.first(where: { !$0.contains("${") }) { return whole }
         return lines.first?.replacingOccurrences(of: #"\$\{[^}]*\}"#, with: "…", options: .regularExpression)
+    }
+
+    /// 지금 언어의 말들.
+    ///
+    /// 번역 파일이 단축어 하나의 말을 한 묶음(`stringSet`)으로 적으면 빌드는 말마다 키를 두지 않고
+    /// `#!SET#!_<첫 문장>[0]`, `[1]` … 로 남긴다. 묶음이 있으면 그것을, 없으면 말마다 번역을 읽는다.
+    private static func phrases(_ shortcut: LeeoAppShortcut, in bundle: Bundle) -> [String] {
+        func translated(_ key: String) -> String? {
+            let text = bundle.localizedString(forKey: key, value: "", table: "AppShortcuts")
+            return text.isEmpty || text == key ? nil : text
+        }
+        if let first = shortcut.phraseKeys.first {
+            var set: [String] = []
+            while let next = translated("#!SET#!_\(first)[\(set.count)]") { set.append(next) }
+            if !set.isEmpty { return set }
+        }
+        return shortcut.phraseKeys.map { translated($0) ?? $0 }
     }
 
     /// 단축어 이름의 번역이 빠진 언어. 키마다 `[언어]`.
