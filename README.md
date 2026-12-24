@@ -394,6 +394,52 @@ RootView()
   (`MyAppSpec.appStoreID` 지정 시 작성 페이지 딥링크, 없으면 시스템 평점 프롬프트)
 - App Store ID(선택): `LeeoAppSpec`에 `static let appStoreID: String? = "1234567890"`
 
+## 설정 화면의 공통 시스템 (LeeoSettingsList · LeeoPlanSection, v3.101) — 어느 앱을 열어도 같은 자리에 같은 줄
+
+칸 순서 · 줄 순서 · 문구 · 심볼은 LeeoKit 이 정하고, 앱은 고유 설정만 끼운다.
+
+| 칸 | 줄 | 누가 그리나 |
+|---|---|---|
+| 요금제와 응원 | 지금 쓰는 칸 · 올리기 · 개발자 응원하기 · 선물하기 | `LeeoPlanSection` (무료 앱은 `LeeoCheerSection` 한 줄) |
+| 앱 고유 설정 | 그 앱만의 설정 | 앱 |
+| 지원 | 피드백 보내기 · 리뷰 남기기 · 앞으로 만들 기능 · 친구에게 소개하기 | `LeeoSupportSections` |
+| 정보 | Siri와 단축어 · 함께 쓰는 앱 · 내 데이터는 어디에 · 약관 · 백업 · 버전 | `LeeoSupportSections` |
+
+```swift
+LeeoSettingsList<MyAppSpec> {
+    LeeoPlanSection<MyAppSpec>(tiers: ["Plus", "Pro"], plan: plans.tier.plan,   // 무료면 nil
+                               tipJar: plans.tipJar, gifts: plans.store.gifts) {
+        PaywallView()                                    // 요금제 화면
+    } manage: {
+        if plans.subscription != nil { Button("구독 관리") { managing = true } }   // 내 회원 카드 아래에 선다
+    }
+} content: {
+    Section("알림") { … }                                 // 그 앱만의 설정
+}
+
+// 요금제가 없는 무료 앱
+LeeoSettingsList<MyAppSpec> { LeeoCheerSection<MyAppSpec>(tipJar: tipJar) } content: { … }
+```
+
+- 설정을 `Form` 이나 자체 틀로 그리는 앱은 뼈대 대신 칸만 쓴다: `LeeoPlanSection` … 앱의 칸 … `LeeoSupportSections<MyAppSpec>()`.
+- 요금제 칸은 네 줄까지다. **구독 관리 · 평생으로 바꾸기는 내 회원 카드 안(`manage`)**, **구매 복원 · 코드 사용은 요금제 화면 아래**에 있다. 설정에 따로 두지 않는다.
+- 올리기 줄의 글은 `tiers` 와 지금 등급으로 정해진다: 무료 "Plus · Pro 보기", 중간 "Pro로 올리기", 맨 위는 줄이 없다.
+- 선물하기 줄은 `LeeoGiftLink<MyAppSpec>(gifts:)` — 앱마다 베껴 쓰던 `GiftLink` 를 대신한다.
+- `LeeoSupportSection` 은 그대로 쓸 수 있다(`part: .all`). 두 칸으로 나눈 쪽은 앞으로 만들 기능 · 친구에게 소개하기를 스스로 달므로, 옮길 때 앱이 따로 달던 두 줄을 지운다.
+
+### 요금제 화면의 사다리 (LeeoPriceLadder)
+
+`LeeoPaywallView` 는 월 → 연 → 평생을 언제나 이 차례로 세우고 연을 처음 골라 둔다. 줄마다 바로 윗줄보다 얼마나 이득인지를 **App Store 가 준 실제 값으로** 적는다.
+
+| 줄 | 적는 말 |
+|---|---|
+| 월 | 1년이면 ₩39,600 |
+| 연 | 월 ₩642꼴 · 월 구독 2.3달 치 값, `80% 할인` 딱지, ₩39,600 을 긋는다 |
+| 평생 | 연 구독 2.2년 치 값 · 3년째부터 ₩0, `한 번만` 딱지 |
+
+- 주 구독처럼 사다리 밖의 기간은 '다른 기간 보기' 안에 선다. 상품은 그대로 판다.
+- 할인이 5% 미만이거나 평생이 연의 1배 이하 · 5배 초과면 그 말은 서지 않는다. 값이 뒤집히면(`isInverted`) DEBUG 빌드가 콘솔에 알린다.
+
 ## 페이월 · 인앱 결제 (StoreKit 2)
 
 앱마다 결제 코드를 새로 짜지 않는다. 계약에 상품 ID만 채우면 로드·구매·복원·권한 판정은

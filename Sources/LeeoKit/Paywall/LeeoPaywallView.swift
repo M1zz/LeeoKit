@@ -47,6 +47,9 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
     @State private var selectedTierID: String?
     /// 무료 체험을 받을 수 있는 상품 → 체험 일수. 체험 오퍼가 있고 이 사람이 아직 안 받은 상품만.
     @State private var trialDays: [String: Int] = [:]
+    /// 사다리 세 줄(월 · 연 · 평생) 밖의 기간(주 등)을 펼쳤는지.
+    @State private var showsOtherTerms = false
+    @State private var redeemingCode = false
 
     private let hasConfig: Bool
 
@@ -119,6 +122,11 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
             await store.loadProducts()
             selectDefault()
             await loadTrials()
+            #if DEBUG
+            if ladder.isInverted {
+                print("⚠️ [LeeoPaywallView] 값이 뒤집혔다 — 연이 월 열두 달보다 싸지 않거나 평생이 연보다 비싸지 않다. App Store Connect 에서 값을 다시 정한다.")
+            }
+            #endif
         }
         .onChange(of: isSatisfied) { _, satisfied in
             if satisfied { onPurchased?(); dismiss() }
@@ -168,8 +176,15 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
         } else {
             // 연간 줄의 할인 배지가 줄 위로 살짝 올라오므로 간격과 위 여백을 둔다
             VStack(spacing: 20) {
-                ForEach(visibleProducts, id: \.id) { product in
+                ForEach(ladderProducts + (showsOtherTerms ? otherProducts : []), id: \.id) { product in
                     productRow(product)
+                }
+                if !otherProducts.isEmpty, !showsOtherTerms {
+                    Button(L("다른 기간 보기", comment: "Paywall: reveal the terms outside monthly, yearly and lifetime (e.g. weekly)")) {
+                        showsOtherTerms = true
+                    }
+                    .font(.body)
+                    .tint(theme.accent)
                 }
             }
             .padding(.top, 10)
@@ -185,7 +200,11 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
             price(product)
         }
         .overlay(alignment: .topTrailing) {
-            if let saving { savingBadge(saving) }
+            if let saving {
+                badge(String(format: L("%d%% 할인", comment: "Paywall badge: yearly saving vs monthly"), saving))
+            } else if product.id == lifetimeProduct?.id, ladder.lifetimeAsYears != nil {
+                badge(L("한 번만", comment: "Paywall badge on the lifetime row: pay once, no renewal. Keep it very short"))
+            }
         }
     }
 
@@ -206,20 +225,32 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
         return product.displayName
     }
 
-    /// 연간이면 한 달에 얼마꼴인지. 등급이 없는 앱은 상품 설명을 그대로 (할인 배지가 서면 설명은 겹치니 뺀다).
+    /// 줄마다 바로 윗줄보다 얼마나 이득인지를 실제 값으로 적는다(`LeeoPriceLadder`).
+    /// 월: 1년이면 얼마 · 연: 한 달에 얼마꼴, 월 구독 몇 달 치 · 평생: 연 구독 몇 년 치, 몇 년째부터 0원.
+    /// 등급이 없는 앱은 상품 설명을 그대로 (할인 배지가 서면 설명은 겹치니 뺀다).
     private func rowDetail(_ product: Product, saving: Int?) -> String? {
-        if let period = product.subscription?.subscriptionPeriod, period.unit == .year, period.value == 1,
-           (saving != nil || !tiers.isEmpty) {
-            let perMonth = (product.price / 12).formatted(product.priceFormatStyle)
-            return String(format: L("월 %@꼴", comment: "Paywall row: yearly price per month"), perMonth)
+        let style = product.priceFormatStyle
+        if product.id == monthlyProduct?.id, ladder.yearlySavingPercent != nil, let full = ladder.yearOfMonthly {
+            return String(format: L("1년이면 %@", comment: "Paywall monthly row: what twelve months of the monthly plan cost. %@ = price"),
+                          full.formatted(style))
         }
-        // 평생이면 연간 몇 년치인지 ("연 구독 3년치, 한 번만 내면 끝")
-        if product.type == .nonConsumable, let yearly = yearlyProduct, yearly.price > 0 {
-            let years = Int(NSDecimalNumber(decimal: product.price / yearly.price).doubleValue.rounded())
-            if years >= 2 { return String(format: L("연 구독 %d년치, 한 번만 내면 끝", comment: "Pricing ladder: lifetime equals N years of the subscription. %d = years"), years) }
+        if product.id == yearlyProduct?.id, saving != nil || !tiers.isEmpty, let perMonth = ladder.yearlyPerMonth {
+            let each = String(format: L("월 %@꼴", comment: "Paywall row: yearly price per month"), perMonth.formatted(style))
+            guard let months = ladder.yearlyAsMonths else { return each }
+            return each + " · " + String(format: L("월 구독 %@달 치 값", comment: "Paywall yearly row: the yearly price equals this many months of the monthly plan. %@ = number like 2.3"),
+                                         Self.short(months))
+        }
+        if product.id == lifetimeProduct?.id, let years = ladder.lifetimeAsYears, let from = ladder.lifetimeFreeFromYear {
+            return String(format: L("연 구독 %1$@년 치 값 · %2$d년째부터 %3$@", comment: "Paywall lifetime row: lifetime costs this many years of the yearly plan, and from year N on it costs nothing. %1$@ = number like 2.2, %2$d = year number, %3$@ = zero price like $0"),
+                          Self.short(years), from, Decimal(0).formatted(style))
         }
         if !tiers.isEmpty || saving != nil || product.description.isEmpty { return nil }
         return product.description
+    }
+
+    /// 소수 한 자리까지, 그 언어의 숫자 꼴로 ("2.3" · "2,3" · "2").
+    private static func short(_ value: Double) -> String {
+        value.formatted(.number.precision(.fractionLength(0...1)))
     }
 
     private var monthlyProduct: Product? {
@@ -230,18 +261,34 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
         visibleProducts.first { $0.subscription?.subscriptionPeriod.unit == .year && $0.subscription?.subscriptionPeriod.value == 1 }
     }
 
-    /// 연간이 월간 열두 달보다 몇 % 싼지. 같은 줄에 월간이 있고 5% 이상일 때만.
-    private func savingPercent(_ product: Product) -> Int? {
-        guard let period = product.subscription?.subscriptionPeriod, period.unit == .year, period.value == 1,
-              let monthly = monthlyProduct, monthly.price > 0
-        else { return nil }
-        let ratio = NSDecimalNumber(decimal: product.price / (monthly.price * 12)).doubleValue
-        let percent = Int(((1 - ratio) * 100).rounded(.down))
-        return percent >= 5 ? percent : nil
+    private var lifetimeProduct: Product? {
+        visibleProducts.first { $0.type == .nonConsumable }
     }
 
-    private func savingBadge(_ percent: Int) -> some View {
-        Text(String(format: L("%d%% 할인", comment: "Paywall badge: yearly saving vs monthly"), percent))
+    private var ladder: LeeoPriceLadder {
+        LeeoPriceLadder(monthly: monthlyProduct?.price, yearly: yearlyProduct?.price, lifetime: lifetimeProduct?.price)
+    }
+
+    /// 사다리 줄: 월 → 연 → 평생, 언제나 이 차례. 셋 중 하나도 없으면 있는 상품을 그대로.
+    private var ladderProducts: [Product] {
+        let visible = visibleProducts
+        let rungs = [monthlyProduct, yearlyProduct].compactMap { $0 } + visible.filter { $0.type == .nonConsumable }
+        return rungs.isEmpty ? visible : rungs
+    }
+
+    /// 사다리 밖의 기간(주 구독 등). '다른 기간 보기' 를 눌러야 선다 — 상품은 그대로 판다.
+    private var otherProducts: [Product] {
+        let rungs = Set(ladderProducts.map(\.id))
+        return visibleProducts.filter { !rungs.contains($0.id) }
+    }
+
+    /// 연이 월 열두 달보다 몇 % 싼지. 같은 줄에 월이 있고 5% 이상일 때만.
+    private func savingPercent(_ product: Product) -> Int? {
+        product.id == yearlyProduct?.id ? ladder.yearlySavingPercent : nil
+    }
+
+    private func badge(_ text: String) -> some View {
+        Text(text)
             .font(.subheadline.weight(.heavy))
             .foregroundStyle(.white)
             .padding(.horizontal, 12)
@@ -300,19 +347,29 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Button {
-                Task { await store.restore() }
-            } label: {
-                if store.isRestoring {
-                    ProgressView().tint(theme.accent)
-                } else {
-                    Text(L("구매 복원", comment: "Paywall: restore purchases"))
-                        .font(.footnote)
+            // 구매 복원 · 코드 사용 — 설정의 요금제 칸에서 이리로 옮겨 왔다. 모든 앱이 같은 자리에 둔다.
+            HStack(spacing: 24) {
+                Button {
+                    Task { await store.restore() }
+                } label: {
+                    if store.isRestoring {
+                        ProgressView().tint(theme.accent)
+                    } else {
+                        Text(L("구매 복원", comment: "Paywall: restore purchases"))
+                    }
+                }
+                .disabled(store.isRestoring)
+                .accessibilityLabel(L("구매 복원", comment: "Paywall: restore purchases"))
+                if LeeoOfferCodeSheet.isSupported {
+                    Button(L("코드 사용", comment: "Paywall: redeem an App Store offer code")) { redeemingCode = true }
                 }
             }
+            .font(.body)
             .tint(theme.accent)
-            .disabled(store.isRestoring)
-            .accessibilityLabel(L("구매 복원", comment: "Paywall: restore purchases"))
+            .frame(minHeight: 44)
+            .modifier(LeeoOfferCodeSheet(isPresented: $redeemingCode) {
+                Task { await store.refreshEntitlements() }
+            })
 
             // 구독 안내는 구독 상품을 팔 때만. 평생 상품만 파는 앱에 "해지할 수 있어요"를
             // 띄우면 구독인 줄 알고 망설이게 되고, 사실과도 다르다.
@@ -472,7 +529,8 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
             let lead = leadKey.flatMap { store.config.gate.requiredTierIndex(for: $0) }.map { tiers[$0].id }
             selectedTierID = offeredTiers.first { $0.id == lead }?.id ?? offeredTiers.last?.id
         }
-        if selectedProductID == nil { selectedProductID = visibleProducts.first?.id }
+        // 처음에는 연을 골라 둔다 — 값이 가장 낮게 읽히는 줄이다. 연이 없으면 사다리의 첫 줄.
+        if selectedProductID == nil { selectedProductID = (yearlyProduct ?? ladderProducts.first)?.id }
     }
 
     /// 구독 상품이면 "가격/기간", 아니면 그냥 가격.
