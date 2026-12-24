@@ -19,7 +19,7 @@ import SwiftUI
 // MARK: - 앱에 묶인 공유 확장
 
 public struct LeeoShareExtension: Equatable, Sendable {
-    /// 공유 창에 보이는 이름. 앱 이름과 다를 수 있어 확장의 것을 읽는다.
+    /// 공유 창에 보이는 이름. 확장에 따로 붙인 이름이 있어도 공유 창은 앱 이름을 쓴다.
     public let name: String
     /// 글을 받는가. 아니면 그림을 받는 것으로 보고 그림을 건넨다.
     public let acceptsText: Bool
@@ -29,18 +29,18 @@ public struct LeeoShareExtension: Equatable, Sendable {
 
     static func find(in bundle: Bundle) -> LeeoShareExtension? {
         guard let folder = bundle.builtInPlugInsURL,
+              let name = (bundle.object(forInfoDictionaryKey: "CFBundleDisplayName")
+                          ?? bundle.object(forInfoDictionaryKey: "CFBundleName")) as? String, !name.isEmpty,
               let items = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
         else { return nil }
         return items.filter { $0.pathExtension == "appex" }
             .sorted { $0.lastPathComponent < $1.lastPathComponent }
-            .lazy.compactMap { Bundle(url: $0).flatMap(read) }.first
+            .lazy.compactMap { Bundle(url: $0).flatMap { read($0, name: name) } }.first
     }
 
-    private static func read(_ appex: Bundle) -> LeeoShareExtension? {
+    private static func read(_ appex: Bundle, name: String) -> LeeoShareExtension? {
         guard let point = appex.object(forInfoDictionaryKey: "NSExtension") as? [String: Any],
-              point["NSExtensionPointIdentifier"] as? String == "com.apple.share-services",
-              let name = (appex.object(forInfoDictionaryKey: "CFBundleDisplayName")
-                          ?? appex.object(forInfoDictionaryKey: "CFBundleName")) as? String, !name.isEmpty
+              point["NSExtensionPointIdentifier"] as? String == "com.apple.share-services"
         else { return nil }
         let rule = (point["NSExtensionAttributes"] as? [String: Any])?["NSExtensionActivationRule"]
         let text = (rule as? [String: Any])?["NSExtensionActivationSupportsText"] as? Bool
