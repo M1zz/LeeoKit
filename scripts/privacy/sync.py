@@ -15,7 +15,7 @@ import datetime, glob, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from strings import GIFT, KEYS, T
+from strings import GIFT, KEEP, KEYS, T
 
 START, END = '<!--leeokit:privacy mode=%s updated=%s-->', '<!--/leeokit:privacy-->'
 P = '<p style="margin:.7em 0">%s</p>'     # 앱마다 다른 스타일 위에서도 간격이 같게
@@ -41,7 +41,7 @@ def ui(key, lang):
 
 
 def strings(lang):
-    s = dict(zip(KEYS, T[lang]), gift=GIFT[lang])
+    s = dict(zip(KEYS, T[lang]), gift=GIFT[lang], keep=KEEP[lang])
     s['off_kit'] = s['off_kit'].replace('{entry}', ui('내 데이터는 어디에', lang)).replace('{switch}', ui('앱을 더 좋게 만들 데이터 보내기', lang))
     return s
 
@@ -49,7 +49,7 @@ def strings(lang):
 def body(lang, mode, markdown):
     s = strings(lang)
     items = ['feedback', 'gift'] if mode == 'feedback' else ['open', 'use', 'crash', 'feedback', 'gift']
-    after = ['number', 'never', 'delete'] if mode == 'feedback' else ['off_' + mode, 'number', 'never', 'delete']
+    after = ['number', 'never', 'delete'] if mode == 'feedback' else ['off_' + mode, 'number', 'never', 'keep', 'delete']
     if mode == 'feedback':                                  # 무작위 번호를 만들지 않으므로 그 문장은 뺀다
         s['number'] = re.sub(r'^.*?(?:\. |。| (?=หมายเลขนิรนาม))', '', s['number'], count=1)
     lead = s['lead_feedback' if mode == 'feedback' else 'lead']
