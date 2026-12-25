@@ -631,6 +631,9 @@ python3 scripts/privacy/sync.py <앱 레포>           # 넣기 · 새로 고치
 python3 scripts/privacy/sync.py --check <앱 레포>…  # 틀과 다른 쪽이 있으면 끝 코드 1
 ```
 
+방침 쪽을 스크립트로 다시 만드는 앱(실수100 · 달빛 오락실 · 질문노트 · 햇빛바라기 · 이어생각 · 일본길찾기 · 한땀 · 클립키보드)은
+**다시 만든 뒤 `sync.py` 를 한 번 더 돌린다** — 공용 절이 지워질 수 있다.
+
 **무언가를 새로 보내는 코드를 넣으면** 이 화면의 문구, `strings.py`, `LABELS.md`(App Store 라벨 답안)를 함께 고치고 모든 앱에 다시 돌린다.
 
 ## 함께 쓰는 앱 (LeeoFamily)
