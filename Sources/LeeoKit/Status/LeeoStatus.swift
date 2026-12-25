@@ -13,7 +13,7 @@
 //      // 실패는 오류를 그대로 넘기면 된다 — 인터넷이 없어 난 오류는 스스로 오프라인으로 바뀐다
 //      catch { status = LeeoStatus(error: error) }
 //
-//  · 오프라인이면 "연결되면 다시 불러올게요" 로 보이고, **연결되면 스스로 `retry` 를 부른다.**
+//  · 오프라인이면 "연결되면 다시 불러올게요" 로 보이고, **연결되면 스스로 `retry` 를 부른다.** 단추도 그대로 둔다.
 //  · 비어 있음의 글은 앱마다 다르므로 앱이 준다: `.empty(title:message:symbol:)`.
 //  · 목록의 한 줄 · 카드 안처럼 좁은 자리에는 `LeeoStatusView(status, layout: .row)`.
 //  · 알림창으로 알리는 오류는 `.leeoErrorAlert($message, retry:)`.
@@ -42,6 +42,14 @@ public enum LeeoStatus: Equatable {
     func resolved(online: Bool) -> LeeoStatus {
         if case .failed = self, !online { return .offline }
         return self
+    }
+
+    /// 다시 불러 볼 수 있는 상태인지.
+    var canRetry: Bool {
+        switch self {
+        case .failed, .offline: return true
+        case .loading, .empty: return false
+        }
     }
 
     static func isOffline(_ error: Error) -> Bool {
@@ -125,8 +133,10 @@ public struct LeeoStatusView: View {
             case .row: row(shown)
             }
         }
-        .onChange(of: network.isOnline) { _, online in
-            if online, shown == .offline { runRetry() }
+        // 끊겼다가 이어진 순간, 실패 · 오프라인으로 서 있었다면 스스로 다시 부른다.
+        // 지금 보이는 꼴(`shown`)로 가리면 안 된다 — 이어진 뒤에 다시 셈한 값이라 실패로 돌아가 있다.
+        .onChange(of: network.isOnline) { wasOnline, online in
+            if online, !wasOnline, status.canRetry { runRetry() }
         }
     }
 
@@ -227,17 +237,11 @@ public struct LeeoStatusView: View {
         }
     }
 
-    /// 끊긴 것을 알고 다시 부를 것이 있으면, 이어질 때 스스로 다시 부른다 — 단추가 필요 없다.
+    /// 끊긴 것을 알고 다시 부를 것이 있으면, 이어질 때 스스로 다시 부른다.
     private var waitsForNetwork: Bool { retry != nil && !network.isOnline }
 
-    private func showsRetry(_ shown: LeeoStatus) -> Bool {
-        guard retry != nil else { return false }
-        switch shown {
-        case .failed: return true
-        case .offline: return !waitsForNetwork
-        case .loading, .empty: return false
-        }
-    }
+    /// 단추는 끊겨 있어도 둔다 — 끊겼다는 판정이 틀렸을 때 빠져나갈 길이다.
+    private func showsRetry(_ shown: LeeoStatus) -> Bool { retry != nil && shown.canRetry }
 
     private func runRetry() {
         guard let retry, !isRetrying else { return }
@@ -253,13 +257,15 @@ public struct LeeoStatusView: View {
 
 public extension View {
     /// 상태가 있으면 내용 대신 그 상태를 보인다. `nil` 이면 내용 그대로.
-    @ViewBuilder
+    ///
+    /// 내용은 지우지 않고 가려 둔다 — 내용에 붙인 `.task` 가 그대로 돌고, 스크롤 위치 · 입력하던 글이 남는다.
     func leeoStatus(_ status: LeeoStatus?, retry: (() async -> Void)? = nil) -> some View {
-        if let status {
-            LeeoStatusView(status, retry: retry)
-        } else {
-            self
-        }
+        opacity(status == nil ? 1 : 0)
+            .allowsHitTesting(status == nil)
+            .accessibilityHidden(status != nil)
+            .overlay {
+                if let status { LeeoStatusView(status, retry: retry) }
+            }
     }
 
     /// 오류를 알림창으로. 글이 들어오면 뜨고, 닫으면 `nil` 로 돌아간다.

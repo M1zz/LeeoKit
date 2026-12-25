@@ -21,3 +21,12 @@ final class LeeoStatusTests: XCTestCase {
         XCTAssertEqual(LeeoStatus.empty(title: "없음").resolved(online: false), .empty(title: "없음"))
     }
 }
+
+extension LeeoStatusTests {
+    func testOnlyFailuresCanBeRetried() {
+        XCTAssertTrue(LeeoStatus.failed().canRetry)
+        XCTAssertTrue(LeeoStatus.offline.canRetry)
+        XCTAssertFalse(LeeoStatus.loading().canRetry)
+        XCTAssertFalse(LeeoStatus.empty(title: "없음").canRetry)
+    }
+}

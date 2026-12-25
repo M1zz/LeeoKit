@@ -269,11 +269,16 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
         LeeoPriceLadder(monthly: monthlyProduct?.price, yearly: yearlyProduct?.price, lifetime: lifetimeProduct?.price)
     }
 
-    /// 사다리 줄: 월 → 연 → 평생, 언제나 이 차례. 셋 중 하나도 없으면 있는 상품을 그대로.
+    /// 사다리 줄: 월 → 연 → 평생, 언제나 이 차례.
+    /// 월 · 연 구독이 하나도 없으면(주 + 평생, 석 달 + 평생 등) 있는 상품을 그대로 — 하나뿐인 구독을 숨기지 않는다.
+    /// 같은 기간이 여럿이면(등급 없이 Plus 월 · Pro 월) 모두 선다 — 숨는 것은 다른 기간뿐이다.
     private var ladderProducts: [Product] {
         let visible = visibleProducts
-        let rungs = [monthlyProduct, yearlyProduct].compactMap { $0 } + visible.filter { $0.type == .nonConsumable }
-        return rungs.isEmpty ? visible : rungs
+        func term(_ unit: Product.SubscriptionPeriod.Unit) -> [Product] {
+            visible.filter { $0.subscription?.subscriptionPeriod.unit == unit && $0.subscription?.subscriptionPeriod.value == 1 }
+        }
+        let subscriptions = term(.month) + term(.year)
+        return subscriptions.isEmpty ? visible : subscriptions + visible.filter { $0.type == .nonConsumable }
     }
 
     /// 사다리 밖의 기간(주 구독 등). '다른 기간 보기' 를 눌러야 선다 — 상품은 그대로 판다.

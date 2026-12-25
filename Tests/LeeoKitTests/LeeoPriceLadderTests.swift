@@ -52,3 +52,17 @@ final class LeeoPriceLadderTests: XCTestCase {
         XCTAssertNil(LeeoPriceLadder(monthly: 0, yearly: 7700).monthly)
     }
 }
+
+final class LeeoPriceLadderExactPercentTests: XCTestCase {
+    /// 딱 떨어지는 할인율은 그대로 적힌다(Double 로 셈하면 19 · 9 · 44 로 내려갔다).
+    func testExactPercentsAreNotRoundedBelow() {
+        XCTAssertEqual(LeeoPriceLadder(monthly: 1000, yearly: 9600).yearlySavingPercent, 20)
+        XCTAssertEqual(LeeoPriceLadder(monthly: 1000, yearly: 10800).yearlySavingPercent, 10)
+        XCTAssertEqual(LeeoPriceLadder(monthly: 1000, yearly: 6600).yearlySavingPercent, 45)
+    }
+
+    func testNoSavingWhenYearlyIsNotCheaper() {
+        XCTAssertNil(LeeoPriceLadder(monthly: 1000, yearly: 12000).yearlySavingPercent)
+        XCTAssertNil(LeeoPriceLadder(monthly: 1000, yearly: 15000).yearlySavingPercent)
+    }
+}

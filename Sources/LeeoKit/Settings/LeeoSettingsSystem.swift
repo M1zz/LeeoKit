@@ -226,6 +226,14 @@ public struct LeeoGiftLink<Spec: LeeoAppSpec>: View {
     }
 
     public var body: some View {
+        // 선물 상품은 앱이 뜬 뒤에 온다. 적힌 순서대로 불러오므로 처음과 마지막을 지켜보면 다 온 것을 안다.
+        if let first = gifts.first, let last = gifts.last {
+            LeeoGiftStoreWatcher(first: first, last: last) { link }
+        }
+    }
+
+    @ViewBuilder
+    private var link: some View {
         let senders = self.senders
         if !senders.isEmpty {
             NavigationLink {
@@ -243,6 +251,15 @@ public struct LeeoGiftLink<Spec: LeeoAppSpec>: View {
             }
         }
     }
+}
+
+/// 선물 스토어가 바뀌면 안쪽을 다시 그린다.
+private struct LeeoGiftStoreWatcher<Content: View>: View {
+    @ObservedObject var first: LeeoGiftStore
+    @ObservedObject var last: LeeoGiftStore
+    @ViewBuilder let content: () -> Content
+
+    var body: some View { content() }
 }
 
 #endif
