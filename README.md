@@ -406,7 +406,7 @@ RootView()
 | 정보 | Siri와 단축어 · 함께 쓰는 앱 · 내 데이터는 어디에 · 약관 · 백업 · 버전 | `LeeoSupportSections` |
 
 ```swift
-LeeoSettingsList<MyAppSpec> {
+LeeoSettingsList(MyAppSpec.self) {
     LeeoPlanSection<MyAppSpec>(tiers: ["Plus", "Pro"], plan: plans.tier.plan,   // 무료면 nil
                                tipJar: plans.tipJar, gifts: plans.store.gifts) {
         PaywallView()                                    // 요금제 화면
@@ -418,7 +418,7 @@ LeeoSettingsList<MyAppSpec> {
 }
 
 // 요금제가 없는 무료 앱
-LeeoSettingsList<MyAppSpec> { LeeoCheerSection<MyAppSpec>(tipJar: tipJar) } content: { … }
+LeeoSettingsList(MyAppSpec.self) { LeeoCheerSection<MyAppSpec>(tipJar: tipJar) } content: { … }
 ```
 
 - 설정을 `Form` 이나 자체 틀로 그리는 앱은 뼈대 대신 칸만 쓴다: `LeeoPlanSection` … 앱의 칸 … `LeeoSupportSections<MyAppSpec>()`.

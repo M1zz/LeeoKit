@@ -26,3 +26,29 @@ final class LeeoSettingsTextTests: XCTestCase {
         XCTAssertNil(LeeoSettingsText.upgradeTitle(tiers: [], current: nil))
     }
 }
+
+#if !os(watchOS)
+import SwiftUI
+
+/// 앱이 쓰는 그대로 불러 본다 — README 의 호출 꼴이 빌드되는지를 지킨다(4.0.0 은 이 꼴로 부를 수 없었다).
+@MainActor
+final class LeeoSettingsCallShapeTests: XCTestCase {
+    private enum Spec: LeeoAppSpec {
+        static let appName = "Test"
+        static let developerEmail = "test@example.com"
+        static let feedback = LeeoFeedbackConfig(containerIdentifier: "iCloud.com.example.test")
+        static let legal = LeeoLegalConfig(privacyURL: URL(string: "https://example.com/privacy")!,
+                                           supportURL: URL(string: "https://example.com/support")!)
+        static let monetization = LeeoMonetization.free
+    }
+
+    func testSettingsListIsCalledWithTheSpecType() {
+        let list = LeeoSettingsList(Spec.self) {
+            LeeoPlanSection<Spec>(tiers: ["Plus", "Pro"], plan: nil) { EmptyView() }
+        } content: {
+            Section("알림") { Text("고유 설정") }
+        }
+        _ = list.body
+    }
+}
+#endif

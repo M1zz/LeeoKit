@@ -11,7 +11,7 @@
 //      정보            Siri와 단축어 · 함께 쓰는 앱 · 내 데이터는 어디에 · 약관 · 버전
 //
 //  요금제가 있는 앱:
-//      LeeoSettingsList<MyAppSpec> {
+//      LeeoSettingsList(MyAppSpec.self) {
 //          LeeoPlanSection<MyAppSpec>(tiers: ["Plus", "Pro"], plan: plans.tier.plan,
 //                                     tipJar: plans.tipJar, gifts: plans.store.gifts) {
 //              PaywallView()
@@ -23,7 +23,7 @@
 //      }
 //
 //  요금제가 없는 무료 앱:
-//      LeeoSettingsList<MyAppSpec> { LeeoCheerSection<MyAppSpec>(tipJar: tipJar) } content: { … }
+//      LeeoSettingsList(MyAppSpec.self) { LeeoCheerSection<MyAppSpec>(tipJar: tipJar) } content: { … }
 //
 //  설정을 `Form` 이나 자체 틀로 그리는 앱은 뼈대 대신 칸만 가져다 쓴다:
 //      LeeoPlanSection<MyAppSpec>(…) … 앱의 칸들 … LeeoSupportSections<MyAppSpec>()
@@ -71,7 +71,9 @@ public struct LeeoSettingsList<Spec: LeeoAppSpec, Top: View, Content: View>: Vie
     ///   - showInbox: 개발자(마스터 모드) 인박스 줄을 늘 보일지. 버전을 일곱 번 누르면 어차피 선다.
     ///   - top: `LeeoPlanSection`(요금제가 있는 앱) 또는 `LeeoCheerSection`(무료 앱).
     ///   - content: 그 앱만의 설정 칸들.
-    public init(showInbox: Bool = false, @ViewBuilder top: () -> Top, @ViewBuilder content: () -> Content) {
+    ///   - spec: 앱 계약. 타입으로 넘긴다 — `LeeoSettingsList(MyAppSpec.self) { … } content: { … }`.
+    public init(_ spec: Spec.Type, showInbox: Bool = false,
+                @ViewBuilder top: () -> Top, @ViewBuilder content: () -> Content) {
         self.showInbox = showInbox
         self.top = top()
         self.content = content()
