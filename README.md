@@ -621,6 +621,18 @@ static let dataPromise = LeeoDataPromise(onDevice: ["장표 · 녹음 · 받아�
 - ⚠️ 사용자에게 보이는 말에 **'통계' 를 쓰지 않는다.** 개발자가 앱을 고치려고 부탁하는 데이터다.
 - ⚠️ 개발자에게 무언가를 새로 보내는 코드는 이 스위치를 지나게 하고, '개발자의 부탁' 설명에 그것을 적는다.
 
+### 개인정보 처리방침의 공용 절 (`scripts/privacy/`)
+
+LeeoKit 이 개발자에게 보내는 것은 앱마다 따로 적지 않는다. 문구는 `scripts/privacy/strings.py` 한 곳(24개 언어)에 있고,
+각 앱의 방침 쪽에 '개발자에게 보내는 정보' 절로 똑같이 들어간다.
+
+```sh
+python3 scripts/privacy/sync.py <앱 레포>           # 넣기 · 새로 고치기 (--mode kit | own | feedback)
+python3 scripts/privacy/sync.py --check <앱 레포>…  # 틀과 다른 쪽이 있으면 끝 코드 1
+```
+
+**무언가를 새로 보내는 코드를 넣으면** 이 화면의 문구, `strings.py`, `LABELS.md`(App Store 라벨 답안)를 함께 고치고 모든 앱에 다시 돌린다.
+
 ## 함께 쓰는 앱 (LeeoFamily)
 
 내가 만든 앱들이 **서로를 소개한다.** 목록·문구·이야기는 `LeeoFamilyCatalog` 한 곳에만 있어서,
