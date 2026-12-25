@@ -399,3 +399,31 @@ KEEP = {
  "tr": "Uygulama açılışları, kullanım kayıtları ve hata kayıtları 2 yıl sonra silinir.",
  "ar": "تُحذف سجلات فتح التطبيق والاستخدام والأخطاء بعد سنتين.",
 }
+
+# 앱이 아니라 소개 페이지 이야기. 세는 코드는 m1zz.github.io/visit.js, 쪽에 넣는 것은 허브 scripts/site-visits.py.
+WEB = {
+ "ko": "이 웹사이트는 쿠키 없이 방문 수만 셉니다(GoatCounter). 어느 링크로 왔는지, 나라, 브라우저 종류를 합계로만 보고 IP 주소는 저장하지 않습니다.",
+ "en": "This website counts visits without cookies (GoatCounter). We only see totals for the referring link, country and browser type, and IP addresses are not stored.",
+ "ja": "このウェブサイトは、Cookieを使わずに訪問数だけを数えています（GoatCounter）。どのリンクから来たか、国、ブラウザの種類は合計でのみ確認し、IPアドレスは保存しません。",
+ "zh-Hans": "本网站不使用 Cookie，只统计访问次数（GoatCounter）。来源链接、国家/地区和浏览器类型仅以汇总形式查看，不保存 IP 地址。",
+ "zh-Hant": "本網站不使用 Cookie，只統計造訪次數（GoatCounter）。來源連結、國家/地區和瀏覽器類型僅以彙總形式檢視，不儲存 IP 位址。",
+ "es": "Este sitio web cuenta las visitas sin cookies (GoatCounter). El enlace de procedencia, el país y el tipo de navegador solo se ven como totales, y no se guardan direcciones IP.",
+ "de": "Diese Website zählt Besuche ohne Cookies (GoatCounter). Herkunftslink, Land und Browsertyp sind nur als Summen sichtbar, IP-Adressen werden nicht gespeichert.",
+ "fr": "Ce site web compte les visites sans cookies (GoatCounter). Le lien d’origine, le pays et le type de navigateur ne sont visibles que sous forme de totaux, et les adresses IP ne sont pas conservées.",
+ "it": "Questo sito web conta le visite senza cookie (GoatCounter). Il link di provenienza, il Paese e il tipo di browser sono visibili solo come totali e gli indirizzi IP non vengono salvati.",
+ "pt-BR": "Este site conta as visitas sem cookies (GoatCounter). O link de origem, o país e o tipo de navegador aparecem apenas como totais, e os endereços IP não são armazenados.",
+ "ru": "Этот сайт считает посещения без файлов cookie (GoatCounter). Ссылка, по которой пришли, страна и тип браузера видны только в виде общих цифр, IP-адреса не сохраняются.",
+ "th": "เว็บไซต์นี้นับจำนวนการเข้าชมโดยไม่ใช้คุกกี้ (GoatCounter) ลิงก์ที่มา ประเทศ และประเภทเบราว์เซอร์จะเห็นเป็นยอดรวมเท่านั้น และไม่มีการเก็บที่อยู่ IP",
+ "vi": "Trang web này đếm lượt truy cập mà không dùng cookie (GoatCounter). Liên kết dẫn đến, quốc gia và loại trình duyệt chỉ được xem dưới dạng tổng số, và địa chỉ IP không được lưu.",
+ "cs": "Tento web počítá návštěvy bez souborů cookie (GoatCounter). Odkaz, ze kterého jste přišli, zemi a typ prohlížeče vidíme jen jako souhrnné počty a IP adresy se neukládají.",
+ "da": "Dette websted tæller besøg uden cookies (GoatCounter). Henvisende link, land og browsertype vises kun som samlede tal, og IP-adresser gemmes ikke.",
+ "el": "Αυτός ο ιστότοπος μετρά τις επισκέψεις χωρίς cookies (GoatCounter). Ο σύνδεσμος προέλευσης, η χώρα και ο τύπος προγράμματος περιήγησης φαίνονται μόνο ως σύνολα και οι διευθύνσεις IP δεν αποθηκεύονται.",
+ "fi": "Tämä sivusto laskee käynnit ilman evästeitä (GoatCounter). Tulolinkki, maa ja selaimen tyyppi näkyvät vain yhteismäärinä, eikä IP-osoitteita tallenneta.",
+ "id": "Situs web ini menghitung kunjungan tanpa cookie (GoatCounter). Tautan asal, negara, dan jenis browser hanya terlihat sebagai total, dan alamat IP tidak disimpan.",
+ "nb": "Dette nettstedet teller besøk uten informasjonskapsler (GoatCounter). Henvisende lenke, land og nettlesertype vises bare som totaler, og IP-adresser lagres ikke.",
+ "nl": "Deze website telt bezoeken zonder cookies (GoatCounter). De verwijzende link, het land en het type browser zijn alleen als totalen zichtbaar en IP-adressen worden niet opgeslagen.",
+ "pl": "Ta strona liczy odwiedziny bez plików cookie (GoatCounter). Link źródłowy, kraj i typ przeglądarki widać tylko jako sumy, a adresy IP nie są zapisywane.",
+ "sv": "Den här webbplatsen räknar besök utan kakor (GoatCounter). Hänvisande länk, land och webbläsartyp visas bara som totalsummor, och IP-adresser sparas inte.",
+ "tr": "Bu web sitesi ziyaretleri çerez kullanmadan sayar (GoatCounter). Gelinen bağlantı, ülke ve tarayıcı türü yalnızca toplam olarak görülür, IP adresleri saklanmaz.",
+ "ar": "يحصي هذا الموقع الزيارات دون ملفات تعريف الارتباط (GoatCounter). لا يظهر الرابط الذي أتى منه الزائر والبلد ونوع المتصفح إلا كمجاميع، ولا تُحفظ عناوين IP.",
+}
