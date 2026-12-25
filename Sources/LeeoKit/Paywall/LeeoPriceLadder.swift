@@ -34,7 +34,12 @@ public struct LeeoPriceLadder: Equatable, Sendable {
     /// 연이 월 열두 달보다 몇 % 싼지(내림). 5% 미만이면 nil — 딱지를 세우지 않는다.
     public var yearlySavingPercent: Int? {
         guard let yearly, let full = yearOfMonthly else { return nil }
-        let percent = Int(((1 - Self.ratio(yearly, full)) * 100).rounded(.down))
+        guard yearly < full else { return nil }
+        // Decimal 로 셈한 뒤 내린다 — Double 로 하면 딱 20% 가 19.99…가 되어 19 로 적힌다.
+        var exact = (full - yearly) * 100 / full
+        var floored = Decimal()
+        NSDecimalRound(&floored, &exact, 0, .down)
+        let percent = NSDecimalNumber(decimal: floored).intValue
         return percent >= 5 ? percent : nil
     }
 

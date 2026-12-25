@@ -406,7 +406,7 @@ RootView()
 | 정보 | Siri와 단축어 · 함께 쓰는 앱 · 내 데이터는 어디에 · 약관 · 백업 · 버전 | `LeeoSupportSections` |
 
 ```swift
-LeeoSettingsList<MyAppSpec> {
+LeeoSettingsList(MyAppSpec.self) {
     LeeoPlanSection<MyAppSpec>(tiers: ["Plus", "Pro"], plan: plans.tier.plan,   // 무료면 nil
                                tipJar: plans.tipJar, gifts: plans.store.gifts) {
         PaywallView()                                    // 요금제 화면
@@ -418,7 +418,7 @@ LeeoSettingsList<MyAppSpec> {
 }
 
 // 요금제가 없는 무료 앱
-LeeoSettingsList<MyAppSpec> { LeeoCheerSection<MyAppSpec>(tipJar: tipJar) } content: { … }
+LeeoSettingsList(MyAppSpec.self) { LeeoCheerSection<MyAppSpec>(tipJar: tipJar) } content: { … }
 ```
 
 - 설정을 `Form` 이나 자체 틀로 그리는 앱은 뼈대 대신 칸만 쓴다: `LeeoPlanSection` … 앱의 칸 … `LeeoSupportSections<MyAppSpec>()`.
@@ -463,7 +463,8 @@ func load() async {
 
 - 상태는 넷: `.loading("…")` · `.empty(title:message:symbol:)` · `.failed("…")` · `.offline`. 글을 비우면 공통 문구가 선다.
 - **오프라인은 스스로 안다.** 인터넷이 끊겨 있으면 `.failed` 도 "인터넷에 연결되어 있지 않아요 · 연결되면 다시 불러올게요" 로
-  보이고, 이어지는 순간 `retry` 를 스스로 부른다(이때는 단추가 없다). 끊긴 것을 모를 때만 [다시 시도] 가 선다.
+  보이고, 이어지는 순간 `retry` 를 스스로 부른다. [다시 시도] 는 끊겨 있어도 그대로 둔다(판정이 틀렸을 때의 길).
+- 내용은 지우지 않고 가려 둔다 — 내용에 붙인 `.task { await load() }` 가 그대로 돌고, 스크롤 위치가 남는다.
 - 비어 있음의 글은 앱마다 다르므로 앱이 준다(앱의 번역 파일에). 나머지 문구는 24개 언어로 들어 있다.
 - 좁은 자리(목록의 한 줄 · 카드 안)는 `LeeoStatusView(status, layout: .row, retry:)`.
 - 알림창으로 알리는 오류는 `.leeoErrorAlert($errorMessage, retry:)` — 제목 "문제가 생겼어요", [다시 시도] · [확인].
