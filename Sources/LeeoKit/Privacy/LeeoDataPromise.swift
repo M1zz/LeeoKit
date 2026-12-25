@@ -130,7 +130,7 @@ public struct LeeoDataPromiseView<Spec: LeeoAppSpec>: View {
             } header: {
                 Text(L("개발자의 부탁", comment: "Data promise: section, what the developer asks for"))
             } footer: {
-                Text(L("앱을 연 날과 앱 버전 · 기기 종류는 몇 명이 쓰는지 세려고 늘 보내요. 켜 두시면 앱이 멈추거나 오류가 났을 때의 기록, 언어, 기능을 쓴 횟수도 보내 고치고 다듬는 데 써요. 내가 만든 기록과 이름 · 이메일은 어디에도 들어가지 않고, 누가 보냈는지도 알 수 없어요.",
+                Text(L("앱을 연 날과 앱 버전 · 기기 종류는 몇 명이 쓰는지 세려고 무작위 번호와 함께 늘 보내요. 켜 두시면 앱이 멈추거나 오류가 났을 때의 기록, 언어, 기능을 쓴 횟수도 보내 고치고 다듬는 데 써요. 내가 만든 기록과 이름 · 이메일은 여기에 들어가지 않아요.",
                        comment: "Data promise: what improvement data contains and what it never contains"))
             }
 

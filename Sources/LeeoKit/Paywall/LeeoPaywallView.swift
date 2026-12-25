@@ -383,11 +383,11 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
             // 구독 안내는 구독 상품을 팔 때만. 평생 상품만 파는 앱에 "해지할 수 있어요"를
             // 띄우면 구독인 줄 알고 망설이게 되고, 사실과도 다르다.
             Text(sellsSubscription
-                 ? L("결제는 App Store 계정으로 청구됩니다. 구독은 언제든지 App Store 설정에서 관리·해지할 수 있어요.",
+                 ? L("결제는 App Store 계정으로 청구됩니다. 구독은 기간이 끝나기 24시간 전까지 해지하지 않으면 자동으로 갱신돼요. App Store 설정에서 언제든지 관리·해지할 수 있어요.",
                      comment: "Paywall: billing disclaimer (subscription)")
                  : L("결제는 App Store 계정으로 청구됩니다.",
                      comment: "Paywall: billing disclaimer (one-time)"))
-                .font(.caption2)
+                .font(.body)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(theme.textMuted)
 
@@ -399,7 +399,7 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
                     Link(L("개인정보처리방침", comment: "Paywall: privacy policy"), destination: privacy)
                 }
             }
-            .font(.caption2)
+            .font(.body)
             .tint(theme.textMuted)
         }
         .padding(.top, 4)

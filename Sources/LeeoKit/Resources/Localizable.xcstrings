@@ -11569,154 +11569,6 @@
         }
       }
     },
-    "결제는 App Store 계정으로 청구됩니다. 구독은 언제든지 App Store 설정에서 관리·해지할 수 있어요." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يُحتسب الدفع على حسابك في App Store. يمكنك إدارة الاشتراك أو إلغاؤه في أي وقت من إعدادات App Store."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Platba bude naúčtována na váš účet App Store. Předplatné můžete kdykoli spravovat nebo zrušit v nastavení App Storu."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Betalingen opkræves via din App Store-konto. Du kan til enhver tid administrere eller opsige et abonnement i indstillingerne for App Store."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Zahlung wird deinem App-Store-Account belastet. Du kannst ein Abo jederzeit in den App-Store-Einstellungen verwalten oder kündigen."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Η πληρωμή χρεώνεται στον λογαριασμό σας στο App Store. Μπορείτε να διαχειριστείτε ή να ακυρώσετε μια συνδρομή ανά πάσα στιγμή στις ρυθμίσεις του App Store."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Payment is charged to your App Store account. You can manage or cancel a subscription anytime in App Store settings."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El pago se cargará a tu cuenta del App Store. Puedes gestionar o cancelar la suscripción cuando quieras en los ajustes del App Store."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maksu veloitetaan App Store ‑tililtäsi. Voit hallita tilausta tai perua sen milloin tahansa App Storen asetuksissa."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le paiement est débité sur votre compte App Store. Vous pouvez gérer ou résilier un abonnement à tout moment dans les réglages de l’App Store."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pembayaran ditagihkan ke akun App Store Anda. Anda dapat mengelola atau membatalkan langganan kapan saja di pengaturan App Store."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il pagamento viene addebitato sul tuo account App Store. Puoi gestire o annullare un abbonamento in qualsiasi momento nelle impostazioni dell’App Store."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "お支払いはApp Storeアカウントに請求されます。サブスクリプションはApp Storeの設定からいつでも管理・解約できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "결제는 App Store 계정으로 청구됩니다. 구독은 언제든지 App Store 설정에서 관리·해지할 수 있어요."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Betalingen belastes App Store-kontoen din. Du kan når som helst administrere eller avslutte et abonnement i App Store-innstillingene."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De betaling wordt in rekening gebracht via je App Store-account. Je kunt een abonnement altijd beheren of opzeggen in de App Store-instellingen."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Płatność zostanie pobrana z Twojego konta App Store. Subskrypcją możesz w każdej chwili zarządzać lub ją anulować w ustawieniach App Store."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O pagamento é cobrado na sua conta da App Store. Você pode gerenciar ou cancelar a assinatura a qualquer momento nos ajustes da App Store."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Оплата списывается с вашей учётной записи App Store. Подпиской можно управлять или отменить её в любое время в настройках App Store."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Betalningen debiteras ditt App Store-konto. Du kan när som helst hantera eller avsluta en prenumeration i inställningarna för App Store."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "การชำระเงินจะเรียกเก็บจากบัญชี App Store ของคุณ คุณจัดการหรือยกเลิกการสมัครสมาชิกได้ทุกเมื่อในการตั้งค่า App Store"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ödeme App Store hesabınızdan tahsil edilir. Aboneliğinizi istediğiniz zaman App Store ayarlarından yönetebilir veya iptal edebilirsiniz."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Khoản thanh toán sẽ được tính vào tài khoản App Store của bạn. Bạn có thể quản lý hoặc hủy gói đăng ký bất cứ lúc nào trong cài đặt App Store."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "费用将从你的 App Store 账户扣除。你可以随时在 App Store 设置中管理或取消订阅。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "費用將向你的 App Store 帳號收取。你可以隨時在 App Store 設定中管理或取消訂閱。"
-          }
-        }
-      }
-    },
     "결제는 됐어요. 선물 링크를 준비하고 있어요. 준비되면 이 화면에 나와요." : {
       "comment" : "Gift error: paid, but no App Store offer code is left in the pool yet",
       "localizations" : {
@@ -64956,155 +64808,6 @@
         }
       }
     },
-    "앱을 연 날과 앱 버전 · 기기 종류는 몇 명이 쓰는지 세려고 늘 보내요. 켜 두시면 앱이 멈추거나 오류가 났을 때의 기록, 언어, 기능을 쓴 횟수도 보내 고치고 다듬는 데 써요. 내가 만든 기록과 이름 · 이메일은 어디에도 들어가지 않고, 누가 보냈는지도 알 수 없어요." : {
-      "comment" : "Data promise: what improvement data contains and what it never contains",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The days you open the app, the app version and the device model are always sent, only to count how many people use it. Leave this on to also send crash and error logs, your language and how often you use features, which help fix and polish the app. Nothing you made and no name or email is ever included, and it can’t tell who sent it."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تُرسَل دائمًا أيام فتحك للتطبيق وإصداره ونوع الجهاز، فقط لمعرفة عدد من يستخدمونه. أبقِ هذا الخيار مفعّلًا لإرسال سجلات التوقف والأخطاء واللغة وعدد مرات استخدام الميزات أيضًا، وهي تساعد في إصلاح التطبيق وتحسينه. لا يُضمَّن أبدًا أي شيء أنشأته ولا اسم أو بريد إلكتروني، ولا يمكن معرفة من أرسلها."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dny, kdy aplikaci otevřete, verze aplikace a typ zařízení se odesílají vždy, jen abychom věděli, kolik lidí ji používá. Když tuto volbu necháte zapnutou, odešlou se i záznamy o pádech a chybách, jazyk a četnost používání funkcí, které pomáhají aplikaci opravovat a vylepšovat. Nikdy se neodesílá nic, co jste vytvořili, ani jméno či e-mail, a nelze poznat, kdo data poslal."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De dage, du åbner appen, appens version og enhedstypen sendes altid, kun for at tælle, hvor mange der bruger den. Lad dette være slået til for også at sende nedbruds- og fejllogge, dit sprog og hvor ofte du bruger funktioner, som hjælper med at rette og forbedre appen. Intet, du har lavet, og intet navn eller e-mail kommer med, og man kan ikke se, hvem der har sendt det."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Tage, an denen du die App öffnest, die App-Version und der Gerätetyp werden immer gesendet – nur um zu zählen, wie viele Menschen sie nutzen. Lass dies eingeschaltet, um auch Absturz- und Fehlerprotokolle, deine Sprache und die Häufigkeit der Funktionsnutzung zu senden; das hilft, die App zu verbessern. Nichts, was du erstellt hast, und kein Name oder E-Mail wird je übertragen, und niemand kann erkennen, wer es gesendet hat."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Οι μέρες που ανοίγετε την εφαρμογή, η έκδοσή της και ο τύπος συσκευής αποστέλλονται πάντα, μόνο για να μετράμε πόσοι τη χρησιμοποιούν. Αφήστε το ενεργό για να στέλνονται επίσης αρχεία κατάρρευσης και σφαλμάτων, η γλώσσα σας και πόσο συχνά χρησιμοποιείτε λειτουργίες, που βοηθούν στη βελτίωση της εφαρμογής. Τίποτα από όσα δημιουργήσατε και κανένα όνομα ή email δεν περιλαμβάνεται ποτέ, και δεν φαίνεται ποιος τα έστειλε."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los días en que abres la app, su versión y el modelo del dispositivo se envían siempre, solo para contar cuántas personas la usan. Déjalo activado para enviar también registros de cierres y errores, tu idioma y con qué frecuencia usas las funciones, que ayudan a corregir y pulir la app. Nunca se incluye nada que hayas creado ni tu nombre o correo, y no se puede saber quién lo envió."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Päivät, joina avaat apin, apin versio ja laitteen malli lähetetään aina, vain käyttäjämäärän laskemiseksi. Pidä tämä päällä, niin lähetetään myös kaatumis- ja virhelokit, kielesi ja se, kuinka usein käytät ominaisuuksia; ne auttavat korjaamaan ja hiomaan appia. Mitään tekemääsi, nimeäsi tai sähköpostiasi ei koskaan lähetetä, eikä lähettäjää voi tunnistaa."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les jours où vous ouvrez l’app, sa version et le modèle d’appareil sont toujours envoyés, uniquement pour compter combien de personnes l’utilisent. Laissez cette option activée pour envoyer aussi les rapports de plantage et d’erreur, votre langue et la fréquence d’utilisation des fonctions, qui aident à corriger et peaufiner l’app. Rien de ce que vous avez créé, ni nom ni e-mail, n’est jamais inclus, et il est impossible de savoir qui l’a envoyé."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hari kamu membuka aplikasi, versi aplikasi, dan jenis perangkat selalu dikirim, hanya untuk menghitung berapa orang yang memakainya. Biarkan ini aktif agar log crash dan error, bahasamu, serta seberapa sering kamu memakai fitur juga dikirim untuk membantu memperbaiki dan menyempurnakan aplikasi. Apa pun yang kamu buat, nama, atau email tidak pernah disertakan, dan pengirimnya tidak bisa diketahui."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I giorni in cui apri l’app, la versione dell’app e il modello del dispositivo vengono sempre inviati, solo per contare quante persone la usano. Lascia attiva questa opzione per inviare anche i registri di arresti ed errori, la tua lingua e la frequenza d’uso delle funzioni, utili per correggere e migliorare l’app. Nulla di ciò che hai creato, né nome né email, viene mai incluso, e non si può sapere chi l’ha inviato."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アプリを開いた日、アプリのバージョン、デバイスの種類は、何人が使っているかを数えるためだけに常に送信されます。オンにしておくと、アプリが止まったりエラーが起きたときの記録、言語、機能を使った回数も送られ、修正や改善に役立てます。あなたが作ったものや名前・メールアドレスが含まれることはなく、誰が送ったかもわかりません。"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dagene du åpner appen, appversjonen og enhetstypen sendes alltid, bare for å telle hvor mange som bruker den. La dette være på for også å sende krasj- og feillogger, språket ditt og hvor ofte du bruker funksjoner, som hjelper oss å rette og forbedre appen. Ingenting du har laget, og ikke navn eller e-post, blir noen gang tatt med, og det er umulig å se hvem som sendte det."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De dagen waarop je de app opent, de appversie en het apparaattype worden altijd verstuurd, alleen om te tellen hoeveel mensen hem gebruiken. Laat dit aan staan om ook crash- en foutlogs, je taal en hoe vaak je functies gebruikt te versturen; dat helpt de app te verbeteren. Niets wat je hebt gemaakt en geen naam of e-mail wordt ooit meegestuurd, en niemand kan zien wie het stuurde."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dni, w które otwierasz aplikację, jej wersja i model urządzenia są wysyłane zawsze, wyłącznie po to, by policzyć, ile osób z niej korzysta. Pozostaw tę opcję włączoną, aby wysyłać też dzienniki awarii i błędów, Twój język oraz częstotliwość używania funkcji, co pomaga naprawiać i ulepszać aplikację. Nigdy nie są dołączane Twoje treści, imię ani e-mail i nie da się ustalić, kto je wysłał."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os dias em que você abre o app, a versão do app e o modelo do aparelho são sempre enviados, só para contar quantas pessoas o usam. Deixe ativado para enviar também registros de travamentos e erros, seu idioma e com que frequência você usa os recursos, que ajudam a corrigir e melhorar o app. Nada que você criou, nem nome ou e-mail, é incluído, e não é possível saber quem enviou."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Дни, когда вы открываете приложение, его версия и модель устройства отправляются всегда — только чтобы посчитать, сколько людей им пользуется. Оставьте этот переключатель включённым, чтобы также отправлять журналы сбоев и ошибок, язык и частоту использования функций — это помогает исправлять и улучшать приложение. То, что вы создали, имя и e-mail никогда не передаются, и невозможно узнать, кто отправил данные."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De dagar du öppnar appen, appversionen och enhetstypen skickas alltid, bara för att räkna hur många som använder den. Låt detta vara på för att även skicka krasch- och felloggar, ditt språk och hur ofta du använder funktioner, vilket hjälper oss att rätta och förbättra appen. Inget du har skapat och inget namn eller e-post skickas någonsin, och det går inte att se vem som skickade det."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "วันที่คุณเปิดแอป เวอร์ชันแอป และรุ่นอุปกรณ์จะถูกส่งเสมอ เพื่อนับว่ามีคนใช้กี่คนเท่านั้น เปิดตัวเลือกนี้ไว้เพื่อส่งบันทึกเมื่อแอปค้างหรือเกิดข้อผิดพลาด ภาษาของคุณ และความถี่ในการใช้ฟีเจอร์ด้วย ซึ่งช่วยให้แก้ไขและปรับปรุงแอปได้ สิ่งที่คุณสร้าง ชื่อ หรืออีเมลจะไม่ถูกส่งไปเลย และไม่มีใครรู้ว่าใครเป็นผู้ส่ง"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uygulamayı açtığın günler, uygulama sürümü ve cihaz türü, yalnızca kaç kişinin kullandığını saymak için her zaman gönderilir. Bunu açık bırakırsan çökme ve hata kayıtları, dilin ve özellikleri ne sıklıkla kullandığın da gönderilir; bunlar uygulamayı düzeltmeye ve geliştirmeye yardımcı olur. Oluşturduğun hiçbir şey, adın veya e-postan asla gönderilmez ve kimin gönderdiği anlaşılamaz."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Những ngày bạn mở ứng dụng, phiên bản ứng dụng và loại thiết bị luôn được gửi, chỉ để đếm số người dùng. Hãy bật mục này để gửi thêm nhật ký sự cố và lỗi, ngôn ngữ của bạn và tần suất dùng các tính năng, giúp sửa lỗi và hoàn thiện ứng dụng. Những gì bạn tạo, tên hay email không bao giờ được gửi kèm, và không thể biết ai đã gửi."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打开 App 的日期、App 版本和设备类型会一直发送，仅用于统计有多少人在用。保持开启，还会发送 App 卡住或出错时的记录、语言以及功能使用次数，用来修复和打磨 App。你创建的内容以及姓名、邮箱都不会被发送，也无法知道是谁发送的。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打開 App 的日期、App 版本和裝置類型會一直傳送，僅用於統計有多少人在使用。保持開啟，還會傳送 App 卡住或出錯時的記錄、語言以及功能使用次數，用來修正和打磨 App。你建立的內容以及姓名、電子郵件都不會被傳送，也無法知道是誰傳送的。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "앱을 연 날과 앱 버전 · 기기 종류는 몇 명이 쓰는지 세려고 늘 보내요. 켜 두시면 앱이 멈추거나 오류가 났을 때의 기록, 언어, 기능을 쓴 횟수도 보내 고치고 다듬는 데 써요. 내가 만든 기록과 이름 · 이메일은 어디에도 들어가지 않고, 누가 보냈는지도 알 수 없어요."
-          }
-        }
-      }
-    },
     "광고" : {
       "comment" : "Data promise: not present, ads",
       "localizations" : {
@@ -106624,6 +106327,303 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "發生問題"
+          }
+        }
+      }
+    },
+    "결제는 App Store 계정으로 청구됩니다. 구독은 기간이 끝나기 24시간 전까지 해지하지 않으면 자동으로 갱신돼요. App Store 설정에서 언제든지 관리·해지할 수 있어요." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُحتسب الدفع على حسابك في App Store. تتجدد الاشتراكات تلقائيًا ما لم تُلغَ قبل 24 ساعة على الأقل من انتهاء الفترة الحالية. يمكنك إدارة الاشتراك أو إلغاؤه في أي وقت من إعدادات App Store."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Platba bude naúčtována na váš účet App Store. Předplatné se automaticky obnovuje, pokud ho nezrušíte alespoň 24 hodin před koncem aktuálního období. Předplatné můžete kdykoli spravovat nebo zrušit v nastavení App Storu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betalingen opkræves via din App Store-konto. Abonnementer fornyes automatisk, medmindre de opsiges mindst 24 timer før periodens udløb. Du kan til enhver tid administrere eller opsige et abonnement i indstillingerne for App Store."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zahlung wird deinem App-Store-Account belastet. Abos verlängern sich automatisch, wenn sie nicht mindestens 24 Stunden vor Ende des Zeitraums gekündigt werden. Du kannst ein Abo jederzeit in den App-Store-Einstellungen verwalten oder kündigen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η πληρωμή χρεώνεται στον λογαριασμό σας στο App Store. Οι συνδρομές ανανεώνονται αυτόματα, εκτός αν ακυρωθούν τουλάχιστον 24 ώρες πριν από τη λήξη της τρέχουσας περιόδου. Μπορείτε να διαχειριστείτε ή να ακυρώσετε μια συνδρομή ανά πάσα στιγμή στις ρυθμίσεις του App Store."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payment is charged to your App Store account. Subscriptions renew automatically unless canceled at least 24 hours before the current period ends. You can manage or cancel a subscription anytime in App Store settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El pago se cargará a tu cuenta del App Store. Las suscripciones se renuevan automáticamente si no se cancelan al menos 24 horas antes de que termine el periodo actual. Puedes gestionar o cancelar la suscripción cuando quieras en los ajustes del App Store."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maksu veloitetaan App Store ‑tililtäsi. Tilaukset uusiutuvat automaattisesti, ellei niitä peruta vähintään 24 tuntia ennen kauden päättymistä. Voit hallita tilausta tai perua sen milloin tahansa App Storen asetuksissa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le paiement est débité sur votre compte App Store. Les abonnements se renouvellent automatiquement s’ils ne sont pas résiliés au moins 24 heures avant la fin de la période en cours. Vous pouvez gérer ou résilier un abonnement à tout moment dans les réglages de l’App Store."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pembayaran ditagihkan ke akun App Store Anda. Langganan diperpanjang otomatis kecuali dibatalkan paling lambat 24 jam sebelum periode saat ini berakhir. Anda dapat mengelola atau membatalkan langganan kapan saja di pengaturan App Store."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il pagamento viene addebitato sul tuo account App Store. Gli abbonamenti si rinnovano automaticamente se non vengono annullati almeno 24 ore prima della fine del periodo in corso. Puoi gestire o annullare un abbonamento in qualsiasi momento nelle impostazioni dell’App Store."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お支払いはApp Storeアカウントに請求されます。サブスクリプションは、期間終了の24時間前までに解約しない限り自動更新されます。サブスクリプションはApp Storeの設定からいつでも管理・解約できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "결제는 App Store 계정으로 청구됩니다. 구독은 기간이 끝나기 24시간 전까지 해지하지 않으면 자동으로 갱신돼요. App Store 설정에서 언제든지 관리·해지할 수 있어요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betalingen belastes App Store-kontoen din. Abonnementer fornyes automatisk med mindre de sies opp minst 24 timer før perioden utløper. Du kan når som helst administrere eller avslutte et abonnement i App Store-innstillingene."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De betaling wordt in rekening gebracht via je App Store-account. Abonnementen worden automatisch verlengd, tenzij je ze minstens 24 uur voor het einde van de periode opzegt. Je kunt een abonnement altijd beheren of opzeggen in de App Store-instellingen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Płatność zostanie pobrana z Twojego konta App Store. Subskrypcje odnawiają się automatycznie, jeśli nie zostaną anulowane co najmniej 24 godziny przed końcem bieżącego okresu. Subskrypcją możesz w każdej chwili zarządzać lub ją anulować w ustawieniach App Store."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O pagamento é cobrado na sua conta da App Store. As assinaturas são renovadas automaticamente, a menos que sejam canceladas pelo menos 24 horas antes do fim do período atual. Você pode gerenciar ou cancelar a assinatura a qualquer momento nos ajustes da App Store."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оплата списывается с вашей учётной записи App Store. Подписка продлевается автоматически, если не отменить её не позднее чем за 24 часа до окончания текущего периода. Подпиской можно управлять или отменить её в любое время в настройках App Store."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betalningen debiteras ditt App Store-konto. Prenumerationer förnyas automatiskt om de inte avslutas minst 24 timmar före periodens slut. Du kan när som helst hantera eller avsluta en prenumeration i inställningarna för App Store."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การชำระเงินจะเรียกเก็บจากบัญชี App Store ของคุณ การสมัครสมาชิกจะต่ออายุอัตโนมัติ เว้นแต่จะยกเลิกอย่างน้อย 24 ชั่วโมงก่อนสิ้นสุดรอบปัจจุบัน คุณจัดการหรือยกเลิกการสมัครสมาชิกได้ทุกเมื่อในการตั้งค่า App Store"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ödeme App Store hesabınızdan tahsil edilir. Abonelikler, mevcut dönemin bitiminden en az 24 saat önce iptal edilmezse otomatik olarak yenilenir. Aboneliğinizi istediğiniz zaman App Store ayarlarından yönetebilir veya iptal edebilirsiniz."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khoản thanh toán sẽ được tính vào tài khoản App Store của bạn. Gói đăng ký tự động gia hạn trừ khi được hủy ít nhất 24 giờ trước khi kỳ hiện tại kết thúc. Bạn có thể quản lý hoặc hủy gói đăng ký bất cứ lúc nào trong cài đặt App Store."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "费用将从你的 App Store 账户扣除。除非在当前周期结束前至少 24 小时取消，否则订阅会自动续订。你可以随时在 App Store 设置中管理或取消订阅。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "費用將向你的 App Store 帳號收取。除非在目前週期結束前至少 24 小時取消，否則訂閱會自動續訂。你可以隨時在 App Store 設定中管理或取消訂閱。"
+          }
+        }
+      }
+    },
+    "앱을 연 날과 앱 버전 · 기기 종류는 몇 명이 쓰는지 세려고 무작위 번호와 함께 늘 보내요. 켜 두시면 앱이 멈추거나 오류가 났을 때의 기록, 언어, 기능을 쓴 횟수도 보내 고치고 다듬는 데 써요. 내가 만든 기록과 이름 · 이메일은 여기에 들어가지 않아요." : {
+      "comment" : "Data promise: what improvement data contains and what it never contains",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The days you open the app, the app version and the type of device are always sent with a random number, only to count how many people use it. Leave this on to also send crash and error logs, your language and how often you use features, which help fix and polish the app. Nothing you made and no name or email is included in these."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُرسَل دائمًا أيام فتحك للتطبيق وإصداره ونوع الجهاز مع رقم عشوائي، فقط لمعرفة عدد من يستخدمونه. أبقِ هذا الخيار مفعّلًا لإرسال سجلات التوقف والأخطاء واللغة وعدد مرات استخدام الميزات أيضًا، وهي تساعد في إصلاح التطبيق وتحسينه. لا يُضمَّن فيها أي شيء أنشأته ولا اسم أو بريد إلكتروني."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dny, kdy aplikaci otevřete, verze aplikace a typ zařízení se spolu s náhodným číslem odesílají vždy, jen abychom věděli, kolik lidí ji používá. Když tuto volbu necháte zapnutou, odešlou se i záznamy o pádech a chybách, jazyk a četnost používání funkcí, které pomáhají aplikaci opravovat a vylepšovat. Neobsahují nic, co jste vytvořili, ani jméno či e-mail."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De dage, du åbner appen, appens version og enhedstypen sendes altid sammen med et tilfældigt nummer, kun for at tælle, hvor mange der bruger den. Lad dette være slået til for også at sende nedbruds- og fejllogge, dit sprog og hvor ofte du bruger funktioner, som hjælper med at rette og forbedre appen. Intet, du har lavet, og intet navn eller e-mail er med i dette."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Tage, an denen du die App öffnest, die App-Version und der Gerätetyp werden immer mit einer Zufallsnummer gesendet – nur um zu zählen, wie viele Menschen sie nutzen. Lass dies eingeschaltet, um auch Absturz- und Fehlerprotokolle, deine Sprache und die Häufigkeit der Funktionsnutzung zu senden; das hilft, die App zu verbessern. Nichts, was du erstellt hast, und kein Name oder E-Mail ist darin enthalten."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι μέρες που ανοίγετε την εφαρμογή, η έκδοσή της και ο τύπος συσκευής αποστέλλονται πάντα μαζί με έναν τυχαίο αριθμό, μόνο για να μετράμε πόσοι τη χρησιμοποιούν. Αφήστε το ενεργό για να στέλνονται επίσης αρχεία κατάρρευσης και σφαλμάτων, η γλώσσα σας και πόσο συχνά χρησιμοποιείτε λειτουργίες, που βοηθούν στη βελτίωση της εφαρμογής. Δεν περιλαμβάνεται τίποτα από όσα δημιουργήσατε, ούτε όνομα ή email."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los días en que abres la app, su versión y el tipo de dispositivo se envían siempre con un número aleatorio, solo para contar cuántas personas la usan. Déjalo activado para enviar también registros de cierres y errores, tu idioma y con qué frecuencia usas las funciones, que ayudan a corregir y pulir la app. No se incluye nada que hayas creado ni tu nombre o correo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Päivät, joina avaat apin, apin versio ja laitteen tyyppi lähetetään aina satunnaisen numeron kanssa, vain käyttäjämäärän laskemiseksi. Pidä tämä päällä, niin lähetetään myös kaatumis- ja virhelokit, kielesi ja se, kuinka usein käytät ominaisuuksia; ne auttavat korjaamaan ja hiomaan appia. Niissä ei ole mitään tekemääsi eikä nimeäsi tai sähköpostiasi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les jours où vous ouvrez l’app, sa version et le type d’appareil sont toujours envoyés avec un numéro aléatoire, uniquement pour compter combien de personnes l’utilisent. Laissez cette option activée pour envoyer aussi les rapports de plantage et d’erreur, votre langue et la fréquence d’utilisation des fonctions, qui aident à corriger et peaufiner l’app. Rien de ce que vous avez créé, ni nom ni e-mail, n’y figure."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hari kamu membuka aplikasi, versi aplikasi, dan jenis perangkat selalu dikirim bersama nomor acak, hanya untuk menghitung berapa orang yang memakainya. Biarkan ini aktif agar log crash dan error, bahasamu, serta seberapa sering kamu memakai fitur juga dikirim untuk membantu memperbaiki dan menyempurnakan aplikasi. Apa pun yang kamu buat, nama, atau email tidak disertakan di dalamnya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I giorni in cui apri l’app, la versione dell’app e il tipo di dispositivo vengono sempre inviati con un numero casuale, solo per contare quante persone la usano. Lascia attiva questa opzione per inviare anche i registri di arresti ed errori, la tua lingua e la frequenza d’uso delle funzioni, utili per correggere e migliorare l’app. Non contengono nulla di ciò che hai creato, né nome né email."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリを開いた日、アプリのバージョン、デバイスの種類は、何人が使っているかを数えるためだけに、ランダムな番号とともに常に送信されます。オンにしておくと、アプリが止まったりエラーが起きたときの記録、言語、機能を使った回数も送られ、修正や改善に役立てます。あなたが作ったものや名前・メールアドレスは含まれません。"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagene du åpner appen, appversjonen og enhetstypen sendes alltid sammen med et tilfeldig nummer, bare for å telle hvor mange som bruker den. La dette være på for også å sende krasj- og feillogger, språket ditt og hvor ofte du bruker funksjoner, som hjelper oss å rette og forbedre appen. Ingenting du har laget, og ikke navn eller e-post, er med i dette."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De dagen waarop je de app opent, de appversie en het apparaattype worden altijd met een willekeurig nummer verstuurd, alleen om te tellen hoeveel mensen hem gebruiken. Laat dit aan staan om ook crash- en foutlogs, je taal en hoe vaak je functies gebruikt te versturen; dat helpt de app te verbeteren. Niets wat je hebt gemaakt en geen naam of e-mail zit hierbij."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dni, w które otwierasz aplikację, jej wersja i typ urządzenia są wysyłane zawsze wraz z losowym numerem, wyłącznie po to, by policzyć, ile osób z niej korzysta. Pozostaw tę opcję włączoną, aby wysyłać też dzienniki awarii i błędów, Twój język oraz częstotliwość używania funkcji, co pomaga naprawiać i ulepszać aplikację. Nie ma w nich Twoich treści, imienia ani e-maila."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os dias em que você abre o app, a versão do app e o tipo de aparelho são sempre enviados com um número aleatório, só para contar quantas pessoas o usam. Deixe ativado para enviar também registros de travamentos e erros, seu idioma e com que frequência você usa os recursos, que ajudam a corrigir e melhorar o app. Nada que você criou, nem nome ou e-mail, faz parte disso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дни, когда вы открываете приложение, его версия и тип устройства всегда отправляются вместе со случайным номером — только чтобы посчитать, сколько людей им пользуется. Оставьте этот переключатель включённым, чтобы также отправлять журналы сбоев и ошибок, язык и частоту использования функций — это помогает исправлять и улучшать приложение. То, что вы создали, имя и e-mail сюда не входят."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De dagar du öppnar appen, appversionen och enhetstypen skickas alltid med ett slumpmässigt nummer, bara för att räkna hur många som använder den. Låt detta vara på för att även skicka krasch- och felloggar, ditt språk och hur ofta du använder funktioner, vilket hjälper oss att rätta och förbättra appen. Inget du har skapat och inget namn eller e-post ingår."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "วันที่คุณเปิดแอป เวอร์ชันแอป และประเภทอุปกรณ์จะถูกส่งพร้อมหมายเลขสุ่มเสมอ เพื่อนับว่ามีคนใช้กี่คนเท่านั้น เปิดตัวเลือกนี้ไว้เพื่อส่งบันทึกเมื่อแอปค้างหรือเกิดข้อผิดพลาด ภาษาของคุณ และความถี่ในการใช้ฟีเจอร์ด้วย ซึ่งช่วยให้แก้ไขและปรับปรุงแอปได้ สิ่งที่คุณสร้าง ชื่อ หรืออีเมลไม่รวมอยู่ในข้อมูลเหล่านี้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygulamayı açtığın günler, uygulama sürümü ve cihaz türü, yalnızca kaç kişinin kullandığını saymak için rastgele bir numarayla birlikte her zaman gönderilir. Bunu açık bırakırsan çökme ve hata kayıtları, dilin ve özellikleri ne sıklıkla kullandığın da gönderilir; bunlar uygulamayı düzeltmeye ve geliştirmeye yardımcı olur. Oluşturduğun hiçbir şey, adın veya e-postan bunlara dahil değildir."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Những ngày bạn mở ứng dụng, phiên bản ứng dụng và loại thiết bị luôn được gửi cùng một số ngẫu nhiên, chỉ để đếm số người dùng. Hãy bật mục này để gửi thêm nhật ký sự cố và lỗi, ngôn ngữ của bạn và tần suất dùng các tính năng, giúp sửa lỗi và hoàn thiện ứng dụng. Những gì bạn tạo, tên hay email không nằm trong đó."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 App 的日期、App 版本和设备类型会一直与一个随机编号一起发送，仅用于统计有多少人在用。保持开启，还会发送 App 卡住或出错时的记录、语言以及功能使用次数，用来修复和打磨 App。其中不包含你创建的内容，也不包含姓名和邮箱。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開 App 的日期、App 版本和裝置類型會一直與一個隨機編號一起傳送，僅用於統計有多少人在使用。保持開啟，還會傳送 App 卡住或出錯時的記錄、語言以及功能使用次數，用來修正和打磨 App。其中不包含你建立的內容，也不包含姓名和電子郵件。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱을 연 날과 앱 버전 · 기기 종류는 몇 명이 쓰는지 세려고 무작위 번호와 함께 늘 보내요. 켜 두시면 앱이 멈추거나 오류가 났을 때의 기록, 언어, 기능을 쓴 횟수도 보내 고치고 다듬는 데 써요. 내가 만든 기록과 이름 · 이메일은 여기에 들어가지 않아요."
           }
         }
       }
