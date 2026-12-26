@@ -82,7 +82,7 @@ public enum LeeoGraduation {
     #if canImport(StoreKit)
     /// `productIDs` 가운데 지금 살아 있는 자동 갱신 구독. 없으면 nil.
     public static func currentSubscription(among productIDs: Set<String>) async -> Subscription? {
-        for await result in Transaction.currentEntitlements {
+        for result in await LeeoOwnedPurchases.current().results {
             guard case .verified(let tx) = result,
                   tx.productType == .autoRenewable,
                   productIDs.contains(tx.productID),

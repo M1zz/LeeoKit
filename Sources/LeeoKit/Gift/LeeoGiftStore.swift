@@ -485,7 +485,7 @@ public final class LeeoGiftStore: ObservableObject {
         for attempt in 0..<(retry ? 3 : 1) {
             if attempt > 0 { try? await Task.sleep(for: .seconds(1.5)) }
             var owns = false
-            for await result in Transaction.currentEntitlements {
+            for result in await LeeoOwnedPurchases.current().results {
                 guard case .verified(let transaction) = result else { continue }
                 if transaction.productID == config.grantsProductID, transaction.revocationDate == nil {
                     owns = true

@@ -91,7 +91,7 @@ public final class LeeoForeverPass: ObservableObject {
     /// 이 앱에서 산 패스 결제의 JWS. 없으면 nil.
     private func ownedHere() async -> String? {
         let ids = Set(productIDs)
-        for await result in Transaction.currentEntitlements {
+        for result in await LeeoOwnedPurchases.current().results {
             guard case .verified(let tx) = result, ids.contains(tx.productID), tx.revocationDate == nil else { continue }
             return result.jwsRepresentation
         }
