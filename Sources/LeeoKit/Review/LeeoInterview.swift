@@ -163,6 +163,15 @@ public enum LeeoInterview {
         contact.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "survey" : "interview"
     }
 
+    /// 보낸 의견 목록에 보일 종류 이름. 이 화면이 보낸 것이 아니면 nil.
+    static func typeName(_ raw: String) -> String? {
+        switch raw {
+        case "survey":    return L("설문", comment: "Feedback type: short survey answer")
+        case "interview": return L("인터뷰 신청", comment: "Feedback type: signed up for an interview with the developer")
+        default:          return nil
+        }
+    }
+
     /// 보낼 글 — 질문과 답을 빈 줄로 이어 피드백 양식(`LeeoFeedbackComposer`)과 같은 모양으로.
     static func message(source: LeeoInterviewSource?, use: String, useQuestion: String) -> String {
         var blocks: [String] = []

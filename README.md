@@ -773,6 +773,11 @@ LeeoPurchaseConfig(
   답장 레코드 이름은 `reply-<피드백 recordName>` 이라 앱이 ID 로 바로 읽는다(쿼리·인덱스 없음).
 - 사용자는 설정의 `LeeoSentFeedbackRow<Spec>()` (안 읽은 답장 배지) → `LeeoFeedbackRepliesView` 에서 읽는다.
   `LeeoSupportSection` 에는 이미 들어 있다.
+- 화면 맨 위 숫자 셋(보낸 의견 · 채택됨 · 개발자 답장)은 누르면 그것만 보인다. 그 아래는 채택이 Plus · Pro 까지
+  몇 개 찼는지 도장으로 보인다. 아직 채택이 없는 사람에게도 목표를 보여 주되, **이 앱이 파는 월 구독에 있는 등급만**
+  (`LeeoFeedbackRewards.expectedItems`, 상품 ID 에 `plus` · `pro` 와 `month` 가 있어야 한다). 월 구독이 없는 앱에는 나오지 않는다.
+- Xcode 에서 바로 깐 Debug 빌드의 의견은 CloudKit **Development** 로 간다. 피드백 허브(Production)에는 안 보인다.
+  TestFlight · App Store 빌드만 Production 이다.
 - **읽음 확인.** 사용자가 답장을 열어 보면 앱이 같은 타입으로 `read-<피드백 recordName>` 레코드를 만들고
   `message` 에 읽은 답장 글을 그대로 적는다(답장 레코드는 개발자 것이라 거기에는 쓸 수 없다).
   개발자(피드백 허브)는 두 글이 같으면 읽은 것으로 본다. 답장을 고치면 다시 안 읽음이고, 앱은 확인을 한 번 더 보낸다.

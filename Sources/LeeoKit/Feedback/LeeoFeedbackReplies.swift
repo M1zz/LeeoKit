@@ -98,6 +98,35 @@ public struct LeeoSentFeedback: Codable, Identifiable, Hashable, Sendable {
     }
 }
 
+/// 보낸 의견을 걸러 보는 칸 — 화면 위의 숫자 셋이 곧 이것이다.
+enum LeeoSentFeedbackShelf: CaseIterable {
+    case all, adopted, replied
+
+    func holds(_ item: LeeoSentFeedback) -> Bool {
+        switch self {
+        case .all: true
+        case .adopted: item.adoption != nil
+        case .replied: item.reply != nil
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .all: L("보낸 의견", comment: "Sent feedback list title")
+        case .adopted: L("채택됨", comment: "Sent feedback: adopted badge")
+        case .replied: L("개발자 답장", comment: "Sent feedback: developer reply label")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .all: "paperplane.fill"
+        case .adopted: "checkmark.seal.fill"
+        case .replied: "arrowshape.turn.up.backward.fill"
+        }
+    }
+}
+
 // MARK: - 장부 다루기 (순수 규칙 - 시험이 여기를 본다)
 
 public enum LeeoFeedbackLedger {
