@@ -61,4 +61,31 @@ final class LeeoFeedbackAdoptionTests: XCTestCase {
         XCTAssertEqual(LeeoFeedbackWallet.nextIndex(taken: []), 1)
         XCTAssertEqual(LeeoFeedbackWallet.nextIndex(taken: [1, 2, 4]), 3)
     }
+
+    /// 월 구독에 없는 등급은 약속하지 않는다.
+    func testGoalsComeOnlyFromMonthlyPlans() {
+        func tiers(_ ids: [String]) -> [String] { LeeoFeedbackRewards.expectedItems(productIDs: ids).map(\.tier) }
+        XCTAssertEqual(tiers(["com.a.plus.monthly", "com.a.pro.monthly", "com.a.pro"]), ["Plus·1m", "Pro·1m"])
+        XCTAssertEqual(tiers(["com.a.pro.monthly", "com.a.plus"]), ["Pro·1m"])
+        XCTAssertEqual(tiers(["com.a.plus", "com.a.pro.annual"]), [])
+        XCTAssertEqual(tiers(["com.leeo.production.monthly"]), [], "이름 속의 pro 는 등급이 아니다")
+        XCTAssertEqual(tiers([]), [])
+    }
+
+    func testShelvesFilterAdoptedAndReplied() {
+        var adopted = item("a"); adopted.reply = "고마워요"; adopted.adoption = LeeoFeedbackAdoption(count: 1)
+        var replied = item("b"); replied.reply = "어떤 화면인가요?"
+        let list = [adopted, replied, item("c")]
+        XCTAssertEqual(LeeoSentFeedbackShelf.allCases.map { list.filter($0.holds).count }, [3, 1, 2])
+    }
+
+    /// 보낸 의견 목록에 "interview" 같은 안쪽 이름이 그대로 보이면 안 된다.
+    func testSurveyAndInterviewHaveNames() {
+        for contact in ["", "a@b.c"] {
+            let raw = LeeoInterview.recordType(contact: contact)
+            XCTAssertNotNil(LeeoInterview.typeName(raw))
+            XCTAssertNotEqual(LeeoInterview.typeName(raw), raw)
+        }
+        XCTAssertNil(LeeoInterview.typeName("bug"))
+    }
 }

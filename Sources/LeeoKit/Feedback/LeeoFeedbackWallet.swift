@@ -99,6 +99,16 @@ public enum LeeoFeedbackRewards {
     /// 1개월 보상 등급의 끝 표시. 허브(`GiftCodePool.rewardSuffix`)와의 계약 — 바꾸지 않는다.
     public static let rewardSuffix = "·1m"
 
+    /// 아직 채택이 없는 사람에게 보여 줄 목표 — **이 앱이 파는 월 구독에 있는 등급만.**
+    /// 보상은 월 구독에 건 코드라서, 월 구독이 없는 앱에서 약속하면 거짓말이 된다. 상품 이름에 등급이 안 적혀 있어도 넣지 않는다.
+    static func expectedItems(productIDs: [String]) -> [LeeoFeedbackShopItem] {
+        let monthly = productIDs.map { $0.lowercased() }.filter { $0.contains("month") }
+        return [(firstTier, firstCost, "plus"), (secondTier, secondCost, "pro")].compactMap { tier, cost, word in
+            monthly.contains { $0.split(whereSeparator: { !$0.isLetter }).contains { $0 == word } }
+                ? LeeoFeedbackShopItem(tier: tier, cost: cost, poolKey: "") : nil
+        }
+    }
+
     public static func isReward(_ tier: String) -> Bool { tier.hasSuffix(rewardSuffix) }
 
     /// 화면에 보이는 등급 이름 — "Pro·1m" → "Pro 1개월" · "Pro (1 month)". 표시가 없으면 그대로.

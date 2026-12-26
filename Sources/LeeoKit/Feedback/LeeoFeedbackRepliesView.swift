@@ -3,6 +3,7 @@
 //  LeeoKit
 //
 //  이 기기에서 보낸 의견과 거기 달린 답장. 사용자 쪽 화면이다.
+//  맨 위는 숫자 셋(보낸 의견 · 채택 · 답장, 누르면 그것만), 그 아래는 채택이 Plus · Pro 까지 몇 개 찼는지.
 //
 //  ⚠️ 열면 **서버에서 답장을 다시 읽고**, 다 그린 뒤 읽음으로 적는다. 먼저 읽음으로 적으면
 //     방금 도착한 답장이 "새 답장" 표시 없이 섞여 들어온다.
@@ -30,6 +31,8 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
     @State private var spending: String?
     @State private var spendFailed = false
     @Environment(\.openURL) private var openURL
+    /// 숫자를 눌러 고른 칸.
+    @State private var shelf = LeeoSentFeedbackShelf.all
     /// 답장에 답하는 중인 의견.
     @State private var answering: LeeoSentFeedback?
 
@@ -43,9 +46,12 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
                 emptyState
             } else {
                 List {
-                    walletCard
-                        .listRowBackground(theme.surface)
-                    ForEach(items) { item in
+                    Section {
+                        counts
+                        if wallet != nil || !goals.isEmpty { walletCard }
+                    }
+                    .listRowBackground(theme.surface)
+                    ForEach(items.filter(shelf.holds)) { item in
                         row(item)
                             .listRowBackground(theme.surface)
                     }
@@ -79,6 +85,53 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
         isLoading = false
         // 읽은 것을 허브에 알린다 — 개발자가 답장이 닿았는지 안다.
         await service.sendReadReceipts()
+    }
+
+    // MARK: - 숫자 셋
+
+    /// "보낸 의견 12 · 채택됨 3 · 개발자 답장 5" — 누르면 아래 목록이 그것만 보인다.
+    private var counts: some View {
+        HStack(alignment: .top, spacing: 8) {
+            ForEach(LeeoSentFeedbackShelf.allCases, id: \.self) { kind in
+                let count = items.filter(kind.holds).count
+                let isOn = shelf == kind
+                Button {
+                    shelf = isOn ? .all : kind
+                } label: {
+                    VStack(spacing: 4) {
+                        Image(systemName: kind.symbol)
+                            .foregroundColor(kind == .adopted ? .green : theme.accent)
+                            .accessibilityHidden(true)
+                        Text("\(count)")
+                            .font(.title2.weight(.bold).monospacedDigit())
+                            .foregroundColor(theme.text)
+                        Text(kind.title)
+                            .font(.body)
+                            .foregroundColor(theme.textMuted)
+                            .multilineTextAlignment(.center)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .padding(.horizontal, 4)
+                    .background(
+                        RoundedRectangle(cornerRadius: theme.radiusSm, style: .continuous)
+                            .fill(theme.accent.opacity(isOn ? 0.14 : 0))
+                    )
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(count == 0)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    /// 아직 지갑이 없을 때의 목표. 월 구독이 없는 앱이면 비어 있다.
+    private var goals: [LeeoFeedbackShopItem] {
+        LeeoFeedbackRewards.expectedItems(productIDs: Spec.paywall?.productIDs ?? [])
     }
 
     // MARK: - 한 건
@@ -199,11 +252,8 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
                 Label(L("의견이 채택되면 쌓여요", comment: "Sent feedback: adoption program title"), systemImage: "gift")
                     .fontWeight(.semibold)
                     .foregroundColor(theme.text)
-                Text(String(format: L("채택된 의견 하나가 1개로 쌓여요. %1$lld개면 %2$@, %3$lld개면 %4$@ 로 바꿀 수 있어요.",
-                                      comment: "Sent feedback wallet: how it works (cost, tier, cost, tier)"),
-                            LeeoFeedbackRewards.firstCost, LeeoFeedbackRewards.displayName(LeeoFeedbackRewards.firstTier),
-                            LeeoFeedbackRewards.secondCost, LeeoFeedbackRewards.displayName(LeeoFeedbackRewards.secondTier)))
-                    .foregroundColor(theme.textMuted)
+                let empty = LeeoFeedbackWallet(earned: 0, items: goals, appStoreID: nil, spends: [])
+                ForEach(goals) { shopRow($0, in: empty) }
                 Text(LeeoFeedbackRewards.renewalNote)
                     .foregroundColor(theme.textMuted)
             }
@@ -255,8 +305,7 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
                 }
             }
             if !wallet.canBuy(item) {
-                ProgressView(value: wallet.fraction(toward: item))
-                    .tint(theme.accent)
+                LeeoAdoptionTrack(filled: wallet.balance, total: item.cost)
             }
         }
         .padding(.vertical, 2)
@@ -396,7 +445,46 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
 
     /// 한 문장 질문에 한 답은 유형 이름이 없다 — 그때 받은 질문을 그대로 보인다.
     private func typeName(_ raw: String) -> String {
-        LeeoFeedbackType(rawValue: raw)?.localizedName ?? LeeoVoiceQuestion(rawValue: raw)?.title ?? raw
+        LeeoFeedbackType(rawValue: raw)?.localizedName ?? LeeoVoiceQuestion(rawValue: raw)?.title
+            ?? LeeoInterview.typeName(raw) ?? raw
+    }
+}
+
+// MARK: - 채택 칸
+
+/// 채택 하나가 도장 하나. 찬 것과 남은 것을 세지 않고도 보게 한다. 끝에는 받을 선물.
+/// 한 줄에 다 못 놓을 만큼 많으면(허브가 값을 올리면) 막대로 바뀐다.
+private struct LeeoAdoptionTrack: View {
+    let filled: Int
+    let total: Int
+
+    @Environment(\.leeoStyle) private var theme
+
+    var body: some View {
+        Group {
+            if total <= 12 {
+                HStack(spacing: 4) {
+                    ForEach(0..<total, id: \.self) { index in
+                        Image(systemName: index < filled ? "checkmark.seal.fill" : "seal")
+                            .resizable()
+                            .scaledToFit()
+                            .foregroundColor(index < filled ? .green : theme.textMuted.opacity(0.5))
+                            .frame(maxWidth: 26)
+                    }
+                    Image(systemName: "gift.fill")
+                        .resizable()
+                        .scaledToFit()
+                        .foregroundColor(theme.accent)
+                        .frame(maxWidth: 26)
+                }
+            } else {
+                ProgressView(value: Double(min(filled, total)), total: Double(total))
+                    .tint(.green)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L("채택됨", comment: "Sent feedback: adopted badge"))
+        .accessibilityValue("\(min(filled, total))/\(total)")
     }
 }
 
