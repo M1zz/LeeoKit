@@ -101,6 +101,7 @@ public struct LeeoFeedbackRepliesView<Spec: LeeoAppSpec>: View {
                     VStack(spacing: 4) {
                         Image(systemName: kind.symbol)
                             .foregroundColor(kind == .adopted ? .green : theme.accent)
+                            .frame(height: 24)   // 그림마다 높이가 달라 숫자 줄이 어긋난다
                             .accessibilityHidden(true)
                         Text("\(count)")
                             .font(.title2.weight(.bold).monospacedDigit())
