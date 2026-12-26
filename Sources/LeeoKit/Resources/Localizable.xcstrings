@@ -14115,7 +14115,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zu Lebenslang wechseln?"
+            "value" : "Zum Einmalkauf wechseln?"
           }
         },
         "el" : {
@@ -14181,13 +14181,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Overstappen op levenslang?"
+            "value" : "Overstappen op een eenmalige aankoop?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przejść na dostęp dożywotni?"
+            "value" : "Przejść na dostęp na zawsze?"
           }
         },
         "pt-BR" : {
@@ -15061,7 +15061,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "구입 복원을 누른 뒤 나온 화면"
+            "value" : "구매 복원을 누른 뒤 나온 화면"
           }
         },
         "nb" : {
@@ -15211,7 +15211,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "구입 복원을 한 번 더 누르고, 나온 안내를 찍어 주세요."
+            "value" : "구매 복원을 한 번 더 누르고, 나온 안내를 찍어 주세요."
           }
         },
         "nb" : {
@@ -48929,7 +48929,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "z. B. Ich habe die lebenslange Version gekauft, aber nach der Neuinstallation ist sie gesperrt. Beim Wiederherstellen heißt es, es gibt keine Käufe."
+            "value" : "z. B. Ich habe den Einmalkauf bezahlt, aber nach der Neuinstallation ist alles gesperrt. Beim Wiederherstellen heißt es, es gibt keine Käufe."
           }
         },
         "el" : {
@@ -48995,13 +48995,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bijv. Ik heb levenslange toegang gekocht, maar na het opnieuw installeren is alles weer vergrendeld. Bij herstellen staat er dat er niets is gevonden."
+            "value" : "Bijv. Ik heb de eenmalige aankoop gedaan, maar na het opnieuw installeren is alles weer vergrendeld. Bij herstellen staat er dat er niets is gevonden."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Np. kupiłem dostęp dożywotni, ale po ponownej instalacji aplikacji wszystko jest zablokowane. Przywracanie pokazuje, że nie ma zakupów."
+            "value" : "Np. mam kupiony dostęp na zawsze, ale po ponownej instalacji aplikacji wszystko jest zablokowane. Przywracanie pokazuje, że nie ma zakupów."
           }
         },
         "pt-BR" : {
@@ -61413,7 +61413,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Danke für dein Abo bis heute. Abonnenten bekommen Lebenslang günstiger. Einmal zahlen, keine Verlängerung mehr."
+            "value" : "Danke für dein Abo bis heute. Abonnenten bekommen den Einmalkauf günstiger. Einmal zahlen, keine Verlängerung mehr."
           }
         },
         "el" : {
@@ -61479,13 +61479,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bedankt voor je abonnement. Abonnees krijgen levenslang voor een lagere prijs. Eén keer betalen, daarna wordt er niets meer verlengd."
+            "value" : "Bedankt voor je abonnement. Abonnees krijgen de eenmalige aankoop voor een lagere prijs. Eén keer betalen, daarna wordt er niets meer verlengd."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dziękujemy za subskrypcję. Subskrybenci dostają dostęp dożywotni taniej. Płacisz raz i nic się już nie odnawia."
+            "value" : "Dziękujemy za subskrypcję. Subskrybenci dostają dostęp na zawsze taniej. Płacisz raz i nic się już nie odnawia."
           }
         },
         "pt-BR" : {
@@ -68100,7 +68100,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lebenslang"
+            "value" : "Einmalkauf"
           }
         },
         "el" : {
@@ -68166,13 +68166,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Levenslang"
+            "value" : "Eenmalig"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dożywotnio"
+            "value" : "Na zawsze"
           }
         },
         "pt-BR" : {
@@ -68249,7 +68249,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lebenslang %@"
+            "value" : "Einmalkauf %@"
           }
         },
         "el" : {
@@ -68315,13 +68315,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Levenslang %@"
+            "value" : "Eenmalig %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dożywotnio %@"
+            "value" : "Na zawsze %@"
           }
         },
         "pt-BR" : {
@@ -68398,7 +68398,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ab %@ steigt der Preis für Lebenslang. Wer schon gekauft hat, für den ändert sich nichts."
+            "value" : "Ab %@ steigt der Preis für den Einmalkauf. Hast du schon gekauft, ändert sich für dich nichts."
           }
         },
         "el" : {
@@ -68464,13 +68464,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De prijs van levenslang stijgt vanaf %@. Heb je al gekocht, dan verandert er niets."
+            "value" : "De prijs van de eenmalige aankoop stijgt vanaf %@. Heb je al gekocht, dan verandert er niets."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cena dostępu dożywotniego wzrośnie od %@. Kto już kupił, nic się nie zmienia."
+            "value" : "Cena dostępu na zawsze wzrośnie od %@. Dla osób, które już kupiły, nic się nie zmienia."
           }
         },
         "pt-BR" : {
@@ -68547,7 +68547,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zu Lebenslang wechseln"
+            "value" : "Zum Einmalkauf wechseln"
           }
         },
         "el" : {
@@ -68613,13 +68613,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Overstappen op levenslang"
+            "value" : "Overstappen op eenmalige aankoop"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przejdź na dostęp dożywotni"
+            "value" : "Przejdź na dostęp na zawsze"
           }
         },
         "pt-BR" : {
@@ -68696,7 +68696,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zu Lebenslang wechseln für %@"
+            "value" : "Zum Einmalkauf wechseln für %@"
           }
         },
         "el" : {
@@ -68762,13 +68762,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Overstappen op levenslang voor %@"
+            "value" : "Overstappen op eenmalige aankoop voor %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przejdź na dostęp dożywotni za %@"
+            "value" : "Przejdź na dostęp na zawsze za %@"
           }
         },
         "pt-BR" : {
@@ -68845,7 +68845,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lebenslang beendet dein Abo nicht von selbst. Kündige es nach dem Kauf in der Abo-Verwaltung. Die restliche Laufzeit bleibt dir."
+            "value" : "Der Einmalkauf beendet dein Abo nicht von selbst. Kündige es nach dem Kauf in der Abo-Verwaltung. Die restliche Laufzeit bleibt dir."
           }
         },
         "el" : {
@@ -68911,13 +68911,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Levenslang kopen stopt je abonnement niet vanzelf. Zeg het na de aankoop op via abonnementsbeheer. De resterende tijd houd je gewoon."
+            "value" : "De eenmalige aankoop stopt je abonnement niet vanzelf. Zeg het na de aankoop op via abonnementsbeheer. De resterende tijd houd je gewoon."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zakup dostępu dożywotniego nie zatrzyma subskrypcji sam. Po zakupie anuluj ją w zarządzaniu subskrypcjami. Pozostały okres nadal działa."
+            "value" : "Zakup dostępu na zawsze nie zatrzyma subskrypcji sam. Po zakupie anuluj ją w zarządzaniu subskrypcjami. Pozostały okres nadal działa."
           }
         },
         "pt-BR" : {
@@ -77476,7 +77476,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ lebenslang"
+            "value" : "%@ für immer"
           }
         },
         "el" : {
@@ -77542,13 +77542,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ levenslang"
+            "value" : "%@ voor altijd"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ dożywotnio"
+            "value" : "%@ na zawsze"
           }
         },
         "pt-BR" : {
@@ -93647,7 +93647,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für das Interview bekommst du einen Monat Zugang zu dieser App. Hast du schon lebenslangen Zugang? Dann bekommst du einen Monat für eine andere App des Entwicklers."
+            "value" : "Für das Interview bekommst du einen Monat Zugang zu dieser App. Hast du die App schon dauerhaft gekauft? Dann bekommst du einen Monat für eine andere App des Entwicklers."
           }
         },
         "el" : {
@@ -93713,13 +93713,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doe mee aan het interview en krijg een maand toegang tot deze app. Heb je al levenslang toegang? Dan krijg je een maand van een andere app van de ontwikkelaar."
+            "value" : "Doe mee aan het interview en krijg een maand toegang tot deze app. Heb je de app al voorgoed gekocht? Dan krijg je een maand van een andere app van de ontwikkelaar."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za rozmowę dostaniesz miesięczny dostęp do tej aplikacji. Masz już dostęp dożywotni? Dostaniesz miesiąc w innej aplikacji tego samego twórcy."
+            "value" : "Za rozmowę dostaniesz miesięczny dostęp do tej aplikacji. Masz już dostęp na zawsze? Dostaniesz miesiąc w innej aplikacji tego samego twórcy."
           }
         },
         "pt-BR" : {
