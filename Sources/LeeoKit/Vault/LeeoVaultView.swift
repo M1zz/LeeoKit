@@ -135,7 +135,7 @@ public struct LeeoVaultView: View {
             Text(L("지금 상태도 따로 백업해 두므로 언제든 다시 돌아올 수 있어요.", comment: "Vault: restore is reversible"))
         }
         .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
-            Button("OK") {}
+            Button(L("확인", comment: "Vault: closes the result message")) {}
         }
         .fileExporter(isPresented: Binding(get: { exportDoc != nil }, set: { if !$0 { exportDoc = nil } }),
                       document: exportDoc, contentType: .data,
