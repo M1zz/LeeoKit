@@ -50,5 +50,15 @@ final class LeeoSettingsCallShapeTests: XCTestCase {
         }
         _ = list.body
     }
+
+    func testRowLabelTakesAppKeysAndTranslatedText() {
+        _ = LeeoRowLabel("가져오기", systemImage: "square.and.arrow.down").body
+        let translated: String = LeeoRoadmapText.entry
+        _ = LeeoRowLabel(translated, systemImage: "map").body
+    }
+
+    func testRoadmapOpensFeedbackByItself() {
+        XCTAssertNotNil(LeeoRoadmapView<Spec>().suggest)
+    }
 }
 #endif
