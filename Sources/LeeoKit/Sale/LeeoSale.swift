@@ -187,7 +187,7 @@ extension LeeoSale {
     static func offer(for campaign: LeeoSaleCampaign, phase: LeeoSaleCampaign.Phase) async -> LeeoSaleOffer? {
         let stores = LeeoStore.all
         if stores.contains(where: \.hasPro) { return nil }
-        for await result in Transaction.currentEntitlements {
+        for result in await LeeoOwnedPurchases.current().results {
             if case .verified = result { return nil }
         }
 

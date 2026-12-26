@@ -328,7 +328,7 @@ public final class LeeoStore: ObservableObject {
     public func refreshEntitlements() async {
         #if canImport(StoreKit)
         var owned: Set<String> = []
-        for await result in Transaction.currentEntitlements {
+        for result in await LeeoOwnedPurchases.current().results {
             guard let transaction = Self.verified(result) else { continue }
             if transaction.revocationDate == nil { owned.insert(transaction.productID) }
         }

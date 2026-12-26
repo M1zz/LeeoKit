@@ -132,7 +132,8 @@ public enum LeeoBugProbe: String, CaseIterable, Sendable {
     static func purchaseLines() async -> [String] {
         #if canImport(StoreKit)
         var owned: [String] = []
-        for await result in Transaction.currentEntitlements {
+        let purchases = await LeeoOwnedPurchases.current()
+        for result in purchases.results {
             owned.append(describe(result))
         }
         var revoked: [String] = []
@@ -141,7 +142,8 @@ public enum LeeoBugProbe: String, CaseIterable, Sendable {
             revoked.append("\(t.productID)(revoked \(day(at)))")
         }
         return [
-            "[purchases] owned=" + (owned.isEmpty ? "none" : owned.joined(separator: ", ")),
+            "[purchases] owned=" + (owned.isEmpty ? "none" : owned.joined(separator: ", "))
+                + (purchases.fromHistory ? " (from history, currentEntitlements empty)" : ""),
             "[purchases] revoked=" + (revoked.isEmpty ? "none" : revoked.joined(separator: ", "))
         ]
         #else
