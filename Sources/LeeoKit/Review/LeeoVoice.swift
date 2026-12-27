@@ -61,6 +61,37 @@ public enum LeeoVoiceQuestion: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// 먼저 누를 보기. 비어 있으면 글로만 받는다. 쓸모 질문은 제 고르개(조금 · 꽤 · 없으면 안 돼요)가 있다.
+    /// `wish` 의 보기는 그 앱 로드맵에서 아직 안 나온 것이라, 답이 그대로 "먼저 만들 것" 투표가 된다.
+    func choices(roadmap: [LeeoRoadmapItem]) -> [LeeoChoice] {
+        switch self {
+        case .useful: return []
+        case .unmet:
+            return [LeeoChoice(id: "missing", title: L("원하는 기능이 없었어요", comment: "Voice choice (unmet): a feature I wanted was missing")),
+                    LeeoChoice(id: "hard", title: L("찾거나 쓰기 어려웠어요", comment: "Voice choice (unmet): hard to find or use")),
+                    LeeoChoice(id: "slow", title: L("느리거나 오류가 있었어요", comment: "Voice choice (unmet): slow or had errors")),
+                    LeeoChoice(id: "price", title: Self.priceTitle),
+                    LeeoChoice(id: "none", title: L("아쉬운 점이 없었어요", comment: "Voice choice (unmet): nothing disappointed me"))]
+        case .wish:
+            return roadmap.filter { item in
+                if case .shipped = item.status { return false }
+                return true
+            }
+            .prefix(Self.maxWishes)
+            .map { LeeoChoice(id: $0.id, title: $0.title) }
+        case .notPaid:
+            return [LeeoChoice(id: "price", title: Self.priceTitle),
+                    LeeoChoice(id: "free", title: L("무료로도 충분해요", comment: "Voice choice (not paid): the free version is enough")),
+                    LeeoChoice(id: "unaware", title: L("유료 기능이 있는 줄 몰랐어요", comment: "Voice choice (not paid): didn't know there was a paid version")),
+                    LeeoChoice(id: "thinking", title: L("아직 고민 중이에요", comment: "Voice choice (not paid): still deciding"))]
+        }
+    }
+
+    private static let maxWishes = 5
+    private static var priceTitle: String {
+        L("가격이 부담돼요", comment: "Voice choice: the price is too much for me")
+    }
+
     /// 질문 아래 한 줄.
     var note: String {
         switch self {
@@ -127,12 +158,14 @@ public enum LeeoVoice {
     /// 한 문장 옆에 붙여 보낼 그 사람의 사정. 같은 "느려요" 도 설치 1일차 무료 사용자와 30일차 유료
     /// 사용자는 뜻이 다르다. 허브는 `질문:` · `쓸모:` · `설치:` · `유료:` 줄을 읽는다 — 이름을 바꾸지 않는다.
     /// - Parameter isPaid: 유료 기능이 열렸나. 결제가 없는 앱이면 nil 이고 줄을 붙이지 않는다.
-    static func contextLines(question: LeeoVoiceQuestion, usefulness: Int?,
+    /// 보기를 골랐으면 `고른 것:` 줄에 번역하지 않은 이름이 간다.
+    static func contextLines(question: LeeoVoiceQuestion, usefulness: Int?, choice: LeeoChoice? = nil,
                              daysSinceInstall: Int, isPaid: Bool?) -> [String] {
         var lines = ["질문: \(question.tag)"]
         if question == .useful, let usefulness, usefulnessRange.contains(usefulness) {
             lines.append("쓸모: \(usefulness)/3")
         }
+        if let choice { lines.append("고른 것: \(choice.id)") }
         lines.append("설치: \(max(0, daysSinceInstall))일")
         if let isPaid { lines.append("유료: \(isPaid ? "예" : "아니오")") }
         return lines
@@ -239,9 +272,16 @@ struct LeeoVoiceSheet<Spec: LeeoAppSpec>: View {
     @State private var answered = false
     /// 쓸모 질문에서 고른 정도. 고르지 않아도 보낼 수 있다.
     @State private var usefulness: Int?
+    /// 고른 보기. 고르기만 해도, 글만 써도 보낼 수 있다.
+    @State private var choice: LeeoChoice?
     @FocusState private var focused: Bool
 
-    private var trimmed: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var choices: [LeeoChoice] { question.choices(roadmap: Spec.roadmap) }
+    /// 누를 것이 있는 질문인가 — 있으면 글은 덧붙이는 칸이라 키보드를 먼저 올리지 않는다.
+    private var hasPicker: Bool { question == .useful || !choices.isEmpty }
+    private var message: String {
+        LeeoChoice.message(choice?.title ?? usefulness.map(Self.usefulnessTitle), text: text)
+    }
 
     var body: some View {
         ScrollView {
@@ -261,6 +301,7 @@ struct LeeoVoiceSheet<Spec: LeeoAppSpec>: View {
                     }
                     // 누르기만 하면 되는 것을 먼저, 글은 그다음
                     if question == .useful { usefulnessPicker }
+                    if !choices.isEmpty { LeeoChoiceList(choices: choices, selection: $choice) }
                     answerField
                     VStack(spacing: 4) {
                         // 고른 칸과 같은 말: 쓸 수 있으면 글자색 · 바탕색을 뒤집어 가장 또렷하게
@@ -268,13 +309,13 @@ struct LeeoVoiceSheet<Spec: LeeoAppSpec>: View {
                             Text(L("보내기", comment: "Voice: send"))
                                 .font(.headline)
                                 .frame(maxWidth: .infinity, minHeight: 52)
-                                .foregroundStyle(trimmed.isEmpty ? AnyShapeStyle(.secondary) : AnyShapeStyle(.background))
-                                .background(Capsule().fill(trimmed.isEmpty ? Color.primary.opacity(0.06) : Color.primary))
+                                .foregroundStyle(message.isEmpty ? AnyShapeStyle(.secondary) : AnyShapeStyle(.background))
+                                .background(Capsule().fill(message.isEmpty ? Color.primary.opacity(0.06) : Color.primary))
                                 .contentShape(Capsule())
                         }
                         .buttonStyle(.plain)
-                        .disabled(trimmed.isEmpty)
-                        .animation(.snappy(duration: 0.2), value: trimmed.isEmpty)
+                        .disabled(message.isEmpty)
+                        .animation(.snappy(duration: 0.2), value: message.isEmpty)
                         Button(L("다음에", comment: "Voice: not now")) { dismiss() }
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
@@ -301,15 +342,16 @@ struct LeeoVoiceSheet<Spec: LeeoAppSpec>: View {
         #else
         .frame(minWidth: 420, minHeight: 360)
         #endif
-        .onAppear { focused = question != .useful }
+        .onAppear { focused = !hasPicker }
         // 보내지 않고 닫았으면 넘긴 것으로 센다 — "다음에" 든 쓸어내리기든.
         .onDisappear { if !answered { LeeoVoice.markSkipped(policy: policy, engagement: engagement) } }
     }
 
     /// 테두리 없는 둥근 칸. 앱 색과 상관없이 바탕보다 한 겹 짙게.
     private var answerField: some View {
-        TextField(question.placeholder, text: $text, axis: .vertical)
-            .lineLimit(3...6)
+        TextField(hasPicker ? L("조금 더 알려 주세요 (선택)", comment: "Survey: optional free-text field under the choices — tell us a little more")
+                            : question.placeholder, text: $text, axis: .vertical)
+            .lineLimit(hasPicker ? 1...6 : 3...6)
             .font(.body)
             .focused($focused)
             .padding(16)
@@ -321,11 +363,11 @@ struct LeeoVoiceSheet<Spec: LeeoAppSpec>: View {
     }
 
     private func send() {
-        let message = trimmed
+        let message = self.message
         guard !message.isEmpty, !answered else { return }
         answered = true
         LeeoVoice.markSent(question, engagement: engagement)
-        let lines = LeeoVoice.contextLines(question: question, usefulness: usefulness,
+        let lines = LeeoVoice.contextLines(question: question, usefulness: usefulness, choice: choice,
                                            daysSinceInstall: engagement.daysSinceInstall, isPaid: Self.isPaid)
         // 보내기는 기다리지 않는다 — 못 가면(오프라인 · iCloud 없음) 그 한 줄은 놓친다. 다시 묻지 않는다.
         Task.detached {

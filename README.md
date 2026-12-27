@@ -427,6 +427,7 @@ LeeoSettingsList(MyAppSpec.self) { LeeoCheerSection<MyAppSpec>(tipJar: tipJar) }
 - 선물하기 줄은 `LeeoGiftLink<MyAppSpec>(gifts:)` — 앱마다 베껴 쓰던 `GiftLink` 를 대신한다.
 - 앱 고유 설정에서 누르는 줄(`Button` · `Link` · `ShareLink`)의 이름표는 `LeeoRowLabel("가져오기", systemImage: "…")` 을 쓴다(v4.2). 글은 검정, 심볼만 앱 색 — `Label` 을 그대로 두면 글까지 앱 색이 되어 다른 줄과 갈린다.
 - 앞으로 만들 기능 화면의 "이런 기능이 있으면 좋겠어요" 는 의견 창을 스스로 연다(v4.2). 앱마다 두던 `RoadmapScreen` 껍데기는 지우고 `LeeoRoadmapView<MyAppSpec>()` 를 쓴다.
+- 한 문장 의견(`LeeoVoice`)은 보기를 먼저 보이고 글은 덧붙이게 한다(v4.3). 고른 것은 의견 글에 `고른 것: <id>` 줄로 간다. 인터뷰 설문에도 `LeeoInterviewConfig.useChoices` 로 앱의 보기를 줄 수 있다 — `id` 는 바꾸지 않고, `title` 은 앱의 번역으로 넘긴다.
 - `LeeoSupportSection` 은 그대로 쓸 수 있다(`part: .all`). 두 칸으로 나눈 쪽은 앞으로 만들 기능 · 친구에게 소개하기를 스스로 달므로, 옮길 때 앱이 따로 달던 두 줄을 지운다.
 
 ### 요금제 화면의 사다리 (LeeoPriceLadder)
