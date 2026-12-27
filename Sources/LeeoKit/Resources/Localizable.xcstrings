@@ -79551,8 +79551,8 @@
         }
       }
     },
-    "요즘 가장 쓸모 있었던 순간은 언제였나요?" : {
-      "comment" : "Voice question: most useful moment",
+    "요즘 이 앱이 가장 쓸모 있었던 순간은 언제였나요?" : {
+      "comment" : "Voice question: most useful moment — about THIS APP, name the app as the subject",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -79588,13 +79588,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When has it been most useful to you lately?"
+            "value" : "When has this app been most useful to you lately?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Cuándo te ha resultado más útil últimamente?"
+            "value" : "¿Cuándo te ha resultado más útil esta app últimamente?"
           }
         },
         "fi" : {
@@ -79606,7 +79606,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quand vous a-t-elle été la plus utile récemment ?"
+            "value" : "Quand cette app vous a-t-elle été la plus utile récemment ?"
           }
         },
         "id" : {
@@ -79618,19 +79618,19 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando ti è stata più utile ultimamente?"
+            "value" : "Quando ti è stata più utile questa app ultimamente?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最近いちばん役に立ったのは、どんな時でしたか？"
+            "value" : "最近、このアプリがいちばん役に立ったのはどんな時でしたか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "요즘 가장 쓸모 있었던 순간은 언제였나요?"
+            "value" : "요즘 이 앱이 가장 쓸모 있었던 순간은 언제였나요?"
           }
         },
         "nb" : {
@@ -79654,7 +79654,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando ele foi mais útil para você ultimamente?"
+            "value" : "Quando este app foi mais útil para você ultimamente?"
           }
         },
         "ru" : {
@@ -79678,7 +79678,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Son zamanlarda en çok ne zaman işinize yaradı?"
+            "value" : "Bu uygulama son zamanlarda en çok ne zaman işinize yaradı?"
           }
         },
         "vi" : {
@@ -79690,19 +79690,19 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最近什么时候觉得它最有用？"
+            "value" : "最近什么时候觉得这个 App 最有用？"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最近什麼時候覺得它最有用？"
+            "value" : "最近什麼時候覺得這個 App 最有用？"
           }
         }
       }
     },
-    "기대했는데 안 돼서 가장 아쉬웠던 건 무엇인가요?" : {
-      "comment" : "Voice question: unmet expectation — asks WHAT it was (not a yes/no question)",
+    "이 앱에서 기대했는데 안 돼서 가장 아쉬웠던 건 무엇인가요?" : {
+      "comment" : "Voice question: unmet expectation — asks WHAT it was (not a yes/no question). About THIS APP, never about the person's own life: name the app as the subject",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -79725,7 +79725,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was hast du erwartet, das dann nicht ging – und was davon fehlt dir am meisten?"
+            "value" : "Was hast du von dieser App erwartet, das dann nicht ging – und was davon fehlt dir am meisten?"
           }
         },
         "el" : {
@@ -79737,13 +79737,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What did you expect it to do that it didn't? Tell us the one you missed most."
+            "value" : "What did you expect this app to do that it didn't? Tell us the one you missed most."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Qué esperabas que hiciera y al final no hizo? Cuéntanos lo que más echaste en falta."
+            "value" : "¿Qué esperabas que hiciera esta app y al final no hizo? Cuéntanos lo que más echaste en falta."
           }
         },
         "fi" : {
@@ -79761,25 +79761,25 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apa yang Anda harapkan bisa dilakukan, tapi ternyata tidak? Ceritakan yang paling terasa kurang."
+            "value" : "Apa yang Anda harapkan bisa dilakukan aplikasi ini, tapi ternyata tidak? Ceritakan yang paling terasa kurang."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Che cosa ti aspettavi che facesse e invece non fa? Dicci quella che ti è mancata di più."
+            "value" : "Che cosa ti aspettavi che facesse questa app e invece non fa? Dicci quella che ti è mancata di più."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "できると思っていたのにできなくて、いちばん残念だったことは何ですか？"
+            "value" : "このアプリでできると思っていたのにできなくて、いちばん残念だったことは何ですか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기대했는데 안 돼서 가장 아쉬웠던 건 무엇인가요?"
+            "value" : "이 앱에서 기대했는데 안 돼서 가장 아쉬웠던 건 무엇인가요?"
           }
         },
         "nb" : {
@@ -79803,7 +79803,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que você esperava que ele fizesse e não fez? Conte o que mais fez falta."
+            "value" : "O que você esperava que este app fizesse e ele não fez? Conte o que mais fez falta."
           }
         },
         "ru" : {
@@ -79827,7 +79827,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yapmasını beklediğiniz ama yapmadığı şeylerden en çok hangisinin eksikliğini hissettiniz?"
+            "value" : "Bu uygulamanın yapmasını bekleyip de yapmadığı şeylerden en çok hangisinin eksikliğini hissettiniz?"
           }
         },
         "vi" : {
@@ -79839,13 +79839,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你以为能做到、却没做到的事里，最让你遗憾的是哪一件？"
+            "value" : "你本来以为这个 App 能做到、结果却不行的功能里，最让你失望的是哪一个？"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你以為能做到、卻沒做到的事裡，最讓你遺憾的是哪一件？"
+            "value" : "你本來以為這個 App 能做到、結果卻不行的功能裡，最讓你失望的是哪一個？"
           }
         }
       }

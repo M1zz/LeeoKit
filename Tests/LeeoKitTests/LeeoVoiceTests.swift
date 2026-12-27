@@ -69,6 +69,23 @@ final class LeeoVoiceTests: XCTestCase {
         XCTAssertEqual(LeeoVoiceQuestion.useful.placeholder, LeeoVoiceQuestion.wish.placeholder)
     }
 
+    /// 앱이 빠지면 "당신이 못 해낸 일" 로 읽힌다 — 중국어 사용자가 자기 생활을 묻는 줄 알았다. 모든 언어의 질문에 앱이 나와야 한다.
+    func testUsefulAndUnmetNameTheAppInEveryLanguage() throws {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appendingPathComponent("../../Sources/LeeoKit/Resources/Localizable.xcstrings").standardizedFileURL
+        let root = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+        let strings = try XCTUnwrap(root["strings"] as? [String: [String: Any]])
+        let appWords = ["app", "aplik", "앱", "アプリ", "แอป", "تطبيق", "εφαρμογή", "приложени", "sovellu", "uygulama", "ứng dụng"]
+        for key in ["요즘 이 앱이 가장 쓸모 있었던 순간은 언제였나요?", "이 앱에서 기대했는데 안 돼서 가장 아쉬웠던 건 무엇인가요?"] {
+            let languages = try XCTUnwrap(strings[key]?["localizations"] as? [String: [String: Any]], key)
+            XCTAssertEqual(languages.count, 24, key)
+            for (language, entry) in languages {
+                let value = try XCTUnwrap((entry["stringUnit"] as? [String: Any])?["value"] as? String).lowercased()
+                XCTAssertTrue(appWords.contains { value.contains($0) }, "\(language): \(value)")
+            }
+        }
+    }
+
     /// 답장에 답하면 허브가 원래 의견을 찾을 줄이 붙는다.
     func testAnswerCarriesOriginalFeedback() {
         let item = LeeoSentFeedback(id: "abc", type: "voice.unmet", excerpt: "很多", sentAt: Date())
