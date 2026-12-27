@@ -52,9 +52,11 @@ final class LeeoSettingsCallShapeTests: XCTestCase {
     }
 
     func testRowLabelTakesAppKeysAndTranslatedText() {
-        _ = LeeoRowLabel("가져오기", systemImage: "square.and.arrow.down").body
+        // 그냥 적은 글은 앱의 번역 파일에서 찾아야 한다 — 이미 번역된 글로 받으면 모든 언어에 원문이 나온다(v4.2.0).
+        XCTAssertEqual(LeeoRowLabel("가져오기", systemImage: "square.and.arrow.down").title,
+                       Text(LocalizedStringKey("가져오기")))
         let translated: String = LeeoRoadmapText.entry
-        _ = LeeoRowLabel(translated, systemImage: "map").body
+        XCTAssertEqual(LeeoRowLabel(translated, systemImage: "map").title, Text(verbatim: translated))
     }
 
     func testRoadmapOpensFeedbackByItself() {
