@@ -5,7 +5,7 @@
 //  설정 화면의 공통 시스템 — 어느 앱을 열어도 같은 자리에 같은 줄.
 //  칸 순서 · 줄 순서 · 문구 · 심볼은 여기서 정하고, 앱은 고유 설정만 끼운다.
 //
-//      요금제와 응원   지금 쓰는 칸 · 올리기 · 개발자 응원하기 · 선물하기   (무료 앱은 개발자 응원하기 한 줄)
+//      요금제와 응원   지금 쓰는 요금제 · 올리기 · 개발자 응원하기 · 선물하기   (무료 앱은 개발자 응원하기 한 줄)
 //      앱 고유 설정    앱이 채운다
 //      지원            피드백 보내기 · 리뷰 남기기 · 앞으로 만들 기능 · 친구에게 소개하기
 //      정보            Siri와 단축어 · 함께 쓰는 앱 · 내 데이터는 어디에 · 약관 · 버전
@@ -39,7 +39,7 @@ import SwiftUI
 public enum LeeoSettingsText {
     public static var support: String { L("지원", comment: "Settings section header: feedback, review, roadmap, share. Must read differently from the 'Plan & Support' header above it, so use the word for feedback") }
     public static var about: String { L("정보", comment: "Settings section header: shortcuts, other apps, privacy, legal links, version") }
-    public static var currentPlan: String { L("지금 쓰는 칸", comment: "Settings row: the plan the user is on now. The value (Free, Plus, Pro) is shown next to it") }
+    public static var currentPlan: String { L("지금 쓰는 요금제", comment: "Settings row: the plan the user is on now. The value (Free, Plus, Pro) is shown next to it") }
     public static var gift: String { L("선물하기", comment: "Gift: settings entry") }
     public static var free: String { L("무료", comment: "Plan name for someone who has not bought anything") }
 
@@ -54,6 +54,36 @@ public enum LeeoSettingsText {
         guard let index = tiers.firstIndex(where: { $0.caseInsensitiveCompare(current) == .orderedSame }),
               index < tiers.count - 1 else { return nil }
         return String(format: L("%@로 올리기", comment: "Settings row for someone on a lower plan: move up to the top plan. %@ = plan name like 'Pro'"), top)
+    }
+}
+
+// MARK: - 줄 이름표
+
+/// 설정 한 줄의 이름표: 글은 검정(기본 글자색), 심볼만 앱 색.
+/// `Button` · `Link` · `ShareLink` 안의 `Label` 은 글까지 앱 색으로 물들어, 화면을 여는 줄과 색이 갈린다.
+/// 누르는 줄은 모두 이것을 쓴다 — 앱 고유 설정의 줄도 같다. 지우기처럼 위험한 줄(`role: .destructive`)은 `Label` 그대로 둔다.
+///
+///     Button { importing = true } label: { LeeoRowLabel("가져오기", systemImage: "square.and.arrow.down") }
+public struct LeeoRowLabel: View {
+    private let title: Text
+    private let systemImage: String
+
+    /// 앱의 번역 파일에서 찾는 글.
+    public init(_ title: LocalizedStringKey, systemImage: String) {
+        self.title = Text(title)
+        self.systemImage = systemImage
+    }
+
+    /// 이미 번역된 글.
+    @_disfavoredOverload
+    public init(_ title: String, systemImage: String) {
+        self.title = Text(verbatim: title)
+        self.systemImage = systemImage
+    }
+
+    public var body: some View {
+        // `.primary` 는 단추 안에서 앱 색으로 풀린다. `Color.primary` 여야 검정이다.
+        Label { title.foregroundStyle(Color.primary) } icon: { Image(systemName: systemImage) }
     }
 }
 
@@ -116,7 +146,7 @@ public struct LeeoSupportSections<Spec: LeeoAppSpec>: View {
 
 // MARK: - 요금제와 응원
 
-/// 설정 맨 위 칸. 지금 쓰는 칸 → 올리기 → 개발자 응원하기 → 선물하기, 언제나 이 차례로 네 줄까지.
+/// 설정 맨 위 칸. 지금 쓰는 요금제 → 올리기 → 개발자 응원하기 → 선물하기, 언제나 이 차례로 네 줄까지.
 public struct LeeoPlanSection<Spec: LeeoAppSpec>: View {
     private let tiers: [String]
     private let plan: LeeoPlan?
@@ -156,7 +186,7 @@ public struct LeeoPlanSection<Spec: LeeoAppSpec>: View {
                 .sheet(isPresented: $showsPlans) { plans() }
             if let title = LeeoSettingsText.upgradeTitle(tiers: tiers, current: plan?.name) {
                 Button { showsPlans = true } label: {
-                    Label { Text(title).foregroundStyle(Color.primary) } icon: { Image(systemName: "arrow.up.circle") }
+                    LeeoRowLabel(title, systemImage: "arrow.up.circle")
                 }
             }
             if let tipJar {

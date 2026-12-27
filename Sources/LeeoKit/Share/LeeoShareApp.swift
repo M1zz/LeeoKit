@@ -47,7 +47,7 @@ public struct LeeoShareAppLink<Spec: LeeoAppSpec>: View {
             ShareLink(item: url,
                       subject: Text(Spec.displayName),
                       message: Text(LeeoShareText.message(appName: Spec.displayName))) {
-                Label(LeeoShareText.entry, systemImage: systemImage)
+                LeeoRowLabel(LeeoShareText.entry, systemImage: systemImage)
             }
         }
     }

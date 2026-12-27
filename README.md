@@ -400,7 +400,7 @@ RootView()
 
 | 칸 | 줄 | 누가 그리나 |
 |---|---|---|
-| 요금제와 응원 | 지금 쓰는 칸 · 올리기 · 개발자 응원하기 · 선물하기 | `LeeoPlanSection` (무료 앱은 `LeeoCheerSection` 한 줄) |
+| 요금제와 응원 | 지금 쓰는 요금제 · 올리기 · 개발자 응원하기 · 선물하기 | `LeeoPlanSection` (무료 앱은 `LeeoCheerSection` 한 줄) |
 | 앱 고유 설정 | 그 앱만의 설정 | 앱 |
 | 지원 | 피드백 보내기 · 리뷰 남기기 · 앞으로 만들 기능 · 친구에게 소개하기 | `LeeoSupportSections` |
 | 정보 | Siri와 단축어 · 함께 쓰는 앱 · 내 데이터는 어디에 · 약관 · 백업 · 버전 | `LeeoSupportSections` |
@@ -425,6 +425,8 @@ LeeoSettingsList(MyAppSpec.self) { LeeoCheerSection<MyAppSpec>(tipJar: tipJar) }
 - 요금제 칸은 네 줄까지다. **구독 관리 · 평생으로 바꾸기는 내 회원 카드 안(`manage`)**, **구매 복원 · 코드 사용은 요금제 화면 아래**에 있다. 설정에 따로 두지 않는다.
 - 올리기 줄의 글은 `tiers` 와 지금 등급으로 정해진다: 무료 "Plus · Pro 보기", 중간 "Pro로 올리기", 맨 위는 줄이 없다.
 - 선물하기 줄은 `LeeoGiftLink<MyAppSpec>(gifts:)` — 앱마다 베껴 쓰던 `GiftLink` 를 대신한다.
+- 앱 고유 설정에서 누르는 줄(`Button` · `Link` · `ShareLink`)의 이름표는 `LeeoRowLabel("가져오기", systemImage: "…")` 을 쓴다(v4.2). 글은 검정, 심볼만 앱 색 — `Label` 을 그대로 두면 글까지 앱 색이 되어 다른 줄과 갈린다.
+- 앞으로 만들 기능 화면의 "이런 기능이 있으면 좋겠어요" 는 의견 창을 스스로 연다(v4.2). 앱마다 두던 `RoadmapScreen` 껍데기는 지우고 `LeeoRoadmapView<MyAppSpec>()` 를 쓴다.
 - `LeeoSupportSection` 은 그대로 쓸 수 있다(`part: .all`). 두 칸으로 나눈 쪽은 앞으로 만들 기능 · 친구에게 소개하기를 스스로 달므로, 옮길 때 앱이 따로 달던 두 줄을 지운다.
 
 ### 요금제 화면의 사다리 (LeeoPriceLadder)

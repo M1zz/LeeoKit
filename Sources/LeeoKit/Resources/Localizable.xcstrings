@@ -104681,7 +104681,7 @@
         }
       }
     },
-    "지금 쓰는 칸" : {
+    "지금 쓰는 요금제" : {
       "comment" : "Settings row: the plan the user is on now. The value (Free, Plus, Pro) is shown next to it",
       "extractionState" : "manual",
       "localizations" : {
@@ -104760,7 +104760,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지금 쓰는 칸"
+            "value" : "지금 쓰는 요금제"
           }
         },
         "nb" : {

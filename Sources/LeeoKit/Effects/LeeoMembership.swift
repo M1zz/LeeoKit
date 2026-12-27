@@ -12,7 +12,7 @@
 //  카드는 설정의 요금제 줄을 눌러 들어간 화면에 있다. 앱은 지금 요금제를 보여 주는 줄을 감싸기만 한다 —
 //  요금제가 없으면 감싼 줄이 그대로 보이고, 있으면 눌러서 카드로 들어간다.
 //
-//      LeeoPlanLink<MyAppSpec>(plan) { LabeledContent("지금 쓰는 칸", value: tier.title) } plans: { PaywallView() }
+//      LeeoPlanLink<MyAppSpec>(plan) { LabeledContent("지금 쓰는 요금제", value: tier.title) } plans: { PaywallView() }
 //
 //  `plan` 은 **앱이 아는 지금 요금제**(`LeeoPlan`)다. 무료면 nil. 카드 아래에 열린 기능과 '요금제 보기' 가 함께 선다(v3.99).
 //  다른 쪽 앱에서 샀거나 언제나 평생 패스로 열린 사람은 이 앱에 영수증이 없으니, 앱이 넘겨 주어야 카드가 선다.

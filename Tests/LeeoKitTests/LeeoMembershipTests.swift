@@ -24,16 +24,16 @@ private struct PlanRowAsAppsWriteIt: View {
     var body: some View {
         Section {
             LeeoPlanLink<PlanRowSpec> {
-                LabeledContent("지금 쓰는 칸", value: "Pro")
+                LabeledContent("지금 쓰는 요금제", value: "Pro")
             }
             LeeoPlanLink<PlanRowSpec> {
-                HStack { Text("지금 쓰는 칸"); Spacer(); Text("Pro") }
+                HStack { Text("지금 쓰는 요금제"); Spacer(); Text("Pro") }
                     .accessibilityElement(children: .combine)
             }
             LeeoMemberCardRow<PlanRowSpec>()
             // 앱이 아는 요금제를 넘기는 모양 (v3.99). 무료(nil)면 줄이 그대로다.
             LeeoPlanLink<PlanRowSpec>(LeeoPlan(id: "pro", name: "Pro", features: [.init(icon: "star", title: "위젯")])) {
-                LabeledContent("지금 쓰는 칸", value: "Pro")
+                LabeledContent("지금 쓰는 요금제", value: "Pro")
             } plans: { Text("요금제") }
             LeeoPlanLink<PlanRowSpec>(nil) { Text("무료") } plans: { Text("요금제") }
             LeeoMemberCardRow<PlanRowSpec>(nil) { Text("요금제") }

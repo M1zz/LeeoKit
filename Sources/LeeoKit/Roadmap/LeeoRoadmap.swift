@@ -21,7 +21,8 @@
 //  시험 · 스크린샷은 실행 인자 `-leeo.preview.<id> YES` 로 켠다.
 //
 //  설정에서:
-//      NavigationLink(LeeoRoadmapText.entry) { LeeoRoadmapView<MyAppSpec>(onSuggest: { showFeedback = true }) }
+//      NavigationLink(LeeoRoadmapText.entry) { LeeoRoadmapView<MyAppSpec>() }
+//  "이런 기능이 있으면 좋겠어요" 단추는 기능 제안으로 시작하는 의견 창을 스스로 연다. 앱의 창을 띄우려면 `onSuggest` 를 준다.
 //
 
 import SwiftUI
@@ -109,11 +110,16 @@ public struct LeeoRoadmapView<Spec: LeeoAppSpec>: View {
     @Environment(\.leeoStyle) private var theme
     private let items: [LeeoRoadmapItem]
     private let onSuggest: (() -> Void)?
+    private let emailFallback: ((String, String) -> Bool)?
+    @State private var suggesting = false
 
-    /// - Parameter onSuggest: "이런 기능이 있으면 좋겠어요" 를 누르면 부른다(보통 피드백 창). nil 이면 단추가 없다.
-    public init(onSuggest: (() -> Void)? = nil) {
+    /// - Parameters:
+    ///   - onSuggest: "이런 기능이 있으면 좋겠어요" 를 누르면 부른다. nil 이면 LeeoKit 의 의견 창을 연다(워치에는 단추가 없다).
+    ///   - emailFallback: 앱 자체 메일 창 (LeeoFeedbackView 와 같은 규약).
+    public init(onSuggest: (() -> Void)? = nil, emailFallback: ((String, String) -> Bool)? = nil) {
         self.items = Spec.roadmap
         self.onSuggest = onSuggest
+        self.emailFallback = emailFallback
     }
 
     public var body: some View {
@@ -137,8 +143,8 @@ public struct LeeoRoadmapView<Spec: LeeoAppSpec>: View {
                 section(L("최근에 나왔어요", comment: "Roadmap section: recently shipped"),
                         symbol: "checkmark.seal.fill", items.shipped())
 
-                if let onSuggest {
-                    Button(action: onSuggest) {
+                if let suggest {
+                    Button(action: suggest) {
                         Label(L("이런 기능이 있으면 좋겠어요", comment: "Roadmap: suggest a feature button"),
                               systemImage: "lightbulb")
                             .font(.body.weight(.semibold))
@@ -156,6 +162,20 @@ public struct LeeoRoadmapView<Spec: LeeoAppSpec>: View {
         }
         .background(theme.bg.ignoresSafeArea())
         .navigationTitle(LeeoRoadmapText.entry)
+        #if !os(watchOS)
+        .sheet(isPresented: $suggesting) {
+            // 자기 NavigationStack 과 닫기 단추를 갖고 있다 — 감싸지 않는다.
+            LeeoFeedbackView<Spec>(initialType: .feature, emailFallback: emailFallback)
+        }
+        #endif
+    }
+
+    var suggest: (() -> Void)? {
+        #if os(watchOS)
+        return onSuggest
+        #else
+        return onSuggest ?? { suggesting = true }
+        #endif
     }
 
     @ViewBuilder

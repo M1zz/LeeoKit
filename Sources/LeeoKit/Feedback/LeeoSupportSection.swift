@@ -97,12 +97,12 @@ public struct LeeoSupportSection<Spec: LeeoAppSpec>: View {
                 requestReview()
             }
         } label: {
-            Label(L("리뷰 남기기", comment: "Write a review entry"), systemImage: "star.bubble")
+            LeeoRowLabel(L("리뷰 남기기", comment: "Write a review entry"), systemImage: "star.bubble")
         }
         // 두 칸으로 나눈 설정에서는 이 두 줄도 여기서 단다 — 앱마다 자리가 달라지지 않게.
         if part == .support {
             if !Spec.roadmap.isEmpty {
-                NavigationLink(destination: LeeoRoadmapView<Spec>()) {
+                NavigationLink(destination: LeeoRoadmapView<Spec>(emailFallback: emailFallback)) {
                     Label(LeeoRoadmapText.entry, systemImage: "map")
                 }
             }
@@ -134,7 +134,7 @@ public struct LeeoSupportSection<Spec: LeeoAppSpec>: View {
         if showLegalLinks {
             ForEach(Spec.legal.displayLinks, id: \.url) { link in
                 Link(destination: link.url) {
-                    Label(link.title, systemImage: "arrow.up.forward.square")
+                    LeeoRowLabel(link.title, systemImage: "arrow.up.forward.square")
                 }
             }
         }
