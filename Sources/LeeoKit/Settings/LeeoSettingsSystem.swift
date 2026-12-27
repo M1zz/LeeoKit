@@ -65,7 +65,7 @@ public enum LeeoSettingsText {
 ///
 ///     Button { importing = true } label: { LeeoRowLabel("가져오기", systemImage: "square.and.arrow.down") }
 public struct LeeoRowLabel: View {
-    private let title: Text
+    let title: Text
     private let systemImage: String
 
     /// 앱의 번역 파일에서 찾는 글.
@@ -74,10 +74,10 @@ public struct LeeoRowLabel: View {
         self.systemImage = systemImage
     }
 
-    /// 이미 번역된 글.
+    /// 이미 번역된 글. `String` 으로 받으면 그냥 적은 글까지 이쪽으로 와서 번역이 빠진다 — `Text` 처럼 제네릭으로 받는다.
     @_disfavoredOverload
-    public init(_ title: String, systemImage: String) {
-        self.title = Text(verbatim: title)
+    public init<S: StringProtocol>(_ title: S, systemImage: String) {
+        self.title = Text(verbatim: String(title))
         self.systemImage = systemImage
     }
 
