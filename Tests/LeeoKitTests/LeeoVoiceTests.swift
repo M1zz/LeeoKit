@@ -144,4 +144,37 @@ final class LeeoVoiceTests: XCTestCase {
         let lines = LeeoVoice.contextLines(question: .useful, usefulness: 7, daysSinceInstall: -3, isPaid: nil)
         XCTAssertEqual(lines, ["질문: useful", "설치: 0일"])
     }
+
+    // MARK: - 보기
+
+    func testChoiceTravelsAsUntranslatedID() {
+        let choice = LeeoVoiceQuestion.notPaid.choices(roadmap: []).first { $0.id == "unaware" }
+        let lines = LeeoVoice.contextLines(question: .notPaid, usefulness: nil, choice: choice,
+                                           daysSinceInstall: 9, isPaid: false)
+        XCTAssertEqual(lines, ["질문: notPaid", "고른 것: unaware", "설치: 9일", "유료: 아니오"])
+    }
+
+    /// 허브가 이 이름으로 센다 — 바꾸면 예전 답과 갈라진다.
+    func testChoiceIDsStayTheSame() {
+        XCTAssertEqual(LeeoVoiceQuestion.unmet.choices(roadmap: []).map(\.id),
+                       ["missing", "hard", "slow", "price", "none"])
+        XCTAssertEqual(LeeoVoiceQuestion.notPaid.choices(roadmap: []).map(\.id),
+                       ["price", "free", "unaware", "thinking"])
+        XCTAssertTrue(LeeoVoiceQuestion.useful.choices(roadmap: []).isEmpty)
+    }
+
+    func testWishOffersOnlyWhatIsNotOutYet() {
+        let roadmap = [LeeoRoadmapItem(id: "out", status: .shipped("2026.40.1"), title: "나온 것"),
+                       LeeoRoadmapItem(id: "now", status: .building, title: "만드는 것")]
+            + (1...6).map { LeeoRoadmapItem(id: "p\($0)", status: .planned, title: "다음 \($0)") }
+        XCTAssertEqual(LeeoVoiceQuestion.wish.choices(roadmap: roadmap).map(\.id), ["now", "p1", "p2", "p3", "p4"])
+        XCTAssertTrue(LeeoVoiceQuestion.wish.choices(roadmap: []).isEmpty, "로드맵이 없으면 글로만 묻는다")
+    }
+
+    func testMessageJoinsChoiceAndText() {
+        XCTAssertEqual(LeeoChoice.message("비싸요", text: "  "), "비싸요")
+        XCTAssertEqual(LeeoChoice.message(nil, text: " 느려요 "), "느려요")
+        XCTAssertEqual(LeeoChoice.message("비싸요", text: "월 구독이면 살게요"), "비싸요\n월 구독이면 살게요")
+        XCTAssertEqual(LeeoChoice.message(nil, text: " "), "")
+    }
 }

@@ -27,15 +27,19 @@ public struct LeeoInterviewConfig: Sendable {
     public var isEnabled: Bool
     /// "어떤 일에 쓰세요?" 대신 물을 말. nil 이면 기본 문구.
     public var useQuestion: String?
+    /// 그 질문에 먼저 누를 보기 3~5개. 비어 있으면 글로만 받는다. 앱이 제 쓰임새를 앱의 번역으로 적는다.
+    public var useChoices: [LeeoChoice]
     /// "15분 이야기 나눠 주실 수 있나요?" 대신 청할 말. nil 이면 기본 문구.
     public var invite: String?
     /// 인터뷰 보상 안내 — 이 앱 1개월 이용권(월 구독 1개월 무료 코드), 이미 평생을 가졌으면 개발자의 다른 앱 1개월.
     /// 보상은 평생을 주지 않는다(2026-12-14). 팔 것이 없는 무료 앱은 false (이용권이 뜻이 없다). 보상은 인터뷰 뒤 개발자가 직접 보낸다.
     public var offersReward: Bool
 
-    public init(isEnabled: Bool = true, useQuestion: String? = nil, invite: String? = nil, offersReward: Bool = true) {
+    public init(isEnabled: Bool = true, useQuestion: String? = nil, useChoices: [LeeoChoice] = [],
+                invite: String? = nil, offersReward: Bool = true) {
         self.isEnabled = isEnabled
         self.useQuestion = useQuestion
+        self.useChoices = useChoices
         self.invite = invite
         self.offersReward = offersReward
     }
@@ -184,9 +188,10 @@ public enum LeeoInterview {
     }
 
     /// 허브가 읽는 줄. 번역하지 않는다.
-    static func contextLines(source: LeeoInterviewSource?, engagement: LeeoEngagement) -> [String] {
+    static func contextLines(source: LeeoInterviewSource?, use: LeeoChoice? = nil, engagement: LeeoEngagement) -> [String] {
         var lines: [String] = []
         if let source { lines.append("알게 된 곳: \(source.rawValue)") }
+        if let use { lines.append("고른 것: \(use.id)") }
         lines.append("설치: \(max(0, engagement.daysSinceInstall))일")
         lines.append("핵심 행동: \(engagement.coreActionCount)")
         lines.append("실행: \(engagement.launchCount)")
@@ -205,6 +210,7 @@ struct LeeoInterviewSheet<Spec: LeeoAppSpec>: View {
     @Environment(\.dismiss) private var dismiss
     @State private var source: LeeoInterviewSource?
     @State private var use = ""
+    @State private var useChoice: LeeoChoice?
     @State private var wantsInterview = false
     @State private var contact = ""
     @State private var channel: LeeoInterviewChannel = .email
@@ -218,7 +224,7 @@ struct LeeoInterviewSheet<Spec: LeeoAppSpec>: View {
     }
     private var trimmedContact: String { contact.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var hasAnswer: Bool {
-        source != nil || !use.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !trimmedContact.isEmpty
+        source != nil || useChoice != nil || !use.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !trimmedContact.isEmpty
     }
 
     var body: some View {
@@ -292,7 +298,11 @@ struct LeeoInterviewSheet<Spec: LeeoAppSpec>: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(useQuestion)
                 .font(.headline)
-            TextField(L("한 문장이면 충분해요", comment: "Voice: answer placeholder"), text: $use, axis: .vertical)
+            if !config.useChoices.isEmpty { LeeoChoiceList(choices: config.useChoices, selection: $useChoice) }
+            TextField(config.useChoices.isEmpty
+                        ? L("한 문장이면 충분해요", comment: "Voice: answer placeholder")
+                        : L("조금 더 알려 주세요 (선택)", comment: "Survey: optional free-text field under the choices — tell us a little more"),
+                      text: $use, axis: .vertical)
                 .lineLimit(1...3)
                 .padding(14)
                 .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.primary.opacity(0.06)))
@@ -375,8 +385,9 @@ struct LeeoInterviewSheet<Spec: LeeoAppSpec>: View {
         submitted = true
         let contact = wantsInterview ? channel.contact(contact) : ""
         let type = LeeoInterview.recordType(contact: contact)
-        let message = LeeoInterview.message(source: source, use: use, useQuestion: useQuestion)
-        var lines = LeeoInterview.contextLines(source: source, engagement: engagement)
+        let message = LeeoInterview.message(source: source, use: LeeoChoice.message(useChoice?.title, text: use),
+                                            useQuestion: useQuestion)
+        var lines = LeeoInterview.contextLines(source: source, use: useChoice, engagement: engagement)
         if !contact.isEmpty { lines.append("연락 방법: \(channel.rawValue)") }
         if !contact.isEmpty, config.offersReward { lines.append("보상 안내: 1개월 이용권(월 구독 1개월 무료) · 평생 보유자는 다른 앱 1개월") }
         LeeoAnalyticsCenter.track(.custom(name: "interview_sent:\(type)", parameters: [:]))
