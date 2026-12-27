@@ -99,6 +99,12 @@ final class LeeoInterviewTests: XCTestCase {
         XCTAssertTrue(lines.contains("핵심 행동: 4"))
     }
 
+    func testContextLinesCarryUseChoice() {
+        let lines = LeeoInterview.contextLines(source: nil, use: LeeoChoice(id: "wishlist", title: "가고 싶은 곳"),
+                                               engagement: engagement)
+        XCTAssertTrue(lines.contains("고른 것: wishlist"))
+    }
+
     // MARK: 연락 방법
 
     func testChannelsPutRegionMessengerRightAfterEmail() {
