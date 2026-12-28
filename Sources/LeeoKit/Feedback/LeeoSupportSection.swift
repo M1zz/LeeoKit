@@ -99,6 +99,7 @@ public struct LeeoSupportSection<Spec: LeeoAppSpec>: View {
         } label: {
             LeeoRowLabel(L("리뷰 남기기", comment: "Write a review entry"), systemImage: "star.bubble")
         }
+        .leeoSettingsRow()
         // 두 칸으로 나눈 설정에서는 이 두 줄도 여기서 단다 — 앱마다 자리가 달라지지 않게.
         if part == .support {
             if !Spec.roadmap.isEmpty {

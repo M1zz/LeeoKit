@@ -87,6 +87,31 @@ public struct LeeoRowLabel: View {
     }
 }
 
+public extension View {
+    /// 누르는 줄을 줄답게: 맥의 목록은 단추마다 회색 테두리를 둘러 다른 줄과 어긋난다.
+    /// 앱이 설정에 넣는 단추에도 붙인다: `Button { … } label: { LeeoRowLabel(…) }.leeoSettingsRow()`. 맥 말고는 그대로다.
+    @ViewBuilder
+    func leeoSettingsRow() -> some View {
+        #if os(macOS)
+        buttonStyle(LeeoSettingsRowButtonStyle())
+        #else
+        self
+        #endif
+    }
+}
+
+#if os(macOS)
+/// 테두리 없이, 글자 옆 빈 곳을 눌러도 눌리는 줄.
+private struct LeeoSettingsRowButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.5 : 1)
+    }
+}
+#endif
+
 #if !os(watchOS)
 
 // MARK: - 설정 뼈대
@@ -115,6 +140,10 @@ public struct LeeoSettingsList<Spec: LeeoAppSpec, Top: View, Content: View>: Vie
             content
             LeeoSupportSections<Spec>(showInbox: showInbox)
         }
+        #if os(macOS)
+        // 맥의 시트는 내용 크기를 따르는데 목록은 제 높이가 없다. 정해 주지 않으면 제목과 닫기만 남고 접힌다.
+        .frame(minWidth: 460, minHeight: 560)
+        #endif
     }
 }
 
@@ -188,6 +217,7 @@ public struct LeeoPlanSection<Spec: LeeoAppSpec>: View {
                 Button { showsPlans = true } label: {
                     LeeoRowLabel(title, systemImage: "arrow.up.circle")
                 }
+                .leeoSettingsRow()
             }
             if let tipJar {
                 LeeoTipJarLink<Spec>(tipJar: tipJar)
@@ -205,6 +235,7 @@ public struct LeeoPlanSection<Spec: LeeoAppSpec>: View {
             LeeoPlanLink<Spec>(plan) { currentLabel } plans: { plans() } manage: { manage() }
         } else {
             Button { showsPlans = true } label: { currentLabel }
+                .leeoSettingsRow()
         }
     }
 
