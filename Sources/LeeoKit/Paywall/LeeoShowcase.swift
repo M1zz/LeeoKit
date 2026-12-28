@@ -172,14 +172,19 @@ public struct LeeoShowcasePaywall<Top: View, Plans: View, Button: View, Details:
     let plans: Plans
     let button: Button
     let details: Details
+    let reason: String?
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    /// - Parameter reason: 어느 문턱에서 열렸는가. 주면 페이월이 뜰 때 `paywallShown(reason:)` 을 남긴다.
+    ///   앱이 직접 남기고 있으면 주지 않는다(두 번 세지 않게).
     public init(showcases: [LeeoShowcase],
+                reason: String? = nil,
                 @ViewBuilder top: () -> Top,
                 @ViewBuilder plans: () -> Plans,
                 @ViewBuilder button: () -> Button,
                 @ViewBuilder details: () -> Details) {
         self.showcases = showcases
+        self.reason = reason
         self.top = top()
         self.plans = plans()
         self.button = button()
@@ -201,6 +206,9 @@ public struct LeeoShowcasePaywall<Top: View, Plans: View, Button: View, Details:
             button
         } details: {
             details
+        }
+        .onAppear {
+            if let reason { LeeoAnalyticsCenter.track(.paywallShown(reason: reason)) }
         }
     }
 }
