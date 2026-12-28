@@ -179,6 +179,8 @@ public final class LeeoUsageReporter: @unchecked Sendable {
         record["daysSinceInstall"] = engagement.daysSinceInstall
         record["installDate"] = engagement.installDate
         record["lastActiveAt"] = now
+        // 결제 표시(`LeeoEntitlementFlags`)를 함께 싣는다. 앱이 같은 이름으로 직접 준 값이 있으면 그것이 이긴다.
+        let metrics = LeeoEntitlementFlags.current().merging(metrics) { _, given in given }
         if !metrics.isEmpty, let json = Self.encodeMetrics(metrics) {
             record["metrics"] = json
         }

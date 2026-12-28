@@ -328,9 +328,17 @@ public final class LeeoStore: ObservableObject {
     public func refreshEntitlements() async {
         #if canImport(StoreKit)
         var owned: Set<String> = []
+        var holdings: [LeeoEntitlementFlags.Holding] = []
         for result in await LeeoOwnedPurchases.current().results {
-            guard let transaction = Self.verified(result) else { continue }
-            if transaction.revocationDate == nil { owned.insert(transaction.productID) }
+            guard let transaction = Self.verified(result), transaction.revocationDate == nil else { continue }
+            owned.insert(transaction.productID)
+            // 유료 등급을 여는 상품만 결제로 센다 — 응원 · 선물 상품은 아무것도 열지 않는다.
+            guard config.productIDs.contains(transaction.productID) || config.entitlementIDs.contains(transaction.productID)
+            else { continue }
+            holdings.append(LeeoEntitlementFlags.holding(
+                familyShared: transaction.ownershipType == .familyShared,
+                isFree: transaction.offerType != nil && transaction.price == 0,
+                isIntroductory: transaction.offerType == .introductory))
         }
         storeKitOwned = owned
         applyOwned()
@@ -345,6 +353,14 @@ public final class LeeoStore: ObservableObject {
         // 캐시: override 는 매 실행 즉시 재평가되므로 캐시하지 않는다.
         defaults.set(Array(owned), forKey: cacheKeyOwned)
         defaults.set(isGrandfathered, forKey: cacheKeyGrandfather)
+
+        // 익명 사용 스냅샷에 실을 결제 표시. 아무 권한도 열지 않는 곁 스토어는 말하지 않는다.
+        // 받은 선물로 열린 것은 StoreKit 결제가 아니다 — 돈 없이 열린 것으로 센다.
+        if Self.speaksForMembership(config), unlockOverride?() == nil {
+            let gifted = !purchasedProductIDs.subtracting(owned).isDisjoint(with: config.entitlementIDs)
+            LeeoEntitlementFlags.note(LeeoEntitlementFlags.metrics(holdings: holdings,
+                                                                   openWithoutBuying: isGrandfathered || gifted))
+        }
 
         // 구독 갱신 · 평생 구매도 후원으로 쌓인다(팁 장부가 있는 앱만).
         await tipJar?.countPurchases()

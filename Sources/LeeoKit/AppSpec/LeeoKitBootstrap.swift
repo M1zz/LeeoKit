@@ -107,6 +107,13 @@ public enum LeeoKit {
                                       minInterval: 12 * 3600, includeDailyAppOpen: false)
             }
             reporter.observeAppActivation()
+            // 결제 표시가 바뀌면(처음 읽음 · 구매 · 만료) 12시간을 기다리지 않고 바로 다시 보낸다.
+            LeeoEntitlementFlags.onChange = {
+                Task {
+                    await reporter.report(engagement: engagement, metrics: [:],
+                                          minInterval: 0, includeDailyAppOpen: false)
+                }
+            }
             mutate { $0.usageReporting = true }
         }
 
