@@ -49,6 +49,7 @@ public struct LeeoShareAppLink<Spec: LeeoAppSpec>: View {
                       message: Text(LeeoShareText.message(appName: Spec.displayName))) {
                 LeeoRowLabel(LeeoShareText.entry, systemImage: systemImage)
             }
+            .leeoSettingsRow()
         }
     }
 }

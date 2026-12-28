@@ -39,6 +39,9 @@ public struct LeeoTipJarLink<Spec: LeeoAppSpec>: View {
                         // 낸 사람에게는 설명 대신 후원자 배지 — 리이오의 어느 앱에서 냈든 여기 보인다.
                         if tipJar.level != nil {
                             LeeoSupporterBadge(tipJar: tipJar)
+                                #if targetEnvironment(macCatalyst)
+                                .padding(.bottom, 4)   // 맥은 줄 여백이 좁아 배지가 줄 끝에 붙는다
+                                #endif
                         } else {
                             Text(LeeoTipText.entrySubtitle)
                                 .font(.body)

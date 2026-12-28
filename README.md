@@ -442,6 +442,8 @@ LeeoSettingsList(MyAppSpec.self) { LeeoCheerSection<MyAppSpec>(tipJar: tipJar) }
 - 한 문장 의견(`LeeoVoice`)은 보기를 먼저 보이고 글은 덧붙이게 한다(v4.3). 고른 것은 의견 글에 `고른 것: <id>` 줄로 간다. 인터뷰 설문에도 `LeeoInterviewConfig.useChoices` 로 앱의 보기를 줄 수 있다 — `id` 는 바꾸지 않고, `title` 은 앱의 번역으로 넘긴다.
 - `LeeoSupportSection` 은 그대로 쓸 수 있다(`part: .all`). 두 칸으로 나눈 쪽은 앞으로 만들 기능 · 친구에게 소개하기를 스스로 달므로, 옮길 때 앱이 따로 달던 두 줄을 지운다.
 
+- **앱이 넣는 단추 줄**에는 `.leeoSettingsRow()` 를 붙인다(v4.4). 맥에서 단추 테두리 없이 다른 줄과 같은 모양이 된다. 다른 플랫폼에서는 아무 일도 하지 않는다.
+
 ### 요금제 화면의 사다리 (LeeoPriceLadder)
 
 `LeeoPaywallView` 는 월 → 연 → 평생을 언제나 이 차례로 세우고 연을 처음 골라 둔다. 줄마다 바로 윗줄보다 얼마나 이득인지를 **App Store 가 준 실제 값으로** 적는다.
@@ -454,6 +456,21 @@ LeeoSettingsList(MyAppSpec.self) { LeeoCheerSection<MyAppSpec>(tipJar: tipJar) }
 
 - 주 구독처럼 사다리 밖의 기간은 '다른 기간 보기' 안에 선다. 상품은 그대로 판다.
 - 할인이 5% 미만이거나 평생이 연의 1배 이하 · 5배 초과면 그 말은 서지 않는다. 값이 뒤집히면(`isInverted`) DEBUG 빌드가 콘솔에 알린다.
+
+## 저장소를 열지 못한 날 (LeeoStoreFallback, v4.4) — 죽지 않고 이번 실행만 메모리에서
+
+SwiftData 저장소를 못 열었을 때 `fatalError` 로 죽으면 그 사용자는 켤 때마다 죽고, 앱을 지우다 기록까지 잃는다.
+디스크의 기록은 건드리지 않고 이번 실행만 메모리에서 열고, 지금 적는 것은 저장되지 않는다고 한 번 알린다.
+
+```swift
+do { return try ModelContainer(for: schema, configurations: configuration) }
+catch { return LeeoStoreFallback.memoryContainer(schema: schema, after: error) }
+
+WindowGroup { RootView().leeoStoreFallbackNotice() }
+```
+
+- 임시로 열린 날에는 빈 저장소를 백업하거나 알림을 정리하지 않는다: `guard !LeeoStoreFallback.isActive else { return }`.
+- 임시 저장소를 앱이 직접 여는 경우는 `LeeoStoreFallback.markActive()`. 문구는 24개 언어로 들어 있다.
 
 ## 상태 표시 (LeeoStatus, v4.0) — 불러오는 중 · 비어 있음 · 실패 · 오프라인
 
