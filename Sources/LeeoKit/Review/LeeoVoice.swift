@@ -44,9 +44,10 @@ public enum LeeoVoiceQuestion: String, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .useful: return L("요즘 가장 쓸모 있었던 순간은 언제였나요?", comment: "Voice question: most useful moment")
+        // 앱을 주어로 묻는다 — 빠지면 "당신이 못 해낸 일" 처럼 그 사람의 생활을 묻는 말로 읽힌다(중국어에서 실제로 그랬다).
+        case .useful: return L("요즘 이 앱이 가장 쓸모 있었던 순간은 언제였나요?", comment: "Voice question: most useful moment — about THIS APP, name the app as the subject")
         // "있나요?" 로 물으면 "많아요" 한마디로 끝난다 — 무엇인지를 묻는다.
-        case .unmet:  return L("기대했는데 안 돼서 가장 아쉬웠던 건 무엇인가요?", comment: "Voice question: unmet expectation — asks WHAT it was (not a yes/no question)")
+        case .unmet:  return L("이 앱에서 기대했는데 안 돼서 가장 아쉬웠던 건 무엇인가요?", comment: "Voice question: unmet expectation — asks WHAT it was (not a yes/no question). About THIS APP, never about the person's own life: name the app as the subject")
         case .wish:   return L("딱 하나 더 생긴다면 무엇이면 좋겠어요?", comment: "Voice question: one wished feature")
         case .notPaid: return L("이 앱의 유료 기능을 구매하지 않은 이유를 알려주세요.", comment: "Voice question: asked rarely to people who use the app but have not bought the paid version — why not")
         }
