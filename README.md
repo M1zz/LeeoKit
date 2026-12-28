@@ -196,6 +196,18 @@ LeeoAnalyticsCenter.track(.coreAction("capture"))   // 장표스냅: 찍었다
 행동마다 다른 도장) 찍을 때마다 불러도 된다. 열거형 경우가 아니라 `.custom` 을 만드는 함수라
 `LeeoEvent` 를 빠짐없이 switch 하는 앱도 깨지지 않는다.
 
+## 사용 통계: 결제 여부 (v4.3)
+
+`LeeoStore` 가 구매 권한을 읽을 때마다 결제 표시를 적어 두고, `LeeoUsageReporter` 가 스냅샷마다 저절로 싣는다. **앱이 할 일은 없다.**
+허브는 이 값으로 유료 · 무료를 가른다(유료 팬 · 무료 팬). 이것이 없던 버전의 설치는 허브에서 "모름" 이다.
+
+- 셋 가운데 많아야 하나만 켠다: `flag.isPaid`(돈을 내고 샀다) · `flag.isTrial`(무료 체험 중) · `flag.isComped`(돈 없이 열림).
+- 돈 없이 열림: 가족 공유 · 무료 코드 · 받은 선물 · 옛 사용자 대우. 응원 · 선물 상품만 산 사람은 결제가 아니다.
+- 권한을 한 번도 읽지 않았으면 아무것도 싣지 않는다 — 모르는 것을 무료라고 보내지 않는다.
+- 값이 바뀌면(처음 읽음 · 구매 · 만료) 12시간을 기다리지 않고 스냅샷을 바로 다시 보낸다.
+- 앱이 `report(metrics:)` 에 같은 이름으로 직접 준 값이 있으면 그것이 이긴다. 자체 스토어 앱은 그렇게 준다.
+- 판정은 `LeeoEntitlementFlags.metrics(holdings:openWithoutBuying:)` · `holding(familyShared:isFree:isIntroductory:)` (순수 함수).
+
 ## 사용 통계: 하루 한 번 app_open (v3.12)
 
 허브의 DAU·잔존·버전별 안정성 카드는 "그날 `app_open` 이 있었는가"로 센다. 예전엔 앱이 직접
