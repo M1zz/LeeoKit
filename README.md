@@ -1232,6 +1232,25 @@ LeeoKit 이 **다른 내 앱**의 App Store 페이지를 여는 곳은 모두 �
 페이지 조회 · 첫 다운로드 · 판매가 나온다. 앞쪽은 보낸 앱, 뒤쪽은 자리다. 사용자가 공유를 허락한 기기만 세고, 하루쯤 늦게 들어온다.
 카드가 몇 번 뜨고 눌렸는지는 허브의 `cross_promo_*` 이벤트로 본다.
 
+## 카메라 기법 (LeeoCamera, v4.6) — 열 가지
+
+영화가 카메라로 하는 일을 평소 화면의 크기 · 자리 · 흐림으로 옮긴 도구다. 3D 는 쓰지 않는다. 한 화면에 하나만 쓴다.
+
+| 기법 | 쓰는 순간 | 코드 |
+|---|---|---|
+| 피사계 심도 | 시트 · 입력창이 뜰 때 뒤 화면이 물러난다 | `.leeoDepth(showSheet)` |
+| 초점 이동 | 한 줄을 고르거나 고치는 동안 나머지가 흐려진다 | `.leeoFocus(item.id == picked, active: picked != nil)` |
+| 다가가기 | 누른 카드가 그대로 상세 화면이 된다 (iOS 18+) | `.leeoPushInSource(id:in:)` · `.leeoPushIn(id:in:)` |
+| 옆으로 돌리기 | 기간 · 종류를 나란히 바꿀 때 | `.leeoPan(selectedIndex)` |
+| 스크롤 깊이 | 큰 제목 · 그림이 내용보다 느리게 올라간다 | `.leeoScrollDepth(0.5)` |
+| 컷의 호흡 | 화면이 열릴 때 중요한 것부터 들어온다 | `.leeoStagger(0)` `.leeoStagger(1)` … |
+| 슬로 모션 | 목표를 채우는 마지막 한 칸만 느리게 | `withAnimation(.leeoSlowFinish) { … }` |
+| 화면 밖 암시 | 옆으로 넘기는 카드의 다음 장이 걸쳐 보인다 | `.leeoPeek()` · `.leeoPeekItem()` |
+| 물러나기 | 일을 끝내면 목록 전체로 물러나며 맺는다 | `.leeoPullOut(trigger: doneCount)` |
+| 조명 변화 | 다 끝내면 화면에 따뜻한 빛이 든다 | `.leeoWarmth(allDone)` |
+
+"움직임 줄이기" 를 켠 사람에게는 크기 · 자리는 움직이지 않고 밝기만 바뀐다.
+
 ## 3D 연출 (LeeoStage, v4.5) — 큰 순간 다섯 곳을 영화처럼
 
 **기본은 꺼져 있다.** 앱이 시작할 때 `LeeoStageSwitch.isOn = true` 한 줄을 넣으면 아래 화면에서 나온다. 꺼져 있으면 예전 화면 그대로다.
