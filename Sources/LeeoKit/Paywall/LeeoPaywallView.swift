@@ -53,6 +53,8 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
     /// 사다리 세 줄(월 · 연 · 평생) 밖의 기간(주 등)을 펼쳤는지.
     @State private var showsOtherTerms = false
     @State private var redeemingCode = false
+    /// 닫기 단추가 등급 고르기를 덮지 않게 비우는 높이. 단추와 함께 커진다
+    @ScaledMetric(relativeTo: .title2) private var closeRoom: CGFloat = 36
 
     private let hasConfig: Bool
 
@@ -100,7 +102,7 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
         // 그림으로 파는 틀(`LeeoShowcasePaywall`): 머리말 없이 등급 · 그림 · 요금이 첫 화면에, 구매 단추는 늘 떠 있다.
         LeeoShowcasePaywall(showcases: pages) {
             VStack(spacing: 0) {
-                Color.clear.frame(height: 36)   // 닫기 단추 자리
+                Color.clear.frame(height: closeRoom)   // 닫기 단추 자리
                 tierPicker
             }
         } plans: {

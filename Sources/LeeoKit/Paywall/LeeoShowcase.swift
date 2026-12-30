@@ -235,7 +235,10 @@ private struct LeeoFittedCarousel: View {
     @Environment(\.leeoHeroRoom) private var room
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var fullHeight: CGFloat { typeSize.isAccessibilitySize ? 150 : 240 }
+    /// 그림이 그려지는 높이. 앱의 그림은 이 높이에 맞춰 있다
+    private let drawnHeight: CGFloat = 240
+    /// 아주 큰 글씨에서는 글과 요금에 자리를 더 내준다
+    private var fullHeight: CGFloat { typeSize.isAccessibilitySize ? 150 : drawnHeight }
 
     private var artHeight: CGFloat {
         guard let room, captionHeight > 0 else { return fullHeight }
@@ -245,7 +248,7 @@ private struct LeeoFittedCarousel: View {
 
     var body: some View {
         let art = artHeight
-        LeeoShowcaseCarousel(showcases: showcases, artHeight: art, drawnHeight: fullHeight)
+        LeeoShowcaseCarousel(showcases: showcases, artHeight: art, drawnHeight: drawnHeight)
             .onGeometryChange(for: CGFloat.self) { $0.size.height - art } action: { captionHeight = $0 }
     }
 }
