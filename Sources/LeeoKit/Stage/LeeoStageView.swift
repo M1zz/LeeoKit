@@ -18,11 +18,18 @@
 
 import SwiftUI
 
+/// 3D 연출을 켤지 — 앱이 정한다.
+public enum LeeoStageSwitch {
+    /// 3D 연출(축하 · 답장 도착 · 의견 보내기 · 선물 열기 · 앞으로 만들 기능)을 띄운다. **기본은 꺼짐** — 꺼져 있으면 예전 화면 그대로다.
+    /// 켜려면 앱이 시작할 때 `LeeoStageSwitch.isOn = true` 한 줄. 개발자 모드의 "연출 미리 보기" 는 이 값과 상관없이 튼다.
+    @MainActor public static var isOn = false
+}
+
 /// 연출을 띄울 수 있는 기기 · 설정인가. 손목 · 비전에는 무대가 없다.
 enum LeeoStagePolicy {
-    static func plays(reduceMotion: Bool) -> Bool {
+    @MainActor static func plays(reduceMotion: Bool) -> Bool {
         #if canImport(SceneKit) && !os(watchOS) && !os(visionOS)
-        return !reduceMotion
+        return LeeoStageSwitch.isOn && !reduceMotion
         #else
         return false
         #endif

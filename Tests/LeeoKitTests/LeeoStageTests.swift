@@ -38,8 +38,16 @@ final class LeeoStageTests: XCTestCase {
         XCTAssertGreaterThan(Set(first).count, 15)
     }
 
-    func testReduceMotionNeverPlays() {
+    @MainActor func testPlaysOnlyWhenSwitchedOnAndMotionAllowed() {
+        // 기본은 꺼짐 — LeeoKit 을 올리는 것만으로 화면이 바뀌지 않는다.
+        XCTAssertFalse(LeeoStageSwitch.isOn)
+        XCTAssertFalse(LeeoStagePolicy.plays(reduceMotion: false))
+        LeeoStageSwitch.isOn = true
+        defer { LeeoStageSwitch.isOn = false }
         XCTAssertFalse(LeeoStagePolicy.plays(reduceMotion: true))
+        #if canImport(SceneKit) && !os(watchOS) && !os(visionOS)
+        XCTAssertTrue(LeeoStagePolicy.plays(reduceMotion: false))
+        #endif
     }
 
     func testLongTextWrapsAndEndsWithEllipsis() {
