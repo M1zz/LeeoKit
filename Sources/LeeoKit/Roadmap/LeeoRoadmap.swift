@@ -150,7 +150,7 @@ public struct LeeoRoadmapView<Spec: LeeoAppSpec>: View {
             VStack(alignment: .leading, spacing: 24) {
                 Text(L("지금 만들고 있는 것과 다음에 만들 것이에요. 순서와 시기는 바뀔 수 있어요.",
                        comment: "Roadmap: explanation at the top"))
-                    .font(.subheadline)
+                    .font(.body)
                     .foregroundStyle(theme.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -241,20 +241,24 @@ public struct LeeoRoadmapView<Spec: LeeoAppSpec>: View {
 
     private func row(_ item: LeeoRoadmapItem) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(item.title)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(theme.text)
-                Spacer(minLength: 8)
-                if case .shipped(let version) = item.status {
-                    Text(String(format: L("%@에 나옴", comment: "Roadmap: shipped in version %@"), version))
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(theme.textMuted)
+            let title = Text(item.title)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(theme.text)
+            if case .shipped(let version) = item.status {
+                let shipped = Text(String(format: L("%@에 나옴", comment: "Roadmap: shipped in version %@"), version))
+                    .font(.body)
+                    .foregroundStyle(theme.textMuted)
+                // 한 줄에 안 들어가면 나온 버전을 이름 아래로
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline) { title; Spacer(minLength: 8); shipped }
+                    VStack(alignment: .leading, spacing: 4) { title; shipped }
                 }
+            } else {
+                title
             }
             if let detail = item.detail {
                 Text(detail)
-                    .font(.subheadline)
+                    .font(.body)
                     .foregroundStyle(theme.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -283,7 +287,7 @@ private struct PreviewSwitch: View {
                 .tint(theme.accent)
             Text(L("켜면 지금 바로 써 볼 수 있어요. 써 보고 의견을 보내 주세요.",
                    comment: "Roadmap: explanation under the preview switch"))
-                .font(.footnote)
+                .font(.body)
                 .foregroundStyle(theme.textMuted)
                 .fixedSize(horizontal: false, vertical: true)
         }

@@ -296,7 +296,7 @@ struct LeeoVoiceSheet<Spec: LeeoAppSpec>: View {
                             .font(.title2.weight(.bold))
                             .fixedSize(horizontal: false, vertical: true)
                         Text(question.note)
-                            .font(.subheadline)
+                            .font(.body)
                             .foregroundStyle(.secondary)
                     }
                     // 누르기만 하면 되는 것을 먼저, 글은 그다음
@@ -317,7 +317,7 @@ struct LeeoVoiceSheet<Spec: LeeoAppSpec>: View {
                         .disabled(message.isEmpty)
                         .animation(.snappy(duration: 0.2), value: message.isEmpty)
                         Button(L("다음에", comment: "Voice: not now")) { dismiss() }
-                            .font(.subheadline)
+                            .font(.body)
                             .foregroundStyle(.secondary)
                             .frame(minHeight: 44)
                     }
@@ -394,17 +394,15 @@ extension LeeoVoiceSheet {
         VStack(alignment: .leading, spacing: 10) {
             Text(L("이 앱이 얼마나 쓸모 있나요?", comment: "Voice: how useful is this app"))
                 .font(.headline)
-            HStack(spacing: 8) {
+            LeeoEqualRow(spacing: 8) {
                 ForEach(Array(LeeoVoice.usefulnessRange), id: \.self) { level in
                     let isOn = usefulness == level
                     Button {
                         usefulness = isOn ? nil : level
                     } label: {
                         Text(Self.usefulnessTitle(level))
-                            .font(.subheadline.weight(.semibold))
+                            .font(.body.weight(.semibold))
                             .multilineTextAlignment(.center)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.85)
                             .padding(.horizontal, 6)
                             .frame(maxWidth: .infinity, minHeight: 52)
                             // 고르면 글자색 · 바탕색을 뒤집는다 — 어느 앱 색에서도 대비가 가장 크다.

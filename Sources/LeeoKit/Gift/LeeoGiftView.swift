@@ -434,13 +434,13 @@ struct LeeoGiftOptionRow: View {
                     LeeoPriceText(price)
                     HStack(spacing: 6) {
                         Text((-Double(percent) / 100).formatted(.percent))
-                            .font(.caption.weight(.bold).monospacedDigit())
+                            .font(.body.weight(.bold).monospacedDigit())
                             .foregroundStyle(.white)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
                             .background(Capsule().fill(theme.accent))
                         Text(regular)
-                            .font(.subheadline.monospacedDigit())
+                            .font(.body.monospacedDigit())
                             .strikethrough()
                             .foregroundStyle(theme.textMuted)
                     }

@@ -10,7 +10,7 @@
 //    ─── 스크롤해야 보임 ───
 //    details     설명 · 약관 · 복원 · 보낸 것 · 문의
 //    ════ 늘 떠 있음 ════
-//    button      LeeoPrimaryButton 하나          ← 본문 위에 겹쳐 늘 보인다
+//    button      LeeoPrimaryButton 하나          ← 본문 아래 제 자리에 늘 보인다. 본문을 덮지 않는다
 //
 //  ⚠️ 본문에 단추를 또 두지 않는다. 사는 길은 떠 있는 단추 하나다. 줄을 누르면 고르기만 한다.
 //  ⚠️ 머리말(앱 이름 · "프리미엄" · 미사여구)은 두지 않는다. 들어온 줄 이름이 이미 말했다.
@@ -46,11 +46,22 @@ public struct LeeoPurchaseScaffold<Hero: View, Options: View, Button: View, Deta
     let button: Button
     let details: Details
     @Environment(\.leeoStyle) private var theme
-    /// 떠 있는 단추 높이. 본문 끝이 단추에 가리지 않게 그만큼 비운다
-    @State private var buttonHeight: CGFloat = 80
+    /// 본문이 보이는 높이와 고를 줄들의 높이. 둘을 알면 hero 가 얼마까지 커도 되는지 안다
+    @State private var viewport: CGFloat = 0
+    @State private var optionsHeight: CGFloat = 0
 
     private var margin: CGFloat { LeeoPurchaseScaffoldMetrics.margin }
     private var maxWidth: CGFloat { LeeoPurchaseScaffoldMetrics.maxWidth }
+    private let spacing: CGFloat = 20
+    private let topPadding: CGFloat = 8
+    /// 단추 바로 위에서 본문이 옅어지는 높이
+    private let fade: CGFloat = 16
+
+    /// 고를 줄이 첫 화면에 다 들어오게 하려면 hero 가 쓸 수 있는 높이. 아직 재지 못했으면 nil
+    private var heroRoom: CGFloat? {
+        guard viewport > 0, optionsHeight > 0 else { return nil }
+        return viewport - topPadding - spacing - optionsHeight - fade
+    }
 
     public init(@ViewBuilder hero: () -> Hero,
                 @ViewBuilder options: () -> Options,
@@ -63,44 +74,52 @@ public struct LeeoPurchaseScaffold<Hero: View, Options: View, Button: View, Deta
     }
 
     public var body: some View {
-        ZStack(alignment: .bottom) {
+        // 단추는 본문 위에 겹치지 않고 아래에 제 자리를 갖는다. 겹치면 줄이 단추 밑에 깔려 읽히지 않는다.
+        VStack(spacing: 0) {
             ScrollView {
-                VStack(spacing: 20) {
-                    hero
-                    options.padding(.horizontal, margin)
+                VStack(spacing: spacing) {
+                    hero.environment(\.leeoHeroRoom, heroRoom)
+                    options
+                        .padding(.horizontal, margin)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { optionsHeight = $0 }
                     details
                         .padding(.horizontal, margin)
                         .padding(.top, 28)
                 }
-                .padding(.top, 8)
-                .padding(.bottom, buttonHeight + 16)
+                .padding(.top, topPadding)
+                .padding(.bottom, fade + 8)
                 .frame(maxWidth: maxWidth)
                 .frame(maxWidth: .infinity)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewport = $0 }
+            .overlay(alignment: .bottom) {
+                // 아래로 더 있다는 것이 보이게 끝만 옅어진다
+                LinearGradient(colors: [theme.bg.opacity(0), theme.bg], startPoint: .top, endPoint: .bottom)
+                    .frame(height: fade)
+                    .allowsHitTesting(false)
+            }
 
             button
                 .padding(.horizontal, margin)
-                .padding(.top, 12)
+                .padding(.top, 4)
                 .padding(.bottom, 8)
                 .frame(maxWidth: maxWidth)
                 .frame(maxWidth: .infinity)
-                .background(alignment: .top) {
-                    // 본문이 단추 밑으로 흘러들어도 단추가 읽히게. 위로 갈수록 투명해진다
-                    LinearGradient(colors: [theme.bg.opacity(0), theme.bg], startPoint: .top, endPoint: .center)
-                        .ignoresSafeArea(edges: .bottom)
-                        .allowsHitTesting(false)
-                }
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { buttonHeight = $0 }
         }
         .background(theme.bg.ignoresSafeArea())
     }
 }
 
+extension EnvironmentValues {
+    /// hero 가 이 높이를 넘지 않으면 고를 줄이 첫 화면에 다 들어온다 (→ `LeeoPurchaseScaffold`)
+    @Entry var leeoHeroRoom: CGFloat?
+}
+
 // MARK: - 고를 줄
 
-/// 고를 줄 하나: 동그라미 · (그림) · 이름 · 한 줄 설명 · 값. 누르면 고르기만 한다(사는 것은 떠 있는 단추).
-/// 아주 큰 글자에서는 값을 이름 아래로 내린다. 옆에 두면 이름 칸이 몇 글자 폭으로 눌린다.
+/// 고를 줄 하나: 동그라미 · (그림) · 이름 · 값, 그 아래 한 줄 설명. 누르면 고르기만 한다(사는 것은 떠 있는 단추).
+/// 이름과 값이 한 줄에 안 들어가면(긴 언어 · 큰 글자) 값을 이름 아래로 내린다. 글자를 줄이거나 좁은 칸에 누르지 않는다.
 public struct LeeoOptionRow<Trailing: View>: View {
     let title: String
     let detail: String?
@@ -136,21 +155,27 @@ public struct LeeoOptionRow<Trailing: View>: View {
                         .frame(width: 28)
                         .accessibilityHidden(true)
                 }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(.headline)
-                        .foregroundStyle(theme.text)
+                VStack(alignment: .leading, spacing: 4) {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .center, spacing: 8) {
+                            name
+                            Spacer(minLength: 0)
+                            trailing
+                        }
+                        VStack(alignment: .leading, spacing: 4) {
+                            name
+                            trailing.frame(maxWidth: .infinity, alignment: typeSize.isAccessibilitySize ? .leading : .trailing)
+                        }
+                    }
                     if let detail, !detail.isEmpty {
                         Text(detail)
-                            .font(.subheadline)
+                            .font(.body)
                             .foregroundStyle(theme.textMuted)
                     }
-                    if typeSize.isAccessibilitySize { trailing.padding(.top, 4) }
                 }
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                if !typeSize.isAccessibilitySize { trailing.layoutPriority(1) }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(16)
             .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
@@ -162,6 +187,12 @@ public struct LeeoOptionRow<Trailing: View>: View {
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityInputLabels([Text(title)])
+    }
+
+    private var name: some View {
+        Text(title)
+            .font(.headline)
+            .foregroundStyle(theme.text)
     }
 }
 

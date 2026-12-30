@@ -107,6 +107,7 @@ public struct LeeoDataPromiseView<Spec: LeeoAppSpec>: View {
                     Text(L("이 기기에만", comment: "Data promise: section, stays on this device"))
                 } footer: {
                     Text(L("기기 밖 어디에도 저장하지 않아요. 개발자도 볼 수 없어요.", comment: "Data promise: on-device footer"))
+                    .font(.body)
                 }
             }
 
@@ -117,6 +118,7 @@ public struct LeeoDataPromiseView<Spec: LeeoAppSpec>: View {
                     Text(L("내 iCloud에만", comment: "Data promise: section, only in the person's own iCloud"))
                 } footer: {
                     Text(L("내 Apple 계정 안에만 있어서 개발자도 볼 수 없어요.", comment: "Data promise: iCloud footer"))
+                    .font(.body)
                 }
             }
 
@@ -132,6 +134,7 @@ public struct LeeoDataPromiseView<Spec: LeeoAppSpec>: View {
             } footer: {
                 Text(L("앱을 연 날과 앱 버전 · 기기 종류는 몇 명이 쓰는지 세려고 무작위 번호와 함께 늘 보내요. 켜 두시면 앱이 멈추거나 오류가 났을 때의 기록, 언어, 기능을 쓴 횟수도 보내 고치고 다듬는 데 써요. 내가 만든 기록과 이름 · 이메일은 여기에 들어가지 않아요.",
                        comment: "Data promise: what improvement data contains and what it never contains"))
+                    .font(.body)
             }
 
             Section {

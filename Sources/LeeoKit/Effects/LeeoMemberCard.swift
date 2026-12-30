@@ -145,15 +145,14 @@ public struct LeeoMemberCard: View {
         VStack(alignment: .leading) {
             HStack(alignment: .top) {
                 Text(appName)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .font(.body.weight(.semibold))
+                    .lineLimit(2)
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 2) {
                     LeeoDrawnMark(kind: .star, size: 26)
                     Text(grade.title.uppercased())
-                        .font(.caption2.weight(.bold))
-                        .tracking(1.5)
+                        .font(.body.weight(.bold))
+                        .tracking(1)
                 }
             }
             Spacer(minLength: 0)
@@ -163,8 +162,8 @@ public struct LeeoMemberCard: View {
                 .minimumScaleFactor(0.5)
             if let caption {
                 Text(caption)
-                    .font(.footnote.weight(.semibold))
-                    .lineLimit(1)
+                    .font(.body.weight(.semibold))
+                    .lineLimit(2)
             }
         }
         .foregroundStyle(.white)

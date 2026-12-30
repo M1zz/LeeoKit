@@ -443,7 +443,7 @@ public struct LeeoMemberCardView<Spec: LeeoAppSpec>: View {
                         .frame(width: 18, height: 18)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(grade.title).font(.body.weight(.semibold))
-                        Text(grade.howTo).font(.footnote).foregroundStyle(.secondary)
+                        Text(grade.howTo).font(.body).foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 0)
                     if grade == membership.grade {
@@ -454,7 +454,7 @@ public struct LeeoMemberCardView<Spec: LeeoAppSpec>: View {
                 .accessibilityElement(children: .combine)
             }
             Text(LeeoMemberCardText.footnote)
-                .font(.footnote)
+                .font(.body)
                 .foregroundStyle(.secondary)
                 .padding(.top, 12)
         }

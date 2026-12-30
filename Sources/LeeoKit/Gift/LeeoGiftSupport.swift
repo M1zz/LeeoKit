@@ -59,16 +59,16 @@ struct LeeoGiftSupportRow: View {
         if gift.needsSupport {
             VStack(alignment: .leading, spacing: 10) {
                 Label(L("선물이 잘 안 되나요?", comment: "Gift support: title"), systemImage: "questionmark.circle.fill")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.body.weight(.semibold))
                     .foregroundStyle(theme.text)
                 Text(L("아직 다듬는 중인 기능이에요. 결제했는데 코드가 나오지 않았거나 받지 못했다면, 결제 내용과 함께 알려 주세요. 확인해서 꼭 해결해 드릴게요.",
                        comment: "Gift support: explanation shown when something went wrong"))
-                    .font(.footnote)
+                    .font(.body)
                     .foregroundStyle(theme.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
                 Button(action: onContact) {
                     Text(L("결제 내용과 함께 문의하기", comment: "Gift support: contact button"))
-                        .font(.subheadline.weight(.semibold))
+                        .font(.body.weight(.semibold))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .background(Capsule().fill(theme.accent))
@@ -80,7 +80,7 @@ struct LeeoGiftSupportRow: View {
         } else {
             Button(action: onContact) {
                 Label(L("선물이 잘 안 되나요?", comment: "Gift support: title"), systemImage: "questionmark.circle")
-                    .font(.footnote)
+                    .font(.body)
                     .foregroundStyle(theme.textMuted)
             }
             .buttonStyle(.plain)

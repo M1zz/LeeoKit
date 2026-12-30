@@ -181,7 +181,7 @@ struct LeeoSaleBannerView: View {
     private var badge: some View {
         // 큰 글자 · 긴 언어에서는 두 줄이 될 수 있어 알약 대신 둥근 네모로 감싼다.
         Text(badgeText)
-            .font(.subheadline.weight(.bold))
+            .font(.body.weight(.bold))
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
@@ -229,7 +229,7 @@ struct LeeoSaleBannerView: View {
             priceRow(Text(deal.periodLabel).foregroundStyle(muted),
                      Text(deal.offerPrice).font(.title2.bold()))
         }
-        .font(.subheadline)
+        .font(.body)
         .padding(.horizontal, 20)
         .padding(.vertical, 18)
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(card))
@@ -259,7 +259,7 @@ struct LeeoSaleBannerView: View {
             .buttonStyle(.plain)
             Button(action: onSnooze) {
                 Text(L("3일 동안 보지 않기", comment: "Sale banner: hide the banner for three days"))
-                    .font(.subheadline)
+                    .font(.body)
                     .foregroundStyle(muted)
                     .padding(.vertical, 8)
                     .frame(maxWidth: .infinity, minHeight: 44)

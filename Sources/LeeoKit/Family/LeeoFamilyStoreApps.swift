@@ -101,15 +101,7 @@ struct LeeoFamilyStoreAppRow: View {
                         .fixedSize(horizontal: false, vertical: true)
                     // 못 받는 것은 못 받는다고 말한다 - 아이폰에서 맥 앱이면 "맥" 이 붙는다.
                     if !item.app.runsOnThisDevice {
-                        HStack(spacing: 8) {
-                            ForEach(item.app.platforms) { platform in
-                                HStack(spacing: 4) {
-                                    Image(systemName: platform.symbol).font(.caption2)
-                                    Text(platform.label).font(.caption)
-                                }
-                            }
-                        }
-                        .foregroundStyle(style.textMuted)
+                        LeeoFamilyPlatformText(platforms: item.app.platforms)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

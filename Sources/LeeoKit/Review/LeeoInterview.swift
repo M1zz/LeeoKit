@@ -239,7 +239,7 @@ struct LeeoInterviewSheet<Spec: LeeoAppSpec>: View {
                         Text(L("잠깐 여쭤봐도 될까요?", comment: "Interview: sheet title"))
                             .font(.title2.weight(.bold))
                         Text(L("오래 써 주셔서 고마워요. 1분이면 끝나요.", comment: "Interview: sheet subtitle — thanks for using the app a long time, takes a minute"))
-                            .font(.subheadline)
+                            .font(.body)
                             .foregroundStyle(.secondary)
                     }
                     sourcePicker
@@ -276,9 +276,10 @@ struct LeeoInterviewSheet<Spec: LeeoAppSpec>: View {
                         source = isOn ? nil : option
                     } label: {
                         Text(option.title)
-                            .font(.subheadline.weight(.semibold))
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.85)
+                            .font(.body.weight(.semibold))
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 8)
                             .frame(maxWidth: .infinity, minHeight: 44)
                             // 고르면 글자색 · 바탕색을 뒤집는다 (LeeoVoice 와 같은 말).
                             .foregroundStyle(isOn ? AnyShapeStyle(.background) : AnyShapeStyle(.primary))
@@ -317,7 +318,7 @@ struct LeeoInterviewSheet<Spec: LeeoAppSpec>: View {
             Text(config.invite ?? L("15분 이야기 나눠 주실 수 있나요?", comment: "Interview: invite to a 15-minute conversation"))
                 .font(.headline)
             Text(L("연락처를 남기시면 개발자가 직접 연락드려요.", comment: "Interview: leave a contact and the developer reaches out"))
-                .font(.subheadline)
+                .font(.body)
                 .foregroundStyle(.secondary)
             if config.offersReward {
                 Label(L("인터뷰해 주시면 이 앱 1개월 이용권을 드려요. 이미 평생 이용권이 있다면 개발자의 다른 앱 1개월 이용권을 드려요.",
@@ -327,13 +328,13 @@ struct LeeoInterviewSheet<Spec: LeeoAppSpec>: View {
                     .foregroundStyle(.tint)
             }
             Toggle(L("좋아요, 이야기할게요", comment: "Interview: yes, I'll talk"), isOn: $wantsInterview.animation(.snappy))
-                .font(.subheadline.weight(.semibold))
+                .font(.body.weight(.semibold))
             if wantsInterview {
                 Picker(L("연락 방법", comment: "Interview: how should the developer contact you (email, KakaoTalk, LINE …)"), selection: $channel) {
                     ForEach(channels) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.menu)
-                .font(.subheadline)
+                .font(.body)
                 TextField(channel.placeholder, text: $contact)
                     .autocorrectionDisabled()
                     #if os(iOS) || os(visionOS)
@@ -345,7 +346,7 @@ struct LeeoInterviewSheet<Spec: LeeoAppSpec>: View {
                     .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.background))
                 Label(L("인터뷰 연락에만 쓰고, 연락 뒤 지웁니다.", comment: "Interview: consent line — the contact is used only to arrange the interview and deleted afterwards"),
                       systemImage: "lock.fill")
-                    .font(.footnote)
+                    .font(.body)
                     .foregroundStyle(.secondary)
             }
         }
@@ -373,7 +374,7 @@ struct LeeoInterviewSheet<Spec: LeeoAppSpec>: View {
             .buttonStyle(.plain)
             .disabled(!hasAnswer)
             Button(L("다음에", comment: "Voice: not now")) { dismiss() }
-                .font(.subheadline)
+                .font(.body)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, minHeight: 44)
         }

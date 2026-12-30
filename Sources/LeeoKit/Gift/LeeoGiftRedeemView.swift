@@ -163,7 +163,7 @@ public struct LeeoGiftRedeemView<Spec: LeeoAppSpec>: View {
 
             if let error = gift.lastError {
                 Text(error.localizedDescription)
-                    .font(.footnote)
+                    .font(.body)
                     .foregroundStyle(.red)
                     .multilineTextAlignment(.center)
             }
