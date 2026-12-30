@@ -14,7 +14,7 @@
 //    ─── 스크롤해야 보임 ───
 //    갱신 조건 · 복원 · 약관 · 비교  ← details
 //    ════ 늘 떠 있음 ════
-//    [ 구매 단추 ]               ← button. 본문 위에 겹쳐 늘 보인다
+//    [ 구매 단추 ]               ← button. 본문 아래 제 자리에 늘 보인다
 //
 //  ⚠️ 머리말(앱 이름 · "프리미엄" · 미사여구)은 두지 않는다. 사용자는 지금 결제 화면에 와 있는 줄 안다.
 //  ⚠️ 그림은 앱이 그린다(`LeeoShowcase(art:)`). 스크린샷 대신 SwiftUI 로 그리면 언어 · 다크 모드를 따라가고 용량이 들지 않는다.
@@ -81,6 +81,8 @@ public struct LeeoShowcaseCarousel: View {
     let showcases: [LeeoShowcase]
     /// 그림 카드 높이
     let artHeight: CGFloat
+    /// 그림을 그리는 높이. `artHeight` 가 이보다 낮으면 자르지 않고 통째로 줄여 보인다
+    let drawnHeight: CGFloat
     @State private var current: String?
     @Environment(\.leeoStyle) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -88,6 +90,13 @@ public struct LeeoShowcaseCarousel: View {
     public init(showcases: [LeeoShowcase], artHeight: CGFloat = 260) {
         self.showcases = showcases
         self.artHeight = artHeight
+        self.drawnHeight = artHeight
+    }
+
+    init(showcases: [LeeoShowcase], artHeight: CGFloat, drawnHeight: CGFloat) {
+        self.showcases = showcases
+        self.artHeight = artHeight
+        self.drawnHeight = drawnHeight
     }
 
     public var body: some View {
@@ -113,8 +122,13 @@ public struct LeeoShowcaseCarousel: View {
 
     private func page(_ item: LeeoShowcase) -> some View {
         VStack(spacing: 14) {
-            item.art
-                .frame(maxWidth: .infinity)
+            GeometryReader { proxy in
+                let scale = artHeight / drawnHeight
+                item.art
+                    .frame(width: proxy.size.width / scale, height: drawnHeight)
+                    .scaleEffect(scale)
+                    .frame(width: proxy.size.width, height: artHeight)
+            }
                 .frame(height: artHeight)
                 .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.radiusLg, style: .continuous))
                 .clipShape(RoundedRectangle(cornerRadius: theme.radiusLg, style: .continuous))
@@ -125,7 +139,7 @@ public struct LeeoShowcaseCarousel: View {
                     .foregroundStyle(theme.text)
                 if !item.detail.isEmpty {
                     Text(item.detail)
-                        .font(.subheadline)
+                        .font(.body)
                         .foregroundStyle(theme.textMuted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -173,7 +187,7 @@ public struct LeeoShowcasePaywall<Top: View, Plans: View, Button: View, Details:
     let button: Button
     let details: Details
     let reason: String?
-    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var topHeight: CGFloat = 0
 
     /// - Parameter reason: 어느 문턱에서 열렸는가. 주면 페이월이 뜰 때 `paywallShown(reason:)` 을 남긴다.
     ///   앱이 직접 남기고 있으면 주지 않는다(두 번 세지 않게).
@@ -195,10 +209,8 @@ public struct LeeoShowcasePaywall<Top: View, Plans: View, Button: View, Details:
         LeeoPurchaseScaffold {
             VStack(spacing: 20) {
                 top.padding(.horizontal, LeeoPurchaseScaffoldMetrics.margin)
-                if !showcases.isEmpty {
-                    // 아주 큰 글씨에서는 그림을 줄여 요금 줄이 첫 화면에 남게 한다
-                    LeeoShowcaseCarousel(showcases: showcases, artHeight: typeSize.isAccessibilitySize ? 150 : 240)
-                }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { topHeight = $0 }
+                if !showcases.isEmpty { LeeoFittedCarousel(showcases: showcases, topHeight: topHeight) }
             }
         } options: {
             plans
@@ -210,5 +222,33 @@ public struct LeeoShowcasePaywall<Top: View, Plans: View, Button: View, Details:
         .onAppear {
             if let reason { LeeoAnalyticsCenter.track(.paywallShown(reason: reason)) }
         }
+    }
+}
+
+/// 요금 줄이 첫 화면에 다 들어오게 그림 높이를 맞추는 띠. 자리가 넉넉하면 원래 높이 그대로다.
+private struct LeeoFittedCarousel: View {
+    let showcases: [LeeoShowcase]
+    /// 그림 띠 위에 선 것(등급 고르기 등)의 높이
+    let topHeight: CGFloat
+    /// 그림을 뺀 띠의 높이(이름 · 설명 · 점)
+    @State private var captionHeight: CGFloat = 0
+    @Environment(\.leeoHeroRoom) private var room
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// 그림이 그려지는 높이. 앱의 그림은 이 높이에 맞춰 있다
+    private let drawnHeight: CGFloat = 240
+    /// 아주 큰 글씨에서는 글과 요금에 자리를 더 내준다
+    private var fullHeight: CGFloat { typeSize.isAccessibilitySize ? 150 : drawnHeight }
+
+    private var artHeight: CGFloat {
+        guard let room, captionHeight > 0 else { return fullHeight }
+        // 이보다 낮으면 무슨 그림인지 알아볼 수 없다
+        return min(max(room - topHeight - 20 - captionHeight, 110), fullHeight)
+    }
+
+    var body: some View {
+        let art = artHeight
+        LeeoShowcaseCarousel(showcases: showcases, artHeight: art, drawnHeight: drawnHeight)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height - art } action: { captionHeight = $0 }
     }
 }

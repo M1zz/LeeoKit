@@ -41,7 +41,6 @@ public struct LeeoTermPicker: View {
     private let yearly: Product?
     private let lifetime: Product?
     @Environment(\.leeoStyle) private var theme
-    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var introEligible = false
 
     public init(term: Binding<LeeoPlanTerm>, yearly: Product?, lifetime: Product?) {
@@ -51,17 +50,16 @@ public struct LeeoTermPicker: View {
     }
 
     public var body: some View {
-        // 아주 큰 글자에서는 두 길을 위아래로 세운다. 나란히 두면 가격이 몇 줄로 꺾인다.
-        let options = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
         VStack(alignment: .leading, spacing: 8) {
-            options {
+            // 나란히 두면 가격이 꺾이는 언어 · 글자 크기에서는 두 길이 위아래로 선다.
+            LeeoEqualRow(spacing: 8) {
                 option(.yearly, title: LeeoLadderText.yearly,
                        price: yearly.map { String(format: LeeoLadderText.perYearFormat, $0.displayPrice) })
                 option(.lifetime, title: LeeoLadderText.lifetime, price: lifetime?.displayPrice)
             }
             if let note {
                 Text(note)
-                    .font(.footnote)
+                    .font(.body)
                     .foregroundStyle(theme.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -90,14 +88,16 @@ public struct LeeoTermPicker: View {
         } label: {
             VStack(spacing: 2) {
                 Text(title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.body.weight(.semibold))
                 Text(price ?? " ")
-                    .font(.footnote)
+                    .font(.body)
                     .monospacedDigit()
             }
             .foregroundStyle(selected ? theme.accent : theme.text)
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 8)
             .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: 56)
             .background(
                 RoundedRectangle(cornerRadius: theme.radiusSm, style: .continuous)
                     .fill(selected ? theme.accent.opacity(0.12) : theme.surfaceAlt)
@@ -181,7 +181,7 @@ public struct LeeoGraduationOfferView: View {
                 .tint(theme.accent)
                 .disabled(buying)
                 Text(LeeoLadderText.graduateFootnote)
-                    .font(.footnote)
+                    .font(.body)
                     .foregroundStyle(theme.textMuted)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -222,7 +222,7 @@ public struct LeeoForeverPassLine: View {
                 Image(systemName: "infinity")
                     .accessibilityHidden(true)
                 Text(LeeoLadderText.passLine)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.body.weight(.semibold))
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.forward")
                     .font(.footnote.weight(.semibold))
@@ -280,12 +280,12 @@ public struct LeeoForeverPassView: View {
                 } label: {
                     if checking { ProgressView() } else { Text(LeeoLadderText.passFind) }
                 }
-                .font(.footnote)
+                .font(.body)
                 .foregroundStyle(theme.accent)
                 .frame(minHeight: 44)
                 .accessibilityLabel(LeeoLadderText.passFind)
                 Text(LeeoLadderText.passFootnote)
-                    .font(.footnote)
+                    .font(.body)
                     .foregroundStyle(theme.textMuted)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -363,7 +363,7 @@ public struct LeeoLifetimePriceNotice: View {
                 Image(systemName: "calendar.badge.clock")
                     .accessibilityHidden(true)
             }
-            .font(.footnote)
+            .font(.body)
             .foregroundStyle(theme.textMuted)
         }
     }

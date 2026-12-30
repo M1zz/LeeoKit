@@ -193,7 +193,7 @@ public struct LeeoFeedbackInboxView<Spec: LeeoAppSpec>: View {
                     } label: {
                         HStack {
                             Text(userRecordName)
-                                .font(.caption.monospaced())
+                                .font(.body.monospaced())
                                 .foregroundColor(theme.textMuted)
                                 .lineLimit(1)
                                 .truncationMode(.middle)
@@ -240,30 +240,12 @@ public struct LeeoFeedbackInboxView<Spec: LeeoAppSpec>: View {
 
     private func recordRow(_ record: LeeoFeedbackService.FeedbackRecord) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                let type = LeeoFeedbackType(rawValue: record.type)
-                Image(systemName: record.isDone ? "checkmark.circle.fill" : (type?.icon ?? "ellipsis.bubble"))
-                    .font(.caption)
-                    .foregroundColor(record.isDone ? .green : theme.accent)
-                    .accessibilityHidden(true)
-                Text(type?.localizedName ?? record.type)
-                    .font(.caption)
-                    .fontWeight(.semibold)
-                    .foregroundColor(record.isDone ? theme.textMuted : theme.accent)
-                if record.isDone {
-                    Text(L("완료", comment: "Feedback inbox: done badge"))
-                        .font(.caption2.weight(.semibold))
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 1)
-                        .background(Color.green.opacity(0.15))
-                        .foregroundColor(.green)
-                        .clipShape(Capsule())
-                }
-                Spacer()
-                if let createdAt = record.createdAt {
-                    Text(dateFormatter.string(from: createdAt))
-                        .font(.caption2)
-                        .foregroundColor(theme.textMuted)
+            // 한 줄에 안 들어가면 날짜가 유형 아래로
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) { recordKind(record); Spacer(minLength: 6); recordDate(record) }
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 6) { recordKind(record) }
+                    recordDate(record)
                 }
             }
 
@@ -285,20 +267,20 @@ public struct LeeoFeedbackInboxView<Spec: LeeoAppSpec>: View {
 
             // 회신 정보 (사용자가 남긴 경우에만)
             if !record.contactName.isEmpty || !record.contactEmail.isEmpty {
-                HStack(spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Image(systemName: "person.crop.circle")
-                        .font(.caption)
+                        .font(.body)
                         .foregroundColor(theme.accent)
                         .accessibilityHidden(true)
                     if !record.contactName.isEmpty {
                         Text(record.contactName)
-                            .font(.caption)
+                            .font(.body)
                             .foregroundColor(theme.textMuted)
                     }
                     if !record.contactEmail.isEmpty,
                        let url = URL(string: "mailto:\(record.contactEmail)") {
                         Link(record.contactEmail, destination: url)
-                            .font(.caption)
+                            .font(.body)
                     }
                 }
             }
@@ -306,10 +288,40 @@ public struct LeeoFeedbackInboxView<Spec: LeeoAppSpec>: View {
             Text(record.deviceInfo.isEmpty
                  ? "\(record.appVersion) · \(record.platform) · \(record.locale)"
                  : "\(record.deviceInfo) · \(record.locale)")
-                .font(.caption2)
+                .font(.body)
                 .foregroundColor(theme.textMuted)
         }
         .padding(.vertical, 4)
+    }
+
+    @ViewBuilder
+    private func recordKind(_ record: LeeoFeedbackService.FeedbackRecord) -> some View {
+        let type = LeeoFeedbackType(rawValue: record.type)
+        Image(systemName: record.isDone ? "checkmark.circle.fill" : (type?.icon ?? "ellipsis.bubble"))
+            .font(.body)
+            .foregroundColor(record.isDone ? .green : theme.accent)
+            .accessibilityHidden(true)
+        Text(type?.localizedName ?? record.type)
+            .font(.body.weight(.semibold))
+            .foregroundColor(record.isDone ? theme.textMuted : theme.accent)
+        if record.isDone {
+            Text(L("완료", comment: "Feedback inbox: done badge"))
+                .font(.body.weight(.semibold))
+                .padding(.horizontal, 6)
+                .padding(.vertical, 1)
+                .background(Color.green.opacity(0.15))
+                .foregroundColor(.green)
+                .clipShape(Capsule())
+        }
+    }
+
+    @ViewBuilder
+    private func recordDate(_ record: LeeoFeedbackService.FeedbackRecord) -> some View {
+        if let createdAt = record.createdAt {
+            Text(dateFormatter.string(from: createdAt))
+                .font(.body)
+                .foregroundColor(theme.textMuted)
+        }
     }
 
     /// 사진 한 장. CloudKit 이 파일로 내려 주므로 그 파일을 그대로 읽는다.

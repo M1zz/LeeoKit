@@ -162,7 +162,7 @@ public struct LeeoTipJarView<Spec: LeeoAppSpec>: View {
                     .multilineTextAlignment(.center)
                 Text(L("팁 · 구독 · 선물 · 앱 구매가 모두 쌓여요. 리이오의 모든 앱에서 낸 것을 합쳐요.",
                        comment: "Supporter: what counts toward the level. Tips, subscriptions, gifts and purchases across all of Leeo's apps"))
-                    .font(.footnote)
+                    .font(.body)
                     .foregroundStyle(theme.textMuted)
                     .multilineTextAlignment(.center)
             }
@@ -411,7 +411,7 @@ public struct LeeoTipJarView<Spec: LeeoAppSpec>: View {
                 .foregroundStyle(theme.text)
                 .fixedSize(horizontal: false, vertical: true)
             Label(next.perks, systemImage: next.symbol)
-                .font(.footnote)
+                .font(.body)
                 .foregroundStyle(theme.textMuted)
                 .fixedSize(horizontal: false, vertical: true)
         }

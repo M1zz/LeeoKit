@@ -32,6 +32,9 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
     /// 기능 그림 (`LeeoShowcase`). 있으면 글 대신 이것을 넘겨 보인다.
     private let showcases: [LeeoShowcase]
     private let leadIcon: String
+    /// 요금 바로 위의 안내(돈을 내지 않고 계속 쓰는 길 등)와 바로 아래의 덧붙임(첫 해 할인 등).
+    private let note: String?
+    private let planNote: String?
     private let onPurchased: (() -> Void)?
     /// 어떤 계기로 페이월이 떴는지 (분석 이벤트용). 리드 기능이 있으면 그 이름.
     private let analyticsReason: String?
@@ -50,6 +53,8 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
     /// 사다리 세 줄(월 · 연 · 평생) 밖의 기간(주 등)을 펼쳤는지.
     @State private var showsOtherTerms = false
     @State private var redeemingCode = false
+    /// 닫기 단추가 등급 고르기를 덮지 않게 비우는 높이. 단추와 함께 커진다
+    @ScaledMetric(relativeTo: .title2) private var closeRoom: CGFloat = 36
 
     private let hasConfig: Bool
 
@@ -58,6 +63,9 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
     ///   - subtitle: 부제. 기본 "모든 기능을 잠금 해제하세요".
     ///   - features: 혜택 불릿 목록 (체크 아이콘으로 노출). 비우면 혜택 섹션을 숨긴다.
     ///   - config: 상품 구성. 기본은 `Spec.paywall` — 앱 계약에 지정한 값을 그대로 쓴다.
+    ///   - note: 요금 바로 위에 본문 색으로 서는 안내. 한도에 막힌 사람에게 돈을 내지 않고 계속 쓰는 길을 알릴 때 쓴다.
+    ///     `safeAreaInset` 으로 화면 위아래에 띠를 붙이지 않는다. 띠는 요금 줄의 자리를 빼앗는다.
+    ///   - planNote: 요금 바로 아래에 옅은 색으로 서는 덧붙임(첫 해 할인 등). 여러 줄이면 줄바꿈으로 나눈다.
     ///   - onPurchased: 구매(또는 복원으로 권한 확보) 성공 시 호출.
     public init(
         title: String? = nil,
@@ -66,9 +74,13 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
         leadFeature: LeeoProFeature? = nil,
         showcases: [LeeoShowcase] = [],
         config: LeeoPaywallConfig? = Spec.paywall,
+        note: String? = nil,
+        planNote: String? = nil,
         onPurchased: (() -> Void)? = nil
     ) {
         self.showcases = showcases
+        self.note = note
+        self.planNote = planNote
         // 리드 기능이 있으면 "방금 부딪힌 그 기능"을 팔도록 헤더/문구를 맞춘다.
         self.title = title ?? leadFeature?.leeoTitle
             ?? String(format: L("%@ 프리미엄", comment: "Paywall default title"), Spec.displayName)
@@ -90,11 +102,15 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
         // 그림으로 파는 틀(`LeeoShowcasePaywall`): 머리말 없이 등급 · 그림 · 요금이 첫 화면에, 구매 단추는 늘 떠 있다.
         LeeoShowcasePaywall(showcases: pages) {
             VStack(spacing: 0) {
-                Color.clear.frame(height: 36)   // 닫기 단추 자리
+                Color.clear.frame(height: closeRoom)   // 닫기 단추 자리
                 tierPicker
             }
         } plans: {
-            if !ownsForever { productSection }
+            VStack(spacing: 12) {
+                if let note { planText(note, color: theme.text) }
+                if !ownsForever { productSection }
+                if let planNote { planText(planNote, color: theme.textMuted) }
+            }
         } button: {
             // 평생을 가진 사람에게는 더 팔지 않는다 — 회원 카드의 '요금제 보기' 로 다시 볼 수 있다.
             if ownsForever {
@@ -106,7 +122,7 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
             VStack(spacing: 16) {
                 if let error = store.lastError, !visibleProducts.isEmpty {
                     Text(error)
-                        .font(.footnote)
+                        .font(.body)
                         .foregroundStyle(.red)
                         .multilineTextAlignment(.center)
                 }
@@ -154,6 +170,16 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
         }
         if pages.isEmpty { pages.append(LeeoShowcase(id: "lead", title: title, detail: subtitle, systemImage: leadIcon)) }
         return pages
+    }
+
+    /// 요금 위아래에 서는 안내 글.
+    private func planText(_ text: String, color: Color) -> some View {
+        Text(text)
+            .font(.body)
+            .foregroundStyle(color)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
     }
 
     @ViewBuilder
@@ -294,10 +320,10 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
 
     private func badge(_ text: String) -> some View {
         Text(text)
-            .font(.subheadline.weight(.heavy))
+            .font(.body.weight(.heavy))
             .foregroundStyle(.white)
             .padding(.horizontal, 12)
-            .padding(.vertical, 5)
+            .padding(.vertical, 4)
             .background(theme.accent, in: Capsule())
             .shadow(color: theme.accent.opacity(0.35), radius: 4, y: 2)
             .padding(.trailing, 14)   // 오른쪽에서 왼쪽으로 쓰는 언어에서도 카드 안쪽으로
@@ -309,19 +335,21 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
             // 체험이 있으면 "7일 무료 후" 를 가격 위에 — 체험 뒤 낼 값을 가리지 않는다(심사 3.1.2).
             if let days = trialDays[product.id] {
                 Text(String(format: L("%d일 무료 후", comment: "Paywall row: shown above the price when a free trial applies. %d = trial days"), days))
-                    .font(.caption.weight(.semibold))
+                    .font(.body.weight(.semibold))
                     .foregroundStyle(theme.accent)
             }
-            Text(priceLabel(product))
-                .font(.headline)
-                .foregroundStyle(theme.text)
-            // 연간이면 월간으로 열두 달 낼 값을 그어 보인다 — 얼마나 아끼는지 한눈에
-            if savingPercent(product) != nil, let monthly = monthlyProduct {
-                Text((monthly.price * 12).formatted(product.priceFormatStyle))
-                    .font(.caption)
-                    .strikethrough()
-                    .foregroundStyle(theme.textMuted)
-                    .accessibilityHidden(true)
+            // 연간이면 월간으로 열두 달 낼 값을 앞에 그어 보인다. 얼마나 아끼는지 한눈에
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                if savingPercent(product) != nil, let monthly = monthlyProduct {
+                    Text((monthly.price * 12).formatted(product.priceFormatStyle))
+                        .font(.body)
+                        .strikethrough()
+                        .foregroundStyle(theme.textMuted)
+                        .accessibilityHidden(true)
+                }
+                Text(priceLabel(product))
+                    .font(.headline)
+                    .foregroundStyle(theme.text)
             }
         }
     }
@@ -345,9 +373,9 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
 
     private var footer: some View {
         VStack(spacing: 12) {
-            // 혼자 만드는 사람의 한 줄 — 작게, 구매 단추 바로 아래 자리에.
+            // 혼자 만드는 사람의 한 줄 — 옅은 색으로, 요금 바로 아래 자리에.
             Text(LeeoSupportWords.why)
-                .font(.footnote)
+                .font(.body)
                 .foregroundStyle(theme.textMuted)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -391,18 +419,25 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
                 .multilineTextAlignment(.center)
                 .foregroundStyle(theme.textMuted)
 
-            HStack(spacing: 16) {
-                if let terms = store.config.termsURL {
-                    Link(L("이용약관", comment: "Paywall: terms of use"), destination: terms)
-                }
-                if let privacy = store.config.privacyURL {
-                    Link(L("개인정보처리방침", comment: "Paywall: privacy policy"), destination: privacy)
-                }
+            // 한 줄에 안 들어가면(긴 언어 · 큰 글자) 위아래로. 약관 이름은 잘리면 안 된다
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 16) { legalLinks }
+                VStack(spacing: 12) { legalLinks }
             }
             .font(.body)
             .tint(theme.textMuted)
         }
         .padding(.top, 4)
+    }
+
+    @ViewBuilder
+    private var legalLinks: some View {
+        if let terms = store.config.termsURL {
+            Link(L("이용약관", comment: "Paywall: terms of use"), destination: terms)
+        }
+        if let privacy = store.config.privacyURL {
+            Link(L("개인정보처리방침", comment: "Paywall: privacy policy"), destination: privacy)
+        }
     }
 
     private var closeButton: some View {
@@ -483,7 +518,7 @@ public struct LeeoPaywallView<Spec: LeeoAppSpec>: View {
 
     private func notice(_ message: String) -> some View {
         Text(message)
-            .font(.subheadline)
+            .font(.body)
             .multilineTextAlignment(.center)
             .foregroundStyle(theme.textMuted)
             .padding(.vertical, 16)

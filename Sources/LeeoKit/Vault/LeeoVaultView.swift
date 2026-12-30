@@ -67,6 +67,7 @@ public struct LeeoVaultView: View {
                 }
             } footer: {
                 Text(L("이 기기에 매일, 그리고 업데이트 직전에 자동으로 백업합니다.", comment: "Vault: how local backup works"))
+                    .font(.body)
             }
 
             Section {
@@ -91,7 +92,7 @@ public struct LeeoVaultView: View {
                             if on { Task { try? await LeeoVault.uploadLatest(); await reload() } }
                         }
                     if let cloudError {
-                        Text(cloudError).font(.footnote).foregroundStyle(.secondary)
+                        Text(cloudError).font(.body).foregroundStyle(.secondary)
                     }
                     ForEach(cloud) { item in
                         Button { confirmCloud = item } label: {
@@ -111,6 +112,7 @@ public struct LeeoVaultView: View {
                     Text(L("iCloud 백업", comment: "Vault: iCloud backups header"))
                 } footer: {
                     Text(L("하루 한 번 내 iCloud에 올려, 폰을 바꾸거나 앱을 지워도 되살릴 수 있습니다.", comment: "Vault: how iCloud backup works"))
+                        .font(.body)
                 }
             }
         }
@@ -155,7 +157,7 @@ public struct LeeoVaultView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(date.formatted(date: .abbreviated, time: .shortened)).foregroundStyle(.primary)
                 Text([detail, version].filter { !$0.isEmpty }.joined(separator: " · "))
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.body).foregroundStyle(.secondary)
             }
             Spacer()
             if current { Image(systemName: "checkmark").foregroundStyle(.tint) }

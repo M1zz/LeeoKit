@@ -197,7 +197,7 @@ public struct LeeoFamilyView<Spec: LeeoAppSpec>: View {
                     .accessibilityAddTraits(.isHeader)
                 if let note {
                     Text(note)
-                        .font(.subheadline)
+                        .font(.body)
                         .foregroundStyle(style.textMuted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -209,7 +209,7 @@ public struct LeeoFamilyView<Spec: LeeoAppSpec>: View {
     private var footer: some View {
         Text(L("여기서 아무것도 수집하지 않습니다. 눌러야만 App Store 가 열립니다.",
                comment: "Family footer note"))
-            .font(.footnote)
+            .font(.body)
             .foregroundStyle(style.textMuted)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 4)
@@ -233,7 +233,7 @@ public struct LeeoFamilyAppCard: View {
                     .font(.body).fontWeight(.semibold)
                     .foregroundStyle(style.text)
                 Text(app.tagline)
-                    .font(.subheadline)
+                    .font(.body)
                     .foregroundStyle(style.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
                 LeeoFamilyPlatformLine(app: app)
@@ -289,7 +289,7 @@ public struct LeeoFamilySynergyRow: View {
                     .foregroundStyle(style.text)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(synergy.scene)
-                    .font(.subheadline)
+                    .font(.body)
                     .foregroundStyle(style.textMuted)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -389,7 +389,7 @@ public struct LeeoFamilySynergyCard: View {
                     .font(.body).fontWeight(.semibold)
                     .foregroundStyle(style.text)
                 Text(synergy.scene)
-                    .font(.subheadline)
+                    .font(.body)
                     .foregroundStyle(style.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -398,13 +398,13 @@ public struct LeeoFamilySynergyCard: View {
                 ForEach(Array(synergy.beats.enumerated()), id: \.offset) { index, beat in
                     HStack(alignment: .top, spacing: 10) {
                         Text("\(index + 1)")
-                            .font(.caption.weight(.bold))
+                            .font(.body.weight(.bold))
                             .foregroundStyle(style.accent)
-                            .frame(width: 18, height: 18)
+                            .frame(minWidth: 26, minHeight: 26)
                             .background(style.accent.opacity(0.14), in: Circle())
                             .accessibilityHidden(true)
                         Text(beat)
-                            .font(.subheadline)
+                            .font(.body)
                             .foregroundStyle(style.text)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -412,7 +412,7 @@ public struct LeeoFamilySynergyCard: View {
             }
 
             Text(synergy.payoff)
-                .font(.subheadline).fontWeight(.medium)
+                .font(.body).fontWeight(.medium)
                 .foregroundStyle(style.accent)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 2)
@@ -432,7 +432,7 @@ public struct LeeoFamilySynergyCard: View {
     private var castChips: some View {
         ForEach(cast) { app in
             Text(app.name)
-                .font(.caption)
+                .font(.body)
                 .foregroundStyle(style.textMuted)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
@@ -576,7 +576,7 @@ public struct LeeoFamilyAppDetailView: View {
             if !app.runsOnThisDevice {
                 Text(L("이 기기에서는 설치할 수 없습니다. 스토어 페이지만 열립니다.",
                        comment: "Family: other platform note"))
-                    .font(.footnote)
+                    .font(.body)
                     .foregroundStyle(style.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -614,9 +614,9 @@ public struct LeeoFamilySettingsRow<Spec: LeeoAppSpec>: View {
                         Text(L("함께 쓰는 앱", comment: "Family screen title"))
                             .font(.body).fontWeight(.semibold)
                         Text(others.map(\.name).joined(separator: " · "))
-                            .font(.footnote)
+                            .font(.body)
                             .foregroundStyle(style.textMuted)
-                            .lineLimit(1)
+                            .lineLimit(2)
                     }
                 }
                 .padding(.vertical, 4)
@@ -751,24 +751,25 @@ struct LeeoFamilyPlatformLine: View {
     let app: LeeoFamilyApp
 
     var body: some View {
-        // 한 줄에 안 들어가면(큰 글자) 위아래로 쌓는다.
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) { platforms }
-            VStack(alignment: .leading, spacing: 4) { platforms }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(app.platformSummary)
+        LeeoFamilyPlatformText(platforms: app.platforms)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(app.platformSummary)
     }
+}
 
-    private var platforms: some View {
-        ForEach(app.platforms) { platform in
-            HStack(spacing: 4) {
-                Image(systemName: platform.symbol)
-                    .font(.caption2)
-                Text(platform.label)
-                    .font(.caption)
-            }
-            .foregroundStyle(style.textMuted)
+/// 기기 그림과 이름을 글처럼 이어 쓴다. 넘치면 기기 사이에서 줄이 바뀐다(그림과 이름은 갈라지지 않는다).
+struct LeeoFamilyPlatformText: View {
+    @Environment(\.leeoStyle) private var style
+    let platforms: [LeeoFamilyPlatform]
+
+    var body: some View {
+        platforms.enumerated().reduce(Text(verbatim: "")) { text, item in
+            text + Text(verbatim: item.offset == 0 ? "" : "  ")
+                + Text(Image(systemName: item.element.symbol)) + Text(verbatim: "\u{00A0}" + item.element.label)
         }
+        .font(.body)
+        .foregroundStyle(style.textMuted)
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
