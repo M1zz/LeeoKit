@@ -169,6 +169,9 @@ extension LeeoFeedbackService {
 private struct LeeoFeedbackReplyNoticeModifier<Spec: LeeoAppSpec>: ViewModifier {
     @Environment(\.scenePhase) private var scenePhase
     @State private var isPresented = false
+    /// 답장이 도착하는 연출에 쓸 편지 글. nil 이면 연출 중이 아니다.
+    @State private var arriving: [String]?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// 창이 여럿이어도 한 번만 읽게 — 실행 동안 기억한다.
     @MainActor private static var lastCheck: Date? {
@@ -188,6 +191,19 @@ private struct LeeoFeedbackReplyNoticeModifier<Spec: LeeoAppSpec>: ViewModifier 
                 #endif
             }
             .onChange(of: isPresented) { _, shown in if !shown { LeeoPromptStage.shared.end("reply") } }
+            #if canImport(SceneKit) && !os(watchOS) && !os(visionOS)
+            // 봉투가 날아와 편지가 펼쳐진 뒤에 보낸 의견 화면을 연다.
+            .overlay {
+                if let arriving {
+                    LeeoStageScreen(kind: .reply(lines: arriving),
+                                    title: L("개발자가 답장을 보냈어요", comment: "Feedback reply notification title"),
+                                    closeAfter: 2.2) {
+                        self.arriving = nil
+                        isPresented = true
+                    }
+                }
+            }
+            #endif
             .sheet(isPresented: $isPresented) {
                 NavigationStack {
                     LeeoFeedbackRepliesView<Spec>()
@@ -202,7 +218,7 @@ private struct LeeoFeedbackReplyNoticeModifier<Spec: LeeoAppSpec>: ViewModifier 
 
     @MainActor
     private func check() async {
-        guard !isPresented else { return }
+        guard !isPresented, arriving == nil else { return }
         let service = LeeoFeedbackService(spec: Spec.self)
         guard !service.sentFeedback.isEmpty else { return }
         // 서버는 10분에 한 번만 읽는다. 장부에 이미 있는 안 읽은 답장은 그때마다 본다.
@@ -213,11 +229,15 @@ private struct LeeoFeedbackReplyNoticeModifier<Spec: LeeoAppSpec>: ViewModifier 
         // 설정의 배지와 같은 기준 — 안 읽은 답장이 있으면 뜬다. 로컬 알림으로 이미 알렸어도
         // (알림을 안 누르고 앱을 열었으면) 뜬다. 시트 안에서 읽음으로 적히니 되풀이되지 않는다.
         let unread = LeeoReplyNoticePolicy.presentable(service.sentFeedback)
-        guard !unread.isEmpty, !isPresented else { return }
+        guard !unread.isEmpty, !isPresented, arriving == nil else { return }
         // 다른 것이 떠 있으면 이번엔 넘긴다 — 앱이 다시 앞으로 올 때 또 본다.
         guard LeeoPromptStage.shared.begin("reply", .notice) else { return }
         service.markRepliesNotified(unread)
-        isPresented = true
+        if LeeoStagePolicy.plays(reduceMotion: reduceMotion), let reply = unread.first?.reply {
+            arriving = LeeoStageArt.wrap(reply, size: 76, width: 780, maxLines: 6)
+        } else {
+            isPresented = true
+        }
     }
 }
 

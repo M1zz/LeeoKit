@@ -104,6 +104,27 @@ public enum LeeoRoadmapText {
     public static var entry: String { L("앞으로 만들 기능", comment: "Roadmap: settings entry") }
 }
 
+// MARK: - 필름 (계획이 바뀌었을 때 한 번 트는 연출)
+
+enum LeeoRoadmapFilm {
+    static let seenKey = "leeo.roadmap.film.seen"
+
+    /// 지금 계획의 지문 — 만들고 있는 것과 다음에 만들 것의 id. 이것이 바뀌면 필름을 다시 튼다.
+    static func signature(_ items: [LeeoRoadmapItem]) -> String {
+        (items.building + items.planned).map(\.id).joined(separator: "|")
+    }
+
+    static func shouldPlay(signature: String, seen: String?) -> Bool {
+        !signature.isEmpty && signature != seen
+    }
+
+    /// 필름 칸에 적을 것 — 만들고 있는 것 먼저.
+    static func frames(_ items: [LeeoRoadmapItem]) -> [LeeoStageFilmFrame] {
+        items.building.map { LeeoStageFilmFrame(label: L("만들고 있어요", comment: "Roadmap section: in progress"), title: $0.title) }
+            + items.planned.map { LeeoStageFilmFrame(label: L("다음에 만들어요", comment: "Roadmap section: planned"), title: $0.title) }
+    }
+}
+
 // MARK: - 화면
 
 public struct LeeoRoadmapView<Spec: LeeoAppSpec>: View {
@@ -112,6 +133,8 @@ public struct LeeoRoadmapView<Spec: LeeoAppSpec>: View {
     private let onSuggest: (() -> Void)?
     private let emailFallback: ((String, String) -> Bool)?
     @State private var suggesting = false
+    @State private var filming = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// - Parameters:
     ///   - onSuggest: "이런 기능이 있으면 좋겠어요" 를 누르면 부른다. nil 이면 LeeoKit 의 의견 창을 연다(워치에는 단추가 없다).
@@ -162,6 +185,24 @@ public struct LeeoRoadmapView<Spec: LeeoAppSpec>: View {
         }
         .background(theme.bg.ignoresSafeArea())
         .navigationTitle(LeeoRoadmapText.entry)
+        #if canImport(SceneKit) && !os(watchOS) && !os(visionOS)
+        // 계획이 새로 생기거나 바뀌었을 때 한 번 — 필름이 지나가고 목록이 선다.
+        .overlay {
+            if filming {
+                LeeoStageScreen(kind: .roadmap(title: LeeoRoadmapText.entry, frames: LeeoRoadmapFilm.frames(items)),
+                                closeAfter: 0) { filming = false }
+            }
+        }
+        .leeoStageHidesBarIfPlaying(filming)
+        .onAppear {
+            let signature = LeeoRoadmapFilm.signature(items)
+            let seen = UserDefaults.standard.string(forKey: LeeoRoadmapFilm.seenKey)
+            guard LeeoStagePolicy.plays(reduceMotion: reduceMotion),
+                  LeeoRoadmapFilm.shouldPlay(signature: signature, seen: seen) else { return }
+            UserDefaults.standard.set(signature, forKey: LeeoRoadmapFilm.seenKey)
+            filming = true
+        }
+        #endif
         #if !os(watchOS)
         .sheet(isPresented: $suggesting) {
             // 자기 NavigationStack 과 닫기 단추를 갖고 있다 — 감싸지 않는다.

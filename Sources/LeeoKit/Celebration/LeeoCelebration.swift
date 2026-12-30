@@ -152,6 +152,25 @@ struct LeeoCelebrationView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        #if canImport(SceneKit) && !os(watchOS) && !os(visionOS)
+        // 유료가 된 순간은 3D 연출로 — 빛이 모여 회원 카드가 된다. 동작 줄이기면 예전 카드 그대로.
+        if case .upgraded(let tier) = moment, !appName.isEmpty, confettiFrozenAt == nil,
+           LeeoStagePolicy.plays(reduceMotion: reduceMotion) {
+            LeeoStageScreen(kind: .celebrate(app: appName, tier: tier, grade: LeeoMembership.shared.grade ?? .gold),
+                            title: moment.title, lines: moment.lines,
+                            button: L("좋아요", comment: "Celebration: close button"), onClose: onClose)
+                .onAppear {
+                    AccessibilityNotification.Announcement(([moment.title] + moment.lines).joined(separator: " ")).post()
+                }
+        } else {
+            card
+        }
+        #else
+        card
+        #endif
+    }
+
+    private var card: some View {
         ZStack {
             Color.black.opacity(LeeoPromptMetrics.scrim)
                 .ignoresSafeArea()
