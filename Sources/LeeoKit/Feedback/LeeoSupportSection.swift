@@ -145,6 +145,14 @@ public struct LeeoSupportSection<Spec: LeeoAppSpec>: View {
                       systemImage: "tray.full")
             }
         }
+        #if canImport(SceneKit) && !os(visionOS)
+        // 3D 연출 다섯 장면을 다시 틀어 본다 — 개발자 모드에서만.
+        if devMode {
+            NavigationLink(destination: LeeoStageGallery<Spec>()) {
+                Label { Text(verbatim: "연출 미리 보기 (개발자)") } icon: { Image(systemName: "film") }
+            }
+        }
+        #endif
         // 백업 및 복원 — 금고가 켜진 앱(bootstrap · LeeoVault.start)이면 모든 앱에 같은 자리에 뜬다
         if LeeoVault.isStarted {
             NavigationLink(destination: LeeoVaultView(appName: Spec.displayName)) {

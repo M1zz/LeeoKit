@@ -21,6 +21,10 @@ public struct LeeoGiftRedeemView<Spec: LeeoAppSpec>: View {
     @Environment(\.leeoStyle) private var theme
     @State private var input: String
     @State private var isRedeemingOfferCode = false
+    /// 이 화면에서 코드를 넣기 시작했나 — 예전에 받은 선물을 다시 볼 때는 상자를 열지 않는다.
+    @State private var startedRedeem = false
+    @State private var opening = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.openURL) private var openURL
     private let onContactSupport: (() -> Void)?
 
@@ -70,7 +74,24 @@ public struct LeeoGiftRedeemView<Spec: LeeoAppSpec>: View {
         .onChange(of: isDone) { _, done in
             guard done else { return }
             AccessibilityNotification.Announcement(gift.testRedeemedCode == nil ? doneTitle : testDoneTitle).post()
+            if startedRedeem, gift.testRedeemedCode == nil, LeeoStagePolicy.plays(reduceMotion: reduceMotion) { opening = true }
         }
+        .onChange(of: isRedeemingOfferCode) { _, on in if on { startedRedeem = true } }
+        #if canImport(SceneKit) && !os(watchOS) && !os(visionOS)
+        // 선물 상자가 열리고 회원 카드가 올라온다. 같은 순간의 축하 카드는 이 장면이 대신한다.
+        .overlay {
+            if opening {
+                LeeoStageScreen(kind: .gift(app: Spec.displayName, tier: LeeoMembership.shared.planName ?? "Pro",
+                                            grade: LeeoMembership.shared.grade ?? .gold),
+                                title: doneTitle, button: L("좋아요", comment: "Celebration: close button")) {
+                    opening = false
+                    LeeoCelebration.shared.dismiss()
+                }
+                .onAppear { LeeoCelebration.shared.dismiss() }
+            }
+        }
+        .leeoStageHidesBarIfPlaying(opening)
+        #endif
     }
 
     private var isDone: Bool { gift.redeemed != nil || gift.ownsGrantedProduct || gift.testRedeemedCode != nil }
@@ -129,7 +150,7 @@ public struct LeeoGiftRedeemView<Spec: LeeoAppSpec>: View {
 
             Button(action: redeem) {
                 HStack {
-                    if gift.isWorking { ProgressView().tint(.white) }
+                    LeeoPhaseIcon(isDone ? .done : gift.isWorking ? .loading : .idle).tint(.white)
                     Text(L("선물 받기", comment: "Gift: redeem button")).font(.headline)
                 }
                 .foregroundStyle(.white)
@@ -147,6 +168,8 @@ public struct LeeoGiftRedeemView<Spec: LeeoAppSpec>: View {
                     .multilineTextAlignment(.center)
             }
         }
+        // 코드가 틀리면 살짝 흔들어 알린다.
+        .leeoShake(trigger: gift.lastError?.localizedDescription, when: gift.lastError != nil)
     }
 
     private var done: some View {
