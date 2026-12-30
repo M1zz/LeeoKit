@@ -150,7 +150,7 @@ public struct LeeoGiftRedeemView<Spec: LeeoAppSpec>: View {
 
             Button(action: redeem) {
                 HStack {
-                    if gift.isWorking { ProgressView().tint(.white) }
+                    LeeoPhaseIcon(isDone ? .done : gift.isWorking ? .loading : .idle).tint(.white)
                     Text(L("선물 받기", comment: "Gift: redeem button")).font(.headline)
                 }
                 .foregroundStyle(.white)
@@ -168,6 +168,8 @@ public struct LeeoGiftRedeemView<Spec: LeeoAppSpec>: View {
                     .multilineTextAlignment(.center)
             }
         }
+        // 코드가 틀리면 살짝 흔들어 알린다.
+        .leeoShake(trigger: gift.lastError?.localizedDescription, when: gift.lastError != nil)
     }
 
     private var done: some View {

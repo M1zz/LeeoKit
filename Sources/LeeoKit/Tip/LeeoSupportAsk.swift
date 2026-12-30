@@ -85,7 +85,7 @@ struct LeeoSupportAskHost: ViewModifier {
             .overlay {
                 if let offer {
                     ZStack {
-                        Color.black.opacity(LeeoPromptMetrics.scrim)
+                        LeeoScrim()
                             .ignoresSafeArea()
                             .onTapGesture { close() }   // 답 없이 닫으면 '다음에' (카드가 사라질 때 적는다)
                             .accessibilityHidden(true)

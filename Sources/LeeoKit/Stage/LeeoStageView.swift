@@ -247,8 +247,15 @@ struct LeeoStageGallery<Spec: LeeoAppSpec>: View {
     }
 
     var body: some View {
-        List(entries) { entry in
-            Button { playing = entry } label: { Text(verbatim: entry.id).font(.body) }
+        List {
+            Section {
+                ForEach(entries) { entry in
+                    Button { playing = entry } label: { Text(verbatim: entry.id).font(.body) }
+                }
+            }
+            Section {
+                NavigationLink { LeeoInteractionGallery() } label: { Text(verbatim: "인터랙션 아홉 가지").font(.body) }
+            }
         }
         .navigationTitle(Text(verbatim: "연출 미리 보기"))
         .overlay {

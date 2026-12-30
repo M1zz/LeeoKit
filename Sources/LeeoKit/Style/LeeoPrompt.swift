@@ -22,7 +22,7 @@ enum LeeoPromptMetrics {
     static let iconSize: CGFloat = 64
     static let primaryHeight: CGFloat = 50
     static let secondaryHeight: CGFloat = 44
-    static let scrim = 0.35
+    static let scrim = LeeoScrim.standardDim
     /// 본문이 길면 이 높이에서 스크롤한다.
     static let messageMaxHeight: CGFloat = 280
     /// 이보다 긴 본문만 스크롤 칸에 넣는다.
@@ -37,7 +37,7 @@ struct LeeoPromptScrim<Card: View>: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(LeeoPromptMetrics.scrim)
+            LeeoScrim()
                 .ignoresSafeArea()
                 .onTapGesture(perform: onDismiss)
                 .accessibilityHidden(true)

@@ -1248,6 +1248,23 @@ LeeoKit 이 **다른 내 앱**의 App Store 페이지를 여는 곳은 모두 �
 - 장면은 시각 t 하나로 정해진다(`LeeoStage.draw(t)`) — 시험이 같은 t 로 그려 본다. `LEEO_STAGE_SHOTS=<폴더> swift test --filter LeeoStageTests` 로 그림을 뽑는다.
 - 기기에서 다시 보기: 설정의 버전을 일곱 번 눌러 개발자 모드를 켜면 "연출 미리 보기 (개발자)" 줄이 생긴다.
 
+## 손끝의 작은 연출 (LeeoInteraction) — 아홉 가지
+
+| 무엇 | 쓰는 법 |
+|---|---|
+| 좋아요가 사진 위에서 크게 터진다 | `.leeoDoubleTapBurst { like() }` · `.leeoBurst(trigger:)` |
+| 사진이 누른 자리에서 펼쳐진다 | `.leeoZoomSource(id:in:isOpen:)` + 루트에 `.leeoZoomOverlay(item:in:)` |
+| 창 뒤는 어둡고 흐릿하게 | `LeeoScrim()` · `.leeoDimmedBehind(isPresented)` |
+| 틀리면 살짝 흔든다 | `.leeoShake(trigger:)` |
+| 숫자가 굴러서 바뀐다 | `.leeoRolling(value)` |
+| 불러오는 동안 뼈대 | `.leeoSkeleton(isLoading)` · `LeeoSkeletonRows()` |
+| 끌면 늘어났다 돌아온다 | `.leeoRubberBand()` (스크롤 화면은 시스템이 이미 한다) |
+| 단추가 기다림을 보여 주고 체크가 된다 | `LeeoAsyncButton("저장") { try await save() }` · `LeeoPhaseIcon` |
+| 흐릿했다가 선명하게 | `.leeoBlurIn(isReady)` · `.transition(.leeoBlur)` |
+
+LeeoKit 화면에는 이미 들어가 있다: 카드 뒤 가림막(축하 · 안내 · 응원 부탁), 피드백 보내기 단추, 선물 코드 오류.
+동작 줄이기를 켜면 움직임 없이 결과만 보인다. 개발자 모드 ▸ 연출 미리 보기 ▸ 인터랙션 아홉 가지에서 만져 볼 수 있다.
+
 ## 진짜 같은 효과 (LeeoEffects, v3.93) — 불 · 비 · 눈 · 빛 · 만지는 것, 스무 가지
 
 그림 파일 없이 셰이더로 그린다. 한 줄씩 붙인다. 모두 움직인다.

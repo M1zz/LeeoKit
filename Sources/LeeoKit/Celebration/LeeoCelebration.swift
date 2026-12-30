@@ -172,7 +172,7 @@ struct LeeoCelebrationView: View {
 
     private var card: some View {
         ZStack {
-            Color.black.opacity(LeeoPromptMetrics.scrim)
+            LeeoScrim()
                 .ignoresSafeArea()
                 .onTapGesture(perform: onClose)
                 .accessibilityHidden(true)

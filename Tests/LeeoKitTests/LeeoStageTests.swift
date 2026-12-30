@@ -63,6 +63,22 @@ final class LeeoStageTests: XCTestCase {
         XCTAssertEqual(LeeoRoadmapFilm.frames(items).map(\.title), ["가", "나"])
     }
 
+    func testShakeEndsWhereItStarted() {
+        XCTAssertEqual(LeeoShakeEffect.offset(0), 0, accuracy: 0.001)
+        XCTAssertEqual(LeeoShakeEffect.offset(1), 0, accuracy: 0.001)
+        XCTAssertGreaterThan(abs(LeeoShakeEffect.offset(1.0 / 12)), 5)
+        // 갈수록 잦아든다.
+        XCTAssertGreaterThan(abs(LeeoShakeEffect.offset(1.0 / 12)), abs(LeeoShakeEffect.offset(9.0 / 12)))
+    }
+
+    func testRubberBandResistsAndNeverPassesItsLimit() {
+        XCTAssertEqual(LeeoRubber.stretch(0, limit: 90), 0)
+        XCTAssertLessThan(LeeoRubber.stretch(100, limit: 90), 100)
+        XCTAssertGreaterThan(LeeoRubber.stretch(200, limit: 90), LeeoRubber.stretch(100, limit: 90))
+        XCTAssertLessThan(LeeoRubber.stretch(100_000, limit: 90), 90)
+        XCTAssertEqual(LeeoRubber.stretch(-150, limit: 90), -LeeoRubber.stretch(150, limit: 90))
+    }
+
     #if canImport(SceneKit) && !os(watchOS) && !os(visionOS)
     func testEverySceneDraws() throws {
         let kinds: [(String, LeeoStageKind, [Float])] = [

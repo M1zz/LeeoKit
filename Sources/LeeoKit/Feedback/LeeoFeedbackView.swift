@@ -657,12 +657,9 @@ public struct LeeoFeedbackView<Spec: LeeoAppSpec>: View {
             answers: answers, note: message) || isSending
         return Button(action: sendFeedback) {
             HStack(spacing: 8) {
-                if isSending {
-                    ProgressView()
-                        .tint(.white)
-                } else {
-                    Image(systemName: "paperplane.fill")
-                }
+                // 누른 단추가 기다림을 보여 주고, 가면 체크가 된다.
+                LeeoPhaseIcon(didSend ? .done : isSending ? .loading : .idle, idle: "paperplane.fill")
+                    .tint(.white)
                 Text(isSending
                      ? L("보내는 중…", comment: "Sending feedback progress")
                      : L("보내기", comment: "Send feedback button"))
@@ -670,7 +667,7 @@ public struct LeeoFeedbackView<Spec: LeeoAppSpec>: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
-            .background(isDisabled ? theme.textMuted.opacity(0.3) : theme.accent)
+            .background(didSend ? Color.green : isDisabled ? theme.textMuted.opacity(0.3) : theme.accent)
             .foregroundColor(.white)
             .cornerRadius(theme.radiusSm)
         }
