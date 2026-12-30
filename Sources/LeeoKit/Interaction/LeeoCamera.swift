@@ -28,8 +28,10 @@ public enum LeeoCamera {
     }
 
     /// 옆으로 돌릴 때 새 내용이 들어오는 쪽. 뒤 차례로 가면 오른쪽에서, 앞 차례로 가면 왼쪽에서 온다.
-    public static func panOffset(from old: Int, to new: Int) -> CGFloat {
-        new == old ? 0 : (new > old ? 36 : -36)
+    /// 오른쪽에서 왼쪽으로 읽는 배치(아랍어 · 히브리어)에서는 뒤 차례가 왼쪽에 있으므로 반대다.
+    public static func panOffset(from old: Int, to new: Int, rightToLeft: Bool = false) -> CGFloat {
+        guard new != old else { return 0 }
+        return (new > old) != rightToLeft ? 36 : -36
     }
 }
 
@@ -123,6 +125,7 @@ private struct LeeoPanModifier: ViewModifier {
     let index: Int
     @State private var shift: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.layoutDirection) private var direction
 
     func body(content: Content) -> some View {
         content
@@ -132,7 +135,7 @@ private struct LeeoPanModifier: ViewModifier {
                 guard !reduceMotion else { return }
                 var still = Transaction()
                 still.disablesAnimations = true
-                withTransaction(still) { shift = LeeoCamera.panOffset(from: old, to: new) }
+                withTransaction(still) { shift = LeeoCamera.panOffset(from: old, to: new, rightToLeft: direction == .rightToLeft) }
                 Task { @MainActor in withAnimation(LeeoCamera.ease) { shift = 0 } }
             }
     }
