@@ -41,12 +41,18 @@ final class LeeoStageTests: XCTestCase {
     @MainActor func testPlaysOnlyWhenSwitchedOnAndMotionAllowed() {
         // 기본은 꺼짐 — LeeoKit 을 올리는 것만으로 화면이 바뀌지 않는다.
         XCTAssertFalse(LeeoStageSwitch.isOn)
-        XCTAssertFalse(LeeoStagePolicy.plays(reduceMotion: false))
-        LeeoStageSwitch.isOn = true
+        for scene in LeeoStageScene.allCases { XCTAssertFalse(LeeoStagePolicy.plays(scene, reduceMotion: false)) }
         defer { LeeoStageSwitch.isOn = false }
-        XCTAssertFalse(LeeoStagePolicy.plays(reduceMotion: true))
+        LeeoStageSwitch.isOn = true
+        for scene in LeeoStageScene.allCases { XCTAssertFalse(LeeoStagePolicy.plays(scene, reduceMotion: true)) }
         #if canImport(SceneKit) && !os(watchOS) && !os(visionOS)
-        XCTAssertTrue(LeeoStagePolicy.plays(reduceMotion: false))
+        for scene in LeeoStageScene.allCases { XCTAssertTrue(LeeoStagePolicy.plays(scene, reduceMotion: false)) }
+        // 고른 장면만 켜진다 — 나머지는 예전 화면 그대로.
+        LeeoStageSwitch.scenes = [.tipThanks, .gradeUp, .betaWelcome]
+        XCTAssertFalse(LeeoStageSwitch.isOn)
+        XCTAssertTrue(LeeoStagePolicy.plays(.tipThanks, reduceMotion: false))
+        XCTAssertFalse(LeeoStagePolicy.plays(.celebrate, reduceMotion: false))
+        XCTAssertFalse(LeeoStagePolicy.plays(.roadmap, reduceMotion: false))
         #endif
     }
 
@@ -97,7 +103,10 @@ final class LeeoStageTests: XCTestCase {
             ("roadmap", .roadmap(title: "앞으로 만들 기능", frames: [
                 LeeoStageFilmFrame(label: "만들고 있어요", title: "동영상 단축어"),
                 LeeoStageFilmFrame(label: "만들고 있어요", title: "치면 떠오르는 단축어"),
-                LeeoStageFilmFrame(label: "다음에 만들어요", title: "자동 고침과 낱말 추천")]), [0.9, 1.6, 2.2, 3.0, 3.4])
+                LeeoStageFilmFrame(label: "다음에 만들어요", title: "자동 고침과 낱말 추천")]), [0.9, 1.6, 2.2, 3.0, 3.4]),
+            ("tip", .tip(credits: .thanks), [0.8, 1.6, 2.6, 4.2, 5.7, 6.4]),
+            ("gradeUp", .gradeUp(app: "클립키보드", fromTier: "Plus", from: .silver, tier: "Pro", to: .gold), [0.5, 1.2, 1.68, 1.72, 2.5, 2.8, 3.1, 4.2]),
+            ("beta", .beta(app: "클립키보드", title: "베타 테스터", stub: "v2026.53.1"), [0.8, 1.5, 2.0, 2.2, 2.6, 3.4])
         ]
         let folder = ProcessInfo.processInfo.environment["LEEO_STAGE_SHOTS"].map { URL(fileURLWithPath: $0) }
         guard let device = MTLCreateSystemDefaultDevice() else { throw XCTSkip("Metal 이 없는 기기") }

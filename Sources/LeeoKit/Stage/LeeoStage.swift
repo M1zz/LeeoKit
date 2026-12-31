@@ -36,6 +36,12 @@ enum LeeoStageKind: Equatable {
     case gift(app: String, tier: String, grade: LeeoCardGrade)
     /// 앞으로 만들 기능 — 필름이 지나가고 목록이 선다.
     case roadmap(title: String, frames: [LeeoStageFilmFrame])
+    /// 팁 감사 — 엔딩 크레딧이 올라가다 마지막 이름에서 멈춘다. 팁을 보낸 사람의 자리다.
+    case tip(credits: LeeoStageCredits)
+    /// 등급 승급 — 쓰던 카드가 달아올라 녹고, 새 금속으로 다시 굳는다.
+    case gradeUp(app: String, fromTier: String, from: LeeoCardGrade, tier: String, to: LeeoCardGrade)
+    /// 베타 초대 — 입장권이 날아와 절취선이 뜯긴다.
+    case beta(app: String, title: String, stub: String)
 
     /// 연출이 끝나는 시각(초).
     var duration: Float {
@@ -45,6 +51,9 @@ enum LeeoStageKind: Equatable {
         case .send: return 3.8
         case .gift: return 4.3
         case .roadmap: return 4.3
+        case .tip: return 6.4
+        case .gradeUp: return 4.2
+        case .beta: return 3.4
         }
     }
 
@@ -56,6 +65,9 @@ enum LeeoStageKind: Equatable {
         case .send: return 3.0
         case .gift: return 3.25
         case .roadmap: return .infinity
+        case .tip: return 5.9
+        case .gradeUp: return 3.3
+        case .beta: return 2.6
         }
     }
 
@@ -256,6 +268,15 @@ final class LeeoStage {
             drawScene = sceneSend(lines)
         case .roadmap(let title, let frames):
             drawScene = sceneRoadmap(title: title, frames: frames)
+        case .tip(let credits):
+            buildSparks()
+            drawScene = sceneTip(credits)
+        case .gradeUp(let app, let fromTier, let from, let tier, let to):
+            buildCard(app: app, tier: tier, grade: to); buildConfetti(); buildSparks()
+            drawScene = sceneGradeUp(app: app, fromTier: fromTier, from: from)
+        case .beta(let app, let title, let stub):
+            buildSparks()
+            drawScene = sceneBeta(app: app, title: title, stub: stub)
         }
         draw(0)
     }
@@ -366,6 +387,11 @@ final class LeeoStage {
     // MARK: 금속 회원 카드
 
     private func buildCard(app: String, tier: String, grade: LeeoCardGrade) {
+        cardMaterials = makeCard(card, star: cardStar, app: app, tier: tier, grade: grade)
+    }
+
+    /// 빈 노드에 금속 카드를 짓고, 그 재질들을 돌려준다.
+    func makeCard(_ card: SCNNode, star cardStar: SCNNode, app: String, tier: String, grade: LeeoCardGrade) -> [SCNMaterial] {
         let tones: (String, String, String, String)
         switch grade {
         case .bronze: tones = ("#eab58a", "#c98250", "#93562a", "#3a1c08")
@@ -423,9 +449,10 @@ final class LeeoStage {
         cardStar.geometry?.materials = [star]
         cardStar.simdPosition = SIMD3(Self.cardW / 2 - 0.336, Self.cardH / 2 - 0.37, Float(depth / 2) + 0.02)
         card.addChildNode(cardStar)
-        cardMaterials = [body] + faces + [star]
-        for m in cardMaterials { m.emission.contents = Art.color(1, 0.72, 0.36) }
+        let materials = [body] + faces + [star]
+        for m in materials { m.emission.contents = Art.color(1, 0.72, 0.36) }
         root.addChildNode(card)
+        return materials
     }
 
     /// 카드의 밝기(0 어둠 속의 윤곽 ... 1 다 드러남)와 드러난 정도.

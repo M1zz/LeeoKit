@@ -115,6 +115,10 @@ public struct LeeoTipJarView<Spec: LeeoAppSpec>: View {
     @State private var note = ""
     @State private var noteSent = false
 
+    /// 방금 낸 사람에게 엔딩 크레딧을 올리는 중.
+    @State private var credits = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     /// 미리보기 가격(작은 것부터). 있으면 상품을 기다리지 않고 이 값으로 칸을 그리며, 눌러도 결제하지 않는다.
     private let previewPrices: [String]?
 
@@ -185,7 +189,22 @@ public struct LeeoTipJarView<Spec: LeeoAppSpec>: View {
             note = ""
             noteSent = false
             AccessibilityNotification.Announcement(thanksTitle).post()
+            // 크레딧은 이 화면 위에 올린다 — 설정이 시트면 루트의 축하는 그 뒤에 가려진다. 두 번 나오지 않게 루트 것은 내린다.
+            if LeeoStagePolicy.plays(.tipThanks, reduceMotion: reduceMotion) {
+                if LeeoCelebration.shared.current == .donated { LeeoCelebration.shared.dismiss() }
+                credits = true
+            }
         }
+        #if canImport(SceneKit) && !os(watchOS) && !os(visionOS)
+        .overlay {
+            if credits {
+                LeeoStageScreen(kind: .tip(credits: .thanks), title: LeeoCelebrationMoment.donated.title,
+                                lines: LeeoCelebrationMoment.donated.lines,
+                                button: L("좋아요", comment: "Celebration: close button")) { credits = false }
+            }
+        }
+        #endif
+        .leeoStageHidesBarIfPlaying(credits)
     }
 
     // MARK: 부분

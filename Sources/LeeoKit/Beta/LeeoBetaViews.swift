@@ -64,8 +64,12 @@ struct LeeoBetaInviteHost: ViewModifier {
     @State private var audience: LeeoBetaAudience = .frequent
     /// 이야기 페이지 — 카드 위에 앱 안 Safari 로. 닫으면 카드가 그대로 있다.
     @State private var story: URL?
+    /// 테스트 빌드를 처음 연 사람에게 입장권을 건네는 중.
+    @State private var welcoming = false
     @Environment(\.openURL) private var openURL
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private static let stageID = "betaInvite"
+    private static let welcomeID = "betaWelcome"
 
     func body(content: Content) -> some View {
         content
@@ -80,10 +84,43 @@ struct LeeoBetaInviteHost: ViewModifier {
                     .leeoPromptTransition()
                 }
             }
+            #if canImport(SceneKit) && !os(watchOS) && !os(visionOS)
+            .overlay {
+                if welcoming {
+                    LeeoStageScreen(kind: .beta(app: LeeoAppDisplayName.resolve(fallback: ""), title: LeeoBetaText.tester, stub: LeeoBetaText.ticketStub),
+                                    title: LeeoBetaText.welcome, lines: [LeeoBetaText.benefitEarly],
+                                    button: L("좋아요", comment: "Celebration: close button")) {
+                        welcoming = false
+                        LeeoPromptStage.shared.end(Self.welcomeID)
+                    }
+                    .onAppear {
+                        AccessibilityNotification.Announcement(LeeoBetaText.welcome + " " + LeeoBetaText.benefitEarly).post()
+                    }
+                }
+            }
+            #endif
             .leeoSafariSheet(url: $story)
             .animation(LeeoPromptAnimation.present, value: config)
             .onChange(of: config) { _, now in if now == nil { LeeoPromptStage.shared.end(Self.stageID) } }
-            .task { await check() }
+            .task {
+                await welcome()
+                await check()
+            }
+    }
+
+    /// 테스트 빌드를 처음 연 사람에게 한 번 — 입장권. 앱이 이 장면을 켰을 때만.
+    /// 앱을 처음 켠 때(온보딩)와 다른 화면이 떠 있을 때는 다음 실행으로 미룬다.
+    @MainActor
+    private func welcome() async {
+        let defaults = UserDefaults.standard
+        guard LeeoBeta.registration != nil, LeeoStagePolicy.plays(.betaWelcome, reduceMotion: reduceMotion),
+              !defaults.bool(forKey: LeeoBeta.welcomedKey), LeeoEngagement.shared.launchCount > 1,
+              await LeeoBeta.isBetaBuild() else { return }
+        try? await Task.sleep(for: .seconds(1))
+        guard !LeeoPromptStage.shared.isAppPresenting(),
+              LeeoPromptStage.shared.begin(Self.welcomeID, .notice) else { return }
+        defaults.set(true, forKey: LeeoBeta.welcomedKey)
+        welcoming = true
     }
 
     @MainActor
@@ -282,6 +319,9 @@ enum LeeoBetaText {
     static var readStory: String { L("이야기 읽어 보기", comment: "Beta invite card: opens the beta story page in Safari") }
     static var pitch: String { L("새 기능을 먼저 써 보고 같이 만들어 주세요", comment: "Beta: invite one-line pitch") }
     static var tester: String { L("베타 테스터", comment: "Beta: tester row and screen title") }
+    static var welcome: String { L("베타 테스터가 되셨어요", comment: "Beta: title when someone opens a TestFlight build for the first time") }
+    /// 입장권의 뜯는 쪽에 적는 것 — 지금 버전.
+    static var ticketStub: String { "v" + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0") }
     static var badge: String { L("베타", comment: "Beta: small badge on the tester row (one short word)") }
     static var duties: String { L("하는 일", comment: "Beta: section header, what the tester does") }
     static var dutyTask: String { L("새 버전이 나오면 TestFlight 앱의 '테스트할 내용'을 해 봅니다", comment: "Beta duty: do the What to Test task") }

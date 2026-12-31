@@ -30,6 +30,23 @@ final class LeeoCelebrationTests: XCTestCase {
         XCTAssertEqual(c.current, .upgraded(tier: "Pro"))
     }
 
+    func test_등급이_오르면_앞뒤_등급을_함께_알린다() {
+        let card = LeeoMembership.shared
+        defer { card.notePlan(id: nil, name: nil) }
+        card.notePlan(id: nil, name: nil)
+        let c = LeeoCelebration()
+        // 처음 유료가 된 것은 오른 것이 아니다
+        c.noteOwned(tierID: "plus", tierName: "Plus", justNow: true)
+        XCTAssertNil(c.rise)
+        c.noteOwned(tierID: "pro", tierName: "Pro", justNow: true)
+        XCTAssertEqual(c.current, .upgraded(tier: "Pro"))
+        XCTAssertEqual(c.rise, LeeoGradeRise(from: .silver, fromTier: "Plus", to: .gold))
+        // 뒤이어 팁을 보내면 지난 등급 이야기는 따라오지 않는다
+        c.dismiss()
+        c.noteDonation()
+        XCTAssertNil(c.rise)
+    }
+
     func test_팁을_보내면_고마움을_한_번() {
         let c = LeeoCelebration()
         c.noteDonation()
