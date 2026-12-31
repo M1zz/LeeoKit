@@ -233,7 +233,7 @@ private struct LeeoFeedbackReplyNoticeModifier<Spec: LeeoAppSpec>: ViewModifier 
         // 다른 것이 떠 있으면 이번엔 넘긴다 — 앱이 다시 앞으로 올 때 또 본다.
         guard LeeoPromptStage.shared.begin("reply", .notice) else { return }
         service.markRepliesNotified(unread)
-        if LeeoStagePolicy.plays(reduceMotion: reduceMotion), let reply = unread.first?.reply {
+        if LeeoStagePolicy.plays(.reply, reduceMotion: reduceMotion), let reply = unread.first?.reply {
             arriving = LeeoStageArt.wrap(reply, size: 76, width: 780, maxLines: 6)
         } else {
             isPresented = true

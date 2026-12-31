@@ -197,7 +197,7 @@ public struct LeeoRoadmapView<Spec: LeeoAppSpec>: View {
         .onAppear {
             let signature = LeeoRoadmapFilm.signature(items)
             let seen = UserDefaults.standard.string(forKey: LeeoRoadmapFilm.seenKey)
-            guard LeeoStagePolicy.plays(reduceMotion: reduceMotion),
+            guard LeeoStagePolicy.plays(.roadmap, reduceMotion: reduceMotion),
                   LeeoRoadmapFilm.shouldPlay(signature: signature, seen: seen) else { return }
             UserDefaults.standard.set(signature, forKey: LeeoRoadmapFilm.seenKey)
             filming = true

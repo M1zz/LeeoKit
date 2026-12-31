@@ -60,6 +60,17 @@ public enum LeeoCelebrationMoment: Equatable, Sendable {
     }
 }
 
+/// 카드 등급이 오른 일 — 어디서 어디로.
+struct LeeoGradeRise: Equatable {
+    var from: LeeoCardGrade
+    var fromTier: String
+    var to: LeeoCardGrade
+
+    static func title(_ grade: LeeoCardGrade) -> String {
+        String(format: L("이제 %@ 등급이에요", comment: "Celebration: member card grade went up. %@ = grade name such as Gold or Platinum"), grade.title)
+    }
+}
+
 // MARK: - 판정
 
 @MainActor
@@ -69,13 +80,17 @@ public final class LeeoCelebration: ObservableObject {
     /// 지금 보여 줄 순간. 닫으면 nil.
     @Published public private(set) var current: LeeoCelebrationMoment?
 
+    /// 지금 순간에 카드 등급도 올랐으면 그 앞뒤. 처음 유료가 된 것은 오른 것이 아니다.
+    private(set) var rise: LeeoGradeRise?
+
     /// 한 실행 안에서 이미 축하한 등급 — 스토어가 여럿이어도 한 번만.
     private var upgradedThisRun: Set<String> = []
 
     init() {}
 
-    private func show(_ moment: LeeoCelebrationMoment) {
+    private func show(_ moment: LeeoCelebrationMoment, rise: LeeoGradeRise? = nil) {
         if let current, current.rank > moment.rank { return }
+        self.rise = rise
         current = moment
         LeeoPromptStage.shared.note("celebration")
     }
@@ -85,12 +100,17 @@ public final class LeeoCelebration: ObservableObject {
     /// TestFlight · 개발 강제 해제처럼 산 게 아닌 권한으로는 부르지 않는다.
     public func noteOwned(tierID: String, tierName: String, justNow: Bool) {
         // 회원 카드가 읽는 요금제 — 축하하든 안 하든 적는다.
-        LeeoMembership.shared.notePlan(id: tierID, name: tierName)
+        let card = LeeoMembership.shared, before = card.grade, beforeTier = card.planName
+        card.notePlan(id: tierID, name: tierName)
         guard justNow else { return }
         let key = "tier." + tierID
         guard !upgradedThisRun.contains(key) else { return }
         upgradedThisRun.insert(key)
-        show(.upgraded(tier: tierName))
+        var rise: LeeoGradeRise?
+        if let before, let after = card.grade, after > before {
+            rise = LeeoGradeRise(from: before, fromTier: beforeTier ?? before.title, to: after)
+        }
+        show(.upgraded(tier: tierName), rise: rise)
     }
 
     /// 방금 팁을 보냈다. `LeeoTipJar` 가 새 팁을 셀 때 부른다.
@@ -122,7 +142,7 @@ struct LeeoCelebrationHost: ViewModifier {
         content
             .overlay {
                 if let moment = center.current {
-                    LeeoCelebrationView(moment: moment, appName: LeeoAppDisplayName.resolve(fallback: appName)) { center.dismiss() }
+                    LeeoCelebrationView(moment: moment, appName: LeeoAppDisplayName.resolve(fallback: appName), rise: center.rise) { center.dismiss() }
                         .transition(.opacity)
                 }
             }
@@ -144,6 +164,7 @@ struct LeeoCelebrationHost: ViewModifier {
 struct LeeoCelebrationView: View {
     let moment: LeeoCelebrationMoment
     var appName = ""
+    var rise: LeeoGradeRise?
     let onClose: () -> Void
     /// 미리 보기 · 스크린샷용 — 콘페티를 이 시각(초)에 멈춘다.
     var confettiFrozenAt: Double? = nil
@@ -153,14 +174,12 @@ struct LeeoCelebrationView: View {
 
     var body: some View {
         #if canImport(SceneKit) && !os(watchOS) && !os(visionOS)
-        // 유료가 된 순간은 3D 연출로 — 빛이 모여 회원 카드가 된다. 동작 줄이기면 예전 카드 그대로.
-        if case .upgraded(let tier) = moment, !appName.isEmpty, confettiFrozenAt == nil,
-           LeeoStagePolicy.plays(reduceMotion: reduceMotion) {
-            LeeoStageScreen(kind: .celebrate(app: appName, tier: tier, grade: LeeoMembership.shared.grade ?? .gold),
-                            title: moment.title, lines: moment.lines,
+        // 앱이 켠 장면이면 3D 연출로. 켜지 않았거나 동작 줄이기면 예전 카드 그대로.
+        if let scene {
+            LeeoStageScreen(kind: scene.kind, title: scene.title, lines: moment.lines,
                             button: L("좋아요", comment: "Celebration: close button"), onClose: onClose)
                 .onAppear {
-                    AccessibilityNotification.Announcement(([moment.title] + moment.lines).joined(separator: " ")).post()
+                    AccessibilityNotification.Announcement(([scene.title] + moment.lines).joined(separator: " ")).post()
                 }
         } else {
             card
@@ -169,6 +188,25 @@ struct LeeoCelebrationView: View {
         card
         #endif
     }
+
+    #if canImport(SceneKit) && !os(watchOS) && !os(visionOS)
+    /// 이 순간의 3D 장면. 등급이 올랐으면 재주조, 처음 유료가 됐으면 카드 탄생, 팁이면 엔딩 크레딧.
+    private var scene: (kind: LeeoStageKind, title: String)? {
+        guard confettiFrozenAt == nil else { return nil }
+        func plays(_ s: LeeoStageScene) -> Bool { LeeoStagePolicy.plays(s, reduceMotion: reduceMotion) }
+        switch moment {
+        case .upgraded(let tier):
+            guard !appName.isEmpty else { return nil }
+            if let rise, plays(.gradeUp) {
+                return (.gradeUp(app: appName, fromTier: rise.fromTier, from: rise.from, tier: tier, to: rise.to), LeeoGradeRise.title(rise.to))
+            }
+            guard plays(.celebrate) else { return nil }
+            return (.celebrate(app: appName, tier: tier, grade: LeeoMembership.shared.grade ?? .gold), moment.title)
+        case .donated:
+            return plays(.tipThanks) ? (.tip(credits: .thanks), moment.title) : nil
+        }
+    }
+    #endif
 
     private var card: some View {
         ZStack {

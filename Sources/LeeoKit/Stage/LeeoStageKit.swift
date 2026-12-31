@@ -46,6 +46,35 @@ struct LeeoStageFilmFrame: Equatable {
     var detail: String?
 }
 
+/// 엔딩 크레딧에 적는 글(팁 감사).
+struct LeeoStageCredits: Equatable {
+    struct Row: Equatable {
+        /// 맡은 일(작고 옅은 글).
+        var role: String
+        /// 그 일을 한 사람.
+        var name: String
+    }
+
+    var title: String
+    var rows: [Row]
+    /// 마지막에 멈추는 자리 — "그리고 오늘 커피를 사 준 사람 / 당신".
+    var last: Row
+
+    /// 팁을 보낸 사람에게 올리는 크레딧.
+    static var thanks: LeeoStageCredits {
+        LeeoStageCredits(
+            title: L("함께 만든 사람들", comment: "Tip end credits: heading, like the title of movie end credits"),
+            rows: [
+                Row(role: L("기획 · 디자인 · 개발", comment: "Tip end credits: role line"),
+                    name: L("개발자 한 사람", comment: "Tip end credits: name under planning/design/development. One solo developer")),
+                Row(role: L("고칠 곳을 알려 준 사람", comment: "Tip end credits: role line, people who reported what to fix"),
+                    name: L("의견을 보내 주신 모든 분", comment: "Tip end credits: name line, everyone who sent feedback"))
+            ],
+            last: Row(role: L("그리고 오늘 커피를 사 준 사람", comment: "Tip end credits: last role line, the person who tipped a coffee today"),
+                      name: L("당신", comment: "Tip end credits: the last name, very large. Means You, the person who just tipped")))
+    }
+}
+
 // MARK: - 그림
 
 enum LeeoStageArt {

@@ -2,13 +2,16 @@
 //  LeeoStageScenes.swift
 //  LeeoKit
 //
-//  무대(`LeeoStage`)의 다섯 장면. 장면마다 소품을 만들고, 시각 t 의 한 장면을 놓는 함수를 돌려준다.
+//  무대(`LeeoStage`)의 여덟 장면. 장면마다 소품을 만들고, 시각 t 의 한 장면을 놓는 함수를 돌려준다.
 //
 //   1. 축하        — 정적 → 빛이 모임 → 임팩트 → 카드 공개 → 콘페티
 //   2. 답장 도착   — 봉투가 날아옴 → 봉인이 떨어짐 → 편지가 펼쳐짐 → 글이 써짐
 //   3. 의견 보내기 — 쓴 글이 접힘 → 봉투에 들어감 → 봉인이 찍힘 → 날아감
 //   4. 선물 열기   — 상자가 떨어짐 → 리본이 풀림 → 뚜껑이 날아감 → 카드가 올라옴
 //   5. 앞으로 만들 기능 — 암전 → 필름이 지나감 → 제목에서 멈춤 → 목록
+//   6. 팁 감사     — 암전 → 크레딧이 올라감 → 마지막 이름(당신)에서 멈춤
+//   7. 등급 승급   — 쓰던 카드가 달아오름 → 녹음 → 담금질 → 새 금속
+//   8. 베타 초대   — 입장권이 날아옴 → 절취선이 당겨짐 → 뜯김
 //
 
 #if canImport(SceneKit) && !os(watchOS) && !os(visionOS)
@@ -193,7 +196,7 @@ extension LeeoStage {
         return { [unowned self] t in
             let k = M.out(M.P(t, 0.35, 1.5)), e = m.envelope, hb = t - tb
             let sink = pow(M.P(t, 3, 3.85), 2), settle = M.P(t, 3.7, 4.4)
-            lights(2.3, 0.7)
+            lights(1.35, 0.4)
             e.isHidden = !(t > 0.35 && t < 3.9)
             e.simdPosition = SIMD3(M.mix(far.x, 0, k) - sin(k * .pi) * 0.9, M.mix(far.y, 1, k) - 8 * sink, M.mix(far.z, 0, k))
             e.simdEulerAngles = SIMD3((1 - k) * -0.9 - sink * 0.6, pow(1 - k, 2) * 7, (1 - k) * 0.7)
@@ -230,7 +233,7 @@ extension LeeoStage {
         return { [unowned self] t in
             let e = m.envelope, hi = t - ti, fk = pow(M.P(t, 2.55, 3.45), 2.4)
             let toEnv = M.sm(M.P(t, 0.7, 1.3)), slide = M.sm(M.P(t, 1.3, 1.75)), sq = sin(M.P(t, 2.38, 2.6) * .pi)
-            lights(2.3, 0.7)
+            lights(1.35, 0.4)
             glow(0.3, cy: 1.3)
             m.fold(M.sm(M.P(t, 0.8, 1.25)), M.sm(M.P(t, 0.6, 1.05)))
             m.ink(1)
@@ -444,6 +447,191 @@ extension LeeoStage {
             film.isHidden = t <= 0.35
             material.emission.intensity = CGFloat(0.62 + (0.06 * sin(t * 31) + 0.04 * sin(t * 53)) * (1 - M.P(t, 2.6, 3)))
             cam.simdPosition.z = M.mix(12.6, 14.93, M.sm(M.P(t, 0.4, 2.7)))
+        }
+    }
+
+    // MARK: - 6. 팁 감사
+
+    func sceneTip(_ c: LeeoStageCredits) -> (Float) -> Void {
+        // 두루마리의 자리는 그림점(px)으로 적는다. 1px = 0.004, 화면에 보이는 높이는 8.4.
+        let px: Float = 0.004, view: Float = 8.4
+        var rows: [(node: SCNNode, y: Float)] = []
+        func put(_ s: String, _ size: CGFloat, _ y: Float, _ color: CGColor) {
+            let h = Int(size * 1.6)
+            let m = SCNMaterial()
+            m.lightingModel = .constant
+            m.diffuse.contents = Art.image(850, h) { g in
+                Art.text(g, s, x: 425, y: CGFloat(h) * 0.68, size: size, color: color, align: 0.5, fit: 800)
+            }
+            m.writesToDepthBuffer = false
+            let n = Geo.node(SCNPlane(width: 3.4, height: CGFloat(Float(h) * px)), m, in: root)
+            n.renderingOrder = 5
+            rows.append((n, y))
+        }
+        let cream = Art.hex("#f3e7cf"), quiet = Art.hex("#f3e7cf", 0.76)
+        put(c.title, 66, 150, cream)
+        var y: Float = 440
+        for row in c.rows {
+            put(row.role, 38, y, quiet)
+            put(row.name, 54, y + 74, cream)
+            y += 360
+        }
+        put(c.last.role, 40, y + 140, quiet)
+        let you = y + 340
+        put(c.last.name, 170, you, Art.hex("#efc772"))
+
+        let star = Geo.node(Geo.shape(Art.star(0.2, 0.1), depth: 0.06, chamfer: 0.02),
+                            Geo.pbr(Art.hex("#fff0c4"), metal: 1, rough: 0.12, coat: 1), in: root)
+        let stop: Float = 5.6, rest = you - 737
+        return { [unowned self] t in
+            let k = M.P(t, 0.4, stop), h = t - stop, s = M.out(M.P(h, 0, 0.5))
+            lights(1.2, 0.4)
+            // 영사기의 옅은 떨림. 멈추면 빛이 그 사람을 비춘다.
+            glow((0.14 + 0.03 * sin(t * 31)) * M.sm(M.P(t, 0.2, 0.8)) + 0.55 * M.sm(M.P(h, 0, 0.8)), cy: 1.25)
+            let o = M.mix(-1250, rest, 1 - pow(1 - k, 1.5)), shown = M.sm(M.P(t, 0.3, 0.9))
+            for row in rows {
+                let at = view / 2 - (row.y - o) * px
+                // 위아래 가장자리에서 어둠에 잠긴다.
+                let e = M.cl((0.5 - abs(at / view)) / 0.16)
+                row.node.simdPosition = SIMD3(0, at, 0)
+                row.node.opacity = CGFloat(e * e * (3 - 2 * e) * shown)
+                row.node.isHidden = e <= 0
+            }
+            star.isHidden = h <= 0
+            star.simdPosition = SIMD3(0, 2.8 + (1 - s) * 1.6 + sin(idle * 0.9) * 0.03, 0.3)
+            star.simdEulerAngles = SIMD3(0, (1 - s) * 9 + lean.x * 0.5 + idle * 0.6, 0)
+            star.simdScale = SIMD3(repeating: max(0.001, s))
+            if h > 0 { flare(SIMD3(0, 1.25, 0.4), 0.2 * exp(-2.2 * h) + 0.07, M.out(M.P(h, 0, 0.9)), 1.1) }
+            sparks(h, at: SIMD3(0, 1.25, 0.2), 0.45)
+        }
+    }
+
+    // MARK: - 7. 등급 승급
+
+    func sceneGradeUp(app: String, fromTier: String, from: LeeoCardGrade) -> (Float) -> Void {
+        let old = SCNNode(), oldMaterials = makeCard(old, star: SCNNode(), app: app, tier: fromTier, grade: from)
+        for m in oldMaterials + cardMaterials { m.emission.contents = Art.color(1, 0.36, 0.07) }
+        let swap: Float = 1.7, hit: Float = 2.75
+        return { [unowned self] t in
+            let h = t - hit, hp = max(0, h), settle = M.P(t, 3.4, 4.2), inn = M.out(M.P(t, 0, 0.6))
+            let hot = t < swap ? M.sm(M.P(t, 0.6, swap)) : 1 - M.out(M.P(t, hit, hit + 0.55))
+            let soft = t < swap ? hot * hot : hot
+            glow(0.3 * hot + (h > 0 ? M.mix(1.4, 0.7, M.out(M.P(h, 0, 1.4))) : 0))
+            // 가장 뜨거울 때 바뀐다 — 글도 금속도 녹아 있어 바뀌는 순간이 보이지 않는다.
+            old.isHidden = t >= swap
+            card.isHidden = t < swap
+            cardStar.isHidden = h <= 0.05
+            for m in oldMaterials + cardMaterials {
+                m.diffuse.intensity = CGFloat(inn * (1 - 0.92 * hot))
+                m.emission.intensity = CGFloat(hot * (1.15 + 0.12 * sin(t * 17)))
+            }
+            let wave = h < 0 ? sin(t * 10) * 0.07 * soft : 0
+            let s = 1 + (h > 0 ? 0.12 * exp(-4.6 * hp) * cos(hp * 5.2) : 0) - 0.04 * soft
+            for c in [old, card] {
+                c.opacity = CGFloat(inn)
+                c.simdPosition = SIMD3(sin(t * 53) * 0.012 * soft, 1.05 - (1 - inn) * 0.4 + sin(idle * 0.9) * 0.025 * settle, 0)
+                c.simdScale = SIMD3(s * (1 + wave), s * (1 - wave), s)
+                c.simdEulerAngles = SIMD3(-0.1 + (lean.y * 0.3 + cos(idle * 0.6) * 0.05) * settle,
+                                          0.42 * sin(t * 1.1 + 0.4) * (1 - settle) + (lean.x * 0.42 + sin(idle * 0.8) * 0.13) * settle, 0)
+            }
+            let at = SIMD3<Float>(0, 1.05, 1.3)
+            if h < 0 { flare(at, 0.12 * hot * hot) }
+            else if h < 1.3 { flare(at, M.mix(0.3, 1, M.P(h, 0, 0.045)) * exp(-4.4 * max(0, h - 0.045)), M.out(M.P(h, 0, 0.85))) }
+            sparks(h)
+            confetti(h - 0.05)
+            shake(h, 0.05)
+        }
+    }
+
+    // MARK: - 8. 베타 초대
+
+    func sceneBeta(app: String, title: String, stub stubText: String) -> (Float) -> Void {
+        let hh: CGFloat = 0.675, cut: CGFloat = 0.75, r: CGFloat = 0.09, pi = CGFloat.pi
+        // 절취선 양 끝에 반달 홈이 있는 두 조각.
+        let body = CGMutablePath()
+        body.move(to: CGPoint(x: -1.4, y: -hh)); body.addLine(to: CGPoint(x: cut - r, y: -hh))
+        body.addArc(center: CGPoint(x: cut, y: -hh), radius: r, startAngle: pi, endAngle: pi / 2, clockwise: true)
+        body.addLine(to: CGPoint(x: cut, y: hh - r))
+        body.addArc(center: CGPoint(x: cut, y: hh), radius: r, startAngle: -pi / 2, endAngle: -pi, clockwise: true)
+        body.addLine(to: CGPoint(x: -1.4, y: hh))
+        body.addArc(center: CGPoint(x: -1.4, y: hh - 0.1), radius: 0.1, startAngle: pi / 2, endAngle: pi, clockwise: false)
+        body.addLine(to: CGPoint(x: -1.5, y: -hh + 0.1))
+        body.addArc(center: CGPoint(x: -1.4, y: -hh + 0.1), radius: 0.1, startAngle: pi, endAngle: pi * 1.5, clockwise: false)
+        body.closeSubpath()
+        let tail = CGMutablePath()
+        tail.move(to: CGPoint(x: cut + r, y: -hh)); tail.addLine(to: CGPoint(x: 1.4, y: -hh))
+        tail.addArc(center: CGPoint(x: 1.4, y: -hh + 0.1), radius: 0.1, startAngle: -pi / 2, endAngle: 0, clockwise: false)
+        tail.addLine(to: CGPoint(x: 1.5, y: hh - 0.1))
+        tail.addArc(center: CGPoint(x: 1.4, y: hh - 0.1), radius: 0.1, startAngle: 0, endAngle: pi / 2, clockwise: false)
+        tail.addLine(to: CGPoint(x: cut + r, y: hh))
+        tail.addArc(center: CGPoint(x: cut, y: hh), radius: r, startAngle: 0, endAngle: -pi / 2, clockwise: true)
+        tail.addLine(to: CGPoint(x: cut, y: -hh + r))
+        tail.addArc(center: CGPoint(x: cut, y: -hh), radius: r, startAngle: pi / 2, endAngle: 0, clockwise: true)
+        tail.closeSubpath()
+
+        let red = Art.hex("#8c1c2b"), cream = Art.hex("#f4ead2")
+        var seed = LeeoStageRandom()
+        /// 종이 한 조각. 그림은 앞면에만 얹고, 뒤집히면 빈 종이가 보인다.
+        func piece(_ path: CGPath, x0: CGFloat, x1: CGFloat, in parent: SCNNode, _ draw: (CGContext, CGFloat) -> Void) {
+            let paper = Geo.pbr(cream, rough: 0.78, double: true)
+            Geo.node(Geo.shape(path, depth: 0.012), paper, in: parent)
+            let w = (x1 - x0) * 400, h = hh * 2 * 400
+            let face = Geo.pbr(Art.image(Int(w), Int(h)) { g in
+                g.saveGState()
+                g.translateBy(x: -x0 * 400, y: h / 2); g.scaleBy(x: 400, y: 400)
+                g.addPath(path)
+                g.restoreGState()
+                g.clip()
+                g.setFillColor(cream); g.fill(CGRect(x: 0, y: 0, width: w, height: h))
+                for _ in 0..<500 {
+                    g.setFillColor(Art.color(0.47, 0.35, 0.2, CGFloat(seed.next(0, 0.06))))
+                    g.fill(CGRect(x: CGFloat(seed.next()) * w, y: CGFloat(seed.next()) * h, width: CGFloat(seed.next(1, 3)), height: CGFloat(seed.next(1, 3))))
+                }
+                g.setStrokeColor(red); g.setFillColor(red)
+                draw(g, w)
+            }, rough: 0.78)
+            Geo.node(SCNPlane(width: x1 - x0, height: hh * 2), face, at: SIMD3(Float((x0 + x1) / 2), 0, 0.008), in: parent)
+        }
+        let ticket = SCNNode(), hinge = SCNNode(), stub = SCNNode()
+        root.addChildNode(ticket); ticket.addChildNode(hinge); hinge.addChildNode(stub)
+        piece(body, x0: -1.5, x1: cut, in: ticket) { g, w in
+            g.setLineWidth(5); g.stroke(CGRect(x: 34, y: 34, width: w - 58, height: 472))
+            g.setLineWidth(2); g.stroke(CGRect(x: 46, y: 46, width: w - 82, height: 448))
+            Art.text(g, app, x: w / 2 - 6, y: 128, size: 46, color: red, align: 0.5, fit: w - 140)
+            Art.text(g, "BETA", x: w / 2 - 6, y: 328, size: 190, color: red, align: 0.5, fit: w - 140)
+            Art.text(g, title, x: w / 2 - 6, y: 436, size: 52, color: red, align: 0.5, fit: w - 140)
+        }
+        piece(tail, x0: cut, x1: 1.5, in: stub) { g, w in
+            g.saveGState(); g.setLineDash(phase: 0, lengths: [12, 10]); g.setLineWidth(4)
+            g.move(to: CGPoint(x: 8, y: 40)); g.addLine(to: CGPoint(x: 8, y: 500)); g.strokePath(); g.restoreGState()
+            g.setLineWidth(4); g.stroke(CGRect(x: 40, y: 34, width: w - 74, height: 472))
+            g.saveGState(); g.translateBy(x: w / 2 + 4, y: 270); g.rotate(by: -.pi / 2)
+            Art.text(g, stubText, x: 0, y: 22, size: 64, color: red, align: 0.5, fit: 420)
+            g.restoreGState()
+        }
+        stub.simdPosition = SIMD3(Float(-cut), Float(hh), 0)
+
+        let tear: Float = 2.05, far = Self.far, cx = Float(cut), cy = Float(hh)
+        return { [unowned self] t in
+            let k = M.out(M.P(t, 0.3, 1.4)), h = t - tear, hp = max(0, h), settle = M.P(h, 0.5, 1.3)
+            let pull = h < 0 ? M.P(t, 1.6, tear) : 0
+            lights(1.35, 0.4)
+            glow(0.25 * M.sm(M.P(t, 0.3, 1.4)) + 0.4 * M.sm(M.P(h, 0, 0.6)), cy: 1.2)
+            ticket.isHidden = t <= 0.3
+            ticket.simdPosition = SIMD3(M.mix(far.x, 0, k) - sin(k * .pi) * 0.9 + 0.375 * M.sm(M.P(h, 0.1, 0.8)),
+                                        M.mix(far.y, 1.15, k) + sin(idle * 0.9) * 0.03 * settle, M.mix(far.z, 0, k))
+            ticket.simdEulerAngles = SIMD3((1 - k) * -0.9 + lean.y * 0.25 * settle,
+                                           pow(1 - k, 2) * 7 + (lean.x * 0.4 + sin(idle * 0.7) * 0.08) * settle,
+                                           (1 - k) * 0.7 - 0.04 * k * (1 - settle))
+            ticket.simdScale = SIMD3(repeating: 1 + 0.07 * M.spr(t - 1.4, 9, 5))
+            // 아래 모서리를 축으로 당겨지다 뜯겨 떨어진다.
+            hinge.isHidden = hp >= 1.3
+            hinge.simdPosition = SIMD3(cx + 1.3 * hp + 0.03 * pull, -cy + 0.5 * hp - 4.2 * hp * hp - 0.02 * pull, 1.6 * hp)
+            hinge.simdEulerAngles = SIMD3(2.4 * hp, 0, -0.1 * pull - 2.6 * hp)
+            if t < 0.7 { flare(far, 0.5 * sin(M.P(t, 0.1, 0.7) * .pi), 1, 2.4) }
+            else if h > 0, h < 0.8 { flare(SIMD3(cx, 1.15, 0.5), 0.22 * exp(-8 * h), M.out(M.P(h, 0, 0.55)), 0.42) }
+            sparks(h, at: SIMD3(cx, 1.15, 0.2), 0.25)
+            shake(h, 0.025)
         }
     }
 }

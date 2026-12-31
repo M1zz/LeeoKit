@@ -74,7 +74,7 @@ public struct LeeoGiftRedeemView<Spec: LeeoAppSpec>: View {
         .onChange(of: isDone) { _, done in
             guard done else { return }
             AccessibilityNotification.Announcement(gift.testRedeemedCode == nil ? doneTitle : testDoneTitle).post()
-            if startedRedeem, gift.testRedeemedCode == nil, LeeoStagePolicy.plays(reduceMotion: reduceMotion) { opening = true }
+            if startedRedeem, gift.testRedeemedCode == nil, LeeoStagePolicy.plays(.gift, reduceMotion: reduceMotion) { opening = true }
         }
         .onChange(of: isRedeemingOfferCode) { _, on in if on { startedRedeem = true } }
         #if canImport(SceneKit) && !os(watchOS) && !os(visionOS)

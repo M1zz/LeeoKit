@@ -221,6 +221,8 @@ public enum LeeoBeta {
 
     /// 제안 모달은 한 번만 — 닫아도 설정의 모집 줄은 남는다.
     static let offeredKey = "leeo.beta.inviteOffered"
+    /// 입장권을 건넸나 — 한 번만.
+    static let welcomedKey = "leeo.beta.welcomed"
 
     // MARK: 지원 기록
 

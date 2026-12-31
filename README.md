@@ -1262,9 +1262,15 @@ LeeoKit 이 **다른 내 앱**의 App Store 페이지를 여는 곳은 모두 �
 
 "움직임 줄이기" 를 켠 사람에게는 크기 · 자리는 움직이지 않고 밝기만 바뀐다.
 
-## 3D 연출 (LeeoStage, v4.5) — 큰 순간 다섯 곳을 영화처럼
+## 3D 연출 (LeeoStage, v4.5 · v4.8) — 큰 순간 여덟 곳을 영화처럼
 
-**기본은 꺼져 있다.** 앱이 시작할 때 `LeeoStageSwitch.isOn = true` 한 줄을 넣으면 아래 화면에서 나온다. 꺼져 있으면 예전 화면 그대로다.
+**기본은 꺼져 있다.** 앱이 시작할 때 쓸 장면만 골라 켠다. 켜지 않은 장면은 예전 화면 그대로다.
+
+```swift
+LeeoStageSwitch.scenes = [.tipThanks, .gradeUp, .betaWelcome]
+```
+
+모두 켜려면 `LeeoStageSwitch.isOn = true`.
 
 | 순간 | 어디서 | 장면 |
 |---|---|---|
@@ -1273,6 +1279,9 @@ LeeoKit 이 **다른 내 앱**의 App Store 페이지를 여는 곳은 모두 �
 | 의견 보냄 | `LeeoFeedbackView` | 쓴 글이 접혀 봉투에 담기고 봉인이 찍혀 날아간다 |
 | 선물 코드 | `LeeoGiftRedeemView` | 상자의 리본이 풀리고 뚜껑이 날아가 카드가 올라온다 |
 | 계획이 바뀜 | `LeeoRoadmapView` | 필름이 지나간 뒤 목록이 선다(계획이 바뀔 때마다 한 번) |
+| 팁을 보냄 `.tipThanks` | `LeeoTipJarView` · `.leeoCelebrations` | 엔딩 크레딧이 올라가다 마지막 이름 "당신" 에서 멈춘다 |
+| 등급이 오름 `.gradeUp` | `.leeoCelebrations` | 요금제를 올려(Plus → Pro) 카드 등급이 오르면 쓰던 카드가 녹아 새 금속으로 굳는다. 처음 유료가 된 것은 `.celebrate` |
+| 테스터가 됨 `.betaWelcome` | `.leeoCelebrations` | TestFlight 빌드를 연 사람에게 한 번, 입장권이 날아와 절취선이 뜯긴다(계약에 `beta` 가 있는 앱만) |
 
 - 화면을 누르면 끝 장면으로 건너뛴다. 동작 줄이기를 켠 사람과 손목 · 비전에서는 예전 화면 그대로다.
 - 장면은 시각 t 하나로 정해진다(`LeeoStage.draw(t)`) — 시험이 같은 t 로 그려 본다. `LEEO_STAGE_SHOTS=<폴더> swift test --filter LeeoStageTests` 로 그림을 뽑는다.

@@ -198,7 +198,7 @@ public struct LeeoFeedbackView<Spec: LeeoAppSpec>: View {
             .overlay(alignment: .center) {
                 if didSend { sentScene }
             }
-            .leeoStageHidesBarIfPlaying(didSend && LeeoStagePolicy.plays(reduceMotion: reduceMotion))
+            .leeoStageHidesBarIfPlaying(didSend && LeeoStagePolicy.plays(.send, reduceMotion: reduceMotion))
             #if canImport(MessageUI)
             // CloudKit 실패 시 LeeoKit 내장 네이티브 메일 컴포저 (앱별 EmailController 불필요).
             .sheet(isPresented: $showMailComposer) {
@@ -705,7 +705,7 @@ public struct LeeoFeedbackView<Spec: LeeoAppSpec>: View {
     /// 보낸 뒤의 장면 — 쓴 글이 접혀 봉투에 담기고, 봉인이 찍혀 날아간다. 동작 줄이기면 확인 카드.
     @ViewBuilder private var sentScene: some View {
         #if canImport(SceneKit) && !os(watchOS) && !os(visionOS)
-        if LeeoStagePolicy.plays(reduceMotion: reduceMotion) {
+        if LeeoStagePolicy.plays(.send, reduceMotion: reduceMotion) {
             let parts = sentMessage.split(separator: "\n").map(String.init)
             LeeoStageScreen(kind: .send(lines: LeeoStageArt.wrap(message, size: 76, width: 780, maxLines: 6)),
                             title: parts.first, lines: Array(parts.dropFirst()), closeAfter: 1.6) { dismiss() }
@@ -826,7 +826,7 @@ public struct LeeoFeedbackView<Spec: LeeoAppSpec>: View {
         // 확인 카드는 잠깐 섰다가 창과 함께 닫힌다. 보지 못하는 사람에게도 갔다는 것을 말해 준다.
         AccessibilityNotification.Announcement(sentMessage).post()
         // 연출이 있으면 연출이 끝나며 닫는다.
-        guard !LeeoStagePolicy.plays(reduceMotion: reduceMotion) else { return }
+        guard !LeeoStagePolicy.plays(.send, reduceMotion: reduceMotion) else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) { dismiss() }
     }
 }

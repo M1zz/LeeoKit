@@ -13,23 +13,50 @@
 //
 //  - 화면을 누르면 끝 장면으로 건너뛴다. 단추가 없는 연출은 한 번 더 누르면 닫힌다.
 //  - `closeAfter` 를 주면 끝난 뒤 그만큼 지나 저절로 닫힌다.
-//  - 동작 줄이기를 켠 사람에게는 띄우지 않는다 — `LeeoStageScreen.plays(reduceMotion:)` 로 묻고, 아니면 예전 화면을 보여 준다.
+//  - 동작 줄이기를 켠 사람에게는 띄우지 않는다 — `LeeoStagePolicy.plays(_:reduceMotion:)` 로 묻고, 아니면 예전 화면을 보여 준다.
 //
 
 import SwiftUI
 
+/// 3D 연출의 장면. 앱이 쓸 것만 골라 켠다.
+public enum LeeoStageScene: CaseIterable, Sendable {
+    /// 유료가 됨
+    case celebrate
+    /// 답장 도착
+    case reply
+    /// 의견 보내기
+    case send
+    /// 선물 열기
+    case gift
+    /// 앞으로 만들 기능
+    case roadmap
+    /// 팁 감사 — 엔딩 크레딧
+    case tipThanks
+    /// 등급 승급 — 카드가 녹아 새 금속이 된다
+    case gradeUp
+    /// 베타 초대 — 입장권
+    case betaWelcome
+}
+
 /// 3D 연출을 켤지 — 앱이 정한다.
 public enum LeeoStageSwitch {
-    /// 3D 연출(축하 · 답장 도착 · 의견 보내기 · 선물 열기 · 앞으로 만들 기능)을 띄운다. **기본은 꺼짐** — 꺼져 있으면 예전 화면 그대로다.
-    /// 켜려면 앱이 시작할 때 `LeeoStageSwitch.isOn = true` 한 줄. 개발자 모드의 "연출 미리 보기" 는 이 값과 상관없이 튼다.
-    @MainActor public static var isOn = false
+    /// 켠 장면들. **기본은 하나도 없음** — 켜지 않은 장면은 예전 화면 그대로다.
+    /// 앱이 시작할 때 `LeeoStageSwitch.scenes = [.tipThanks, .gradeUp, .betaWelcome]` 한 줄.
+    /// 개발자 모드의 "연출 미리 보기" 는 이 값과 상관없이 튼다.
+    @MainActor public static var scenes: Set<LeeoStageScene> = []
+
+    /// 모든 장면을 한꺼번에 켜고 끈다.
+    @MainActor public static var isOn: Bool {
+        get { scenes.count == LeeoStageScene.allCases.count }
+        set { scenes = newValue ? Set(LeeoStageScene.allCases) : [] }
+    }
 }
 
 /// 연출을 띄울 수 있는 기기 · 설정인가. 손목 · 비전에는 무대가 없다.
 enum LeeoStagePolicy {
-    @MainActor static func plays(reduceMotion: Bool) -> Bool {
+    @MainActor static func plays(_ scene: LeeoStageScene, reduceMotion: Bool) -> Bool {
         #if canImport(SceneKit) && !os(watchOS) && !os(visionOS)
-        return LeeoStageSwitch.isOn && !reduceMotion
+        return LeeoStageSwitch.scenes.contains(scene) && !reduceMotion
         #else
         return false
         #endif
@@ -224,7 +251,7 @@ struct LeeoStageScreen: View {
 
 // MARK: - 다시 틀어 보기 (개발자 모드)
 
-/// 다섯 장면을 골라 다시 튼다. 설정의 개발자 모드(버전을 일곱 번 누름)에서만 보인다 — 글은 번역하지 않는다.
+/// 여덟 장면을 골라 다시 튼다. 설정의 개발자 모드(버전을 일곱 번 누름)에서만 보인다 — 글은 번역하지 않는다.
 struct LeeoStageGallery<Spec: LeeoAppSpec>: View {
     private struct Entry: Identifiable {
         let id: String
@@ -249,7 +276,13 @@ struct LeeoStageGallery<Spec: LeeoAppSpec>: View {
                   title: L("피드백을 보냈습니다!\n소중한 의견 감사합니다 🙏", comment: "Feedback sent confirmation message"), closeAfter: 1.6),
             Entry(id: "선물 열기", kind: .gift(app: app, tier: "Pro", grade: grade),
                   title: L("선물받은 Pro가 열렸어요", comment: "Gift: redeem success title"), button: ok),
-            Entry(id: "앞으로 만들 기능", kind: .roadmap(title: LeeoRoadmapText.entry, frames: LeeoRoadmapFilm.frames(Spec.roadmap)), closeAfter: 0)
+            Entry(id: "앞으로 만들 기능", kind: .roadmap(title: LeeoRoadmapText.entry, frames: LeeoRoadmapFilm.frames(Spec.roadmap)), closeAfter: 0),
+            Entry(id: "팁 감사", kind: .tip(credits: .thanks), title: LeeoCelebrationMoment.donated.title,
+                  lines: LeeoCelebrationMoment.donated.lines, button: ok),
+            Entry(id: "등급 승급", kind: .gradeUp(app: app, fromTier: "Plus", from: .silver, tier: "Pro", to: .gold),
+                  title: LeeoGradeRise.title(.gold), lines: moment.lines, button: ok),
+            Entry(id: "베타 초대", kind: .beta(app: app, title: LeeoBetaText.tester, stub: LeeoBetaText.ticketStub),
+                  title: LeeoBetaText.welcome, lines: [LeeoBetaText.benefitEarly], button: ok)
         ]
     }
 
