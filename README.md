@@ -1190,6 +1190,13 @@ LeeoLanguageLink()
 - 앱 문구 · LeeoKit 문구가 같이 바뀐다. 고를 수 있는 언어는 앱 번들의 언어(`CFBundleLocalizations`)다.
 - 문구(`LeeoLanguageText`)는 패키지 카탈로그에 23개 언어로 들어 있다.
 
+**다시 열지 않고 바로 바꾸는 앱** (v4.10) — 문구를 앱이 직접 골라 그리는 앱(한국길찾기)은 LeeoKit 문구가 기기 언어로 남는다.
+시작할 때 한 번, 지금 보이는 언어를 알려 주면 LeeoKit 의 모든 문구와 공유 카드가 그 언어로 그려진다.
+
+```swift
+LeeoAppLanguage.displayLocale = { MyLanguage.chosen?.locale }   // nil = 번들이 고른 언어. bootstrap 보다 먼저
+```
+
 ## 내 앱끼리 서로 알리기 (LeeoCrossPromo, v3.56) — 해낸 직후, 2주에 한 번, 한 장
 
 `.leeoCelebrations` 를 붙였고 `LeeoEngagement.shared.registerSignificantEvent()` 를 부르는 앱은 **할 일이 없다.**

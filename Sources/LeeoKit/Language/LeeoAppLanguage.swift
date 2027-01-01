@@ -24,6 +24,12 @@ import UIKit
 public enum LeeoAppLanguage {
     private static let key = "AppleLanguages"
 
+    /// 앱이 **다시 열지 않고** 화면 언어를 바꿀 때(문구를 앱이 직접 고르는 앱) 지금 보이는 언어를 알려 준다.
+    /// nil 을 돌려주면 지금처럼 번들이 고른 언어를 쓴다. 문구를 읽을 때마다 물으므로 한 번만 정해 두면 된다.
+    ///
+    ///     LeeoAppLanguage.displayLocale = { MyLanguage.chosen?.locale }   // LeeoKit.bootstrap 보다 먼저
+    public static var displayLocale: () -> Locale? = { nil }
+
     /// 앱이 가진 언어 (Base 빼고). 앱의 Info.plist `CFBundleLocalizations` · 카탈로그에서 온다.
     public static var available: [String] {
         Bundle.main.localizations.filter { $0 != "Base" }

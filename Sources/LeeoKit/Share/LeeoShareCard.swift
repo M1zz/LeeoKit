@@ -284,6 +284,7 @@ public enum LeeoShareCardText {
 
     /// 앱이 지금 보이는 언어(기기 언어 중 앱이 고른 번역) + 기기 지역. 카드 기본 언어.
     public static var appLocale: Locale {
+        if let chosen = LeeoAppLanguage.displayLocale() { return chosen }
         guard let language = Bundle.main.preferredLocalizations.first, language != "Base" else { return .current }
         let region = Locale.current.region?.identifier
         return Locale(identifier: region.map { "\(language)_\($0)" } ?? language)
