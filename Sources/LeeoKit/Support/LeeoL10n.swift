@@ -12,5 +12,9 @@ import Foundation
 
 /// 패키지 리소스 번들에서 문자열을 찾는다 (LeeoKit 내부 공용).
 func L(_ key: String, comment: String) -> String {
-    NSLocalizedString(key, bundle: .module, comment: comment)
+    // 앱이 화면 언어를 스스로 바꾸면(`LeeoAppLanguage.displayLocale`) 그 언어로. 아니면 번들이 고른 언어로.
+    if let locale = LeeoAppLanguage.displayLocale() {
+        return LeeoShareCardText.localized(key, comment: comment, locale: locale)
+    }
+    return NSLocalizedString(key, bundle: .module, comment: comment)
 }
