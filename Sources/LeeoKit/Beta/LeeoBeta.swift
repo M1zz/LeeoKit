@@ -15,7 +15,8 @@
 //      static let beta: LeeoBetaConfig? = LeeoBetaConfig(
 //          testFlightURL: URL(string: "https://testflight.apple.com/join/XXXXXXXX")!)
 //
-//  모집은 아무에게나 하지 않는다 — 의견이 채택된 사람, 의견을 보낸 사람, 자주 여는 사람에게만(`LeeoBeta.audience`).
+//  설정의 줄은 누구에게나 보인다(`LeeoBeta.showsRow`). 앱이 먼저 꺼내는 제안 카드는 의견이 채택된 사람,
+//  의견을 보낸 사람, 자주 여는 사람에게만 한 번(`LeeoBeta.audience`).
 //  제안 카드는 웹 페이지를 띄우지 않는다. 앱 카드로 짧게 말하고, 더 읽고 싶은 사람만 Safari 로 이야기 페이지를 연다.
 //  테스터가 넉넉히 모이면 `RemoteFlags` 레코드의 `betaRecruiting` 을 0 으로 해서 심사 없이 모집을 멈춘다.
 //  TestFlight 빌드에서는 모집 대신 "베타 테스터" 배지와 과제 · 보고 방법 안내가 선다.
@@ -33,7 +34,7 @@ public struct LeeoBetaConfig: Sendable, Equatable {
     public var testFlightURL: URL
     /// 운영 규칙 페이지. 모든 앱이 같은 규칙을 쓴다.
     public var rulesURL: URL
-    /// 자주 여는 사람으로 치는 실행 횟수 — 의견을 보낸 적이 없어도 이만큼 열었으면 모집 줄을 보인다.
+    /// 자주 여는 사람으로 치는 실행 횟수 — 의견을 보낸 적이 없어도 이만큼 열었으면 제안 카드를 보인다.
     public var minimumLaunches: Int
     /// 이 앱에서 늘 써 보면 좋은 것 — 버전과 상관없는 핵심 흐름. 앱의 String Catalog 로 번역한 글.
     /// 예: "키보드에서 단축어를 눌러 바로 넣어 보기", "다른 앱에서 복사한 글이 기록에 들어오는지".
@@ -82,7 +83,13 @@ public enum LeeoBeta {
     /// 졸업까지의 주기 수 — 규칙 페이지와 같아야 한다.
     public static let graduationCycles = 6
 
-    /// 모집 줄을 보일까. 순수 함수 — 시험한다.
+    /// 설정의 모집 줄을 보일까. 순수 함수 — 시험한다.
+    /// 스스로 찾아온 사람이라 연 횟수를 따지지 않고, 제안을 미룬 사람에게도 길을 남긴다.
+    public static func showsRow(config: LeeoBetaConfig?, isBetaBuild: Bool, recruiting: Bool) -> Bool {
+        config != nil && !isBetaBuild && recruiting
+    }
+
+    /// 먼저 제안할까. 순수 함수 — 시험한다.
     ///  - 링크가 없거나 이미 테스트 빌드면 안 보인다.
     ///  - "다음에 할게요" 를 눌렀으면 안 보인다.
     ///  - 이미 참여한 사람(의견을 보냈거나 자주 연 사람)에게만.

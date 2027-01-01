@@ -87,4 +87,11 @@ final class LeeoBetaTests: XCTestCase {
         XCTAssertEqual(config.rulesURL.absoluteString, "https://m1zz.github.io/portfolio-github-pages/beta/")
         XCTAssertEqual(LeeoBeta.graduationCycles, 6)
     }
+
+    func test설정_줄은_모집_중이면_누구에게나() {
+        XCTAssertTrue(LeeoBeta.showsRow(config: config, isBetaBuild: false, recruiting: true))
+        XCTAssertFalse(LeeoBeta.showsRow(config: nil, isBetaBuild: false, recruiting: true))
+        XCTAssertFalse(LeeoBeta.showsRow(config: config, isBetaBuild: true, recruiting: true))
+        XCTAssertFalse(LeeoBeta.showsRow(config: config, isBetaBuild: false, recruiting: false))
+    }
 }
