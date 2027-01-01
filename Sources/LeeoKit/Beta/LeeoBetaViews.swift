@@ -11,7 +11,7 @@
 #if !os(watchOS)
 import SwiftUI
 
-/// 설정 지원 칸의 한 줄. 테스트 빌드면 "베타 테스터" 안내, 아니면 조건이 맞는 사람에게만 모집.
+/// 설정 지원 칸의 한 줄. 테스트 빌드면 "베타 테스터" 안내, 아니면 누구에게나 모집(모집 중일 때).
 public struct LeeoBetaRow<Spec: LeeoAppSpec>: View {
     @State private var isBeta: Bool
     @State private var invites: Bool
@@ -21,12 +21,8 @@ public struct LeeoBetaRow<Spec: LeeoAppSpec>: View {
     public init() {
         let beta = LeeoBeta.knownBetaBuild ?? false
         _isBeta = State(initialValue: beta)
-        let sent = LeeoFeedbackService(spec: Spec.self).sentFeedback
-        _invites = State(initialValue: LeeoBeta.audience(
-            config: Spec.beta, isBetaBuild: beta, dismissed: LeeoBeta.isInviteDismissed,
-            recruiting: LeeoBeta.isRecruiting,
-            hasAdoptedFeedback: sent.contains { $0.adoption != nil }, hasSentFeedback: !sent.isEmpty,
-            launchCount: LeeoEngagement.shared.launchCount) != nil)
+        _invites = State(initialValue: LeeoBeta.showsRow(config: Spec.beta, isBetaBuild: beta,
+                                                         recruiting: LeeoBeta.isRecruiting))
     }
 
     public var body: some View {
@@ -40,7 +36,7 @@ public struct LeeoBetaRow<Spec: LeeoAppSpec>: View {
                     }
                 }
             } else if invites {
-                NavigationLink(destination: LeeoBetaInviteView(config: config) { invites = false }) {
+                NavigationLink(destination: LeeoBetaInviteView(config: config)) {
                     VStack(alignment: .leading, spacing: 2) {
                         Label(LeeoBetaText.become, systemImage: "testtube.2")
                         Text(LeeoBetaText.pitch)
@@ -50,7 +46,9 @@ public struct LeeoBetaRow<Spec: LeeoAppSpec>: View {
                 }
                 .task {
                     // 미리 묻기 전에 그렸으면 여기서 다시 — 테스트 빌드면 모집 대신 테스터 줄.
-                    if await LeeoBeta.isBetaBuild() { isBeta = true }
+                    if await LeeoBeta.isBetaBuild() { isBeta = true; return }
+                    // 모집을 멈췄으면(원격) 줄을 걷는다.
+                    if await LeeoBeta.registration?.refreshRecruiting() == false { invites = false }
                 }
             }
         }
